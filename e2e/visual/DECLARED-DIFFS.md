@@ -22,6 +22,26 @@ filled tone read `--on-tone` / `--on-danger` (the literals they were). Guard: `s
 `--border-control` `#84848f` (light) / `#8b8b96` (dark), measured ≥3:1 on `--bg`, `--surface`, `--surface-2` and
 `--surface-3` (`src/styles/tokens.test.ts`). Read through `--control-edge`, which only `.portal` (the clients' frame)
 sets, by `.btn`, `.input`, `.cl-digit`, `.icon-btn` and `.portal-signout`; an invalid field keeps its danger edge and
-the desk keeps its own. 22 shots moved, only at those edges: find (390, 390-ar, dark-390), find-check (390, 390-ar),
+the desk keeps its own. Every shot moved at the header's two icon buttons (light or dark, the language); at the run's
+0.2% tolerance 22 moved beyond that, only at those edges: find (390, 390-ar, dark-390), find-check (390, 390-ar),
 expired 390-ar, enquire (1280, dark, 390, 390-ar), enquire-errors, home 390-ar, language-menu 390-ar, proposal-sign
 (390, 390-ar, 390-de), project 390-ar, review (1280, 390, 390-ar), statement 390-ar, brief 390.
+
+## A1 §2: the proposal's accept is the kit's contract button
+
+"Accept and sign" (the press that accepts a proposal and makes its invoices payable) is the kit's `ContractButton`
+(`src/screens/client/law.tsx`), words from legal-kit `buttonWords("acceptQuoteAndSign")`, always on (Q18): German
+"Angebot zahlungspflichtig annehmen und unterschreiben" (was "Annehmen und unterschreiben"). It is drawn in the
+accent in force (`--app-contract-bg: var(--accent)`, owner ruling 12-03: the contract button's colour follows the
+skin's accent; face, shape and words locked), so it turns from the paid green to the studio's bronze, and it grows
+to two lines where the locked words are long (390 de-DE). Moved: proposal-sign (1280, dark, 390, 390-ar, 390-de).
+
+## A1 §4: header, footer and announcement are slots
+
+`ClientFrame` draws the announcement (none by default), the header and the footer through the kit's slots
+(`src/skin/`, the studio's own drawing `outline.tsx`), then the legal band (empty until LW). **Moved nothing** (a slot's
+wrapper is `display: contents`, so the sticky header still sticks).
+
+## A1 §5: the studio's tagline and held accent
+
+New settings `tagline`, `accent`, `accent_dark` (public read). Nothing typed draws nothing: **moved nothing**.
