@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@adminiumjs/legal-kit": "^0.3.91",
-    "@adminiumjs/public-client": "^0.3.61",
+    "@adminiumjs/public-client": "^0.3.91",
     "@adminiumjs/skin-kit": "^0.3.91",
     "lucide-react": "^0.462.0",
     "pdfjs-dist": "6.3.289",

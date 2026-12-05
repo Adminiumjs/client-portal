@@ -56,6 +56,7 @@ import type {
   InstallPlan,
   InstallTablePlan,
   PlanContext,
+  PlanEdit,
   PlanProblem,
   SchemaModelView,
   ShareOffer,
@@ -193,6 +194,116 @@ function keepsSet(table: SchemaModelView['tables'][number] | undefined, columns:
   if (table?.uniques === undefined) return true;
   const wanted = [...columns].sort().join('\u0000');
   return table.uniques.some((unique) => [...unique].sort().join('\u0000') === wanted);
+}
+
+/** A set of columns, the same whatever the order its columns are named in. */
+function setKey(columns: readonly string[]): string {
+  return [...columns].sort().join('\u0000');
+}
+
+/**
+ * The sets of columns the installed version kept unique together that this
+ * version no longer declares, taken off the app's own table: a table made by
+ * this version would not have them, and the rows the new version writes
+ * (two lines of one variant, say) would be refused for a rule nobody holds
+ * any more. Only on a table the app made and uses as its own — never one it
+ * adopted, one shared under an add-on's or another app's shape — and only a
+ * set the installed manifest declared and the table still keeps: a rule the
+ * operator made, a column's own `unique`, a code's, a numbering's and the key
+ * are never taken off. The installed version unknown, nothing is.
+ *
+ * MySQL indexes a foreign key's column with the first index that leads with
+ * it, and a set made with the table is that index for its first column: it
+ * refuses to drop it (error 1553) while the key needs it. So there a plain
+ * index is first made on each linked column of the set no other index
+ * leads with — the one a table made by this version gets with its key.
+ */
+/**
+ * Whether the plan uses the table as the app's own: one it made (its own
+ * record, not one it adopted), never a table found here and used as it is
+ * ("use the existing tables", a different prefix) or shared.
+ */
+function ownMade(table: RequiredTable, plan: InstallTablePlan): boolean {
+  return plan.action === 'reuse' && plan.class === 'own-leftover' && plan.adopted !== true && table.shape === undefined && table.builtOn === undefined;
+}
+
+/**
+ * Whether an update makes a column of the app's own table optional, as its
+ * new version declares (the caller has seen the app let it be empty and the
+ * table keep it NOT NULL). Only on an update of a table the app made itself
+ * and declared before, never one it took over, found here or shares; and
+ * only where the installed version declared the column required, or the new
+ * one requires it only on a condition. A condition (`requiredWhen`) cannot
+ * be kept on a column that is never empty, so such a column is made optional
+ * even where a person made it NOT NULL in Studio: kept, the update would stop
+ * at its rules. The update's review lists the step, and finishing an update
+ * again says what it made optional. Never the other way: an update makes no
+ * column required.
+ */
+function loosens(table: RequiredTable, column: RequiredColumn, plan: InstallTablePlan, context: PlanContext): boolean {
+  if (!ownMade(table, plan)) return false;
+  const before = context.installed?.requiredSchema?.tables.find((t) => t.ref === table.ref);
+  if (before === undefined || before.shape !== undefined || before.builtOn !== undefined) return false;
+  const was = before.columns?.find((c) => c.ref === column.ref);
+  if (was !== undefined && was.nullable !== true) return true;
+  return column.rules?.requiredWhen !== undefined;
+}
+
+function droppedSets(
+  table: RequiredTable,
+  existing: SchemaModelView['tables'][number],
+  plan: InstallTablePlan,
+  context: PlanContext,
+  takenNames: Set<string>,
+  derived: readonly { columns: readonly string[]; unique: boolean }[],
+): PlanEdit[] {
+  if (!ownMade(table, plan)) return [];
+  const before = context.installed?.requiredSchema?.tables.find((t) => t.ref === table.ref);
+  if (before === undefined || before.shape !== undefined || before.builtOn !== undefined || existing.uniques === undefined) return [];
+  const kept = new Set<string>([
+    ...(table.unique ?? []).map(setKey),
+    ...derived.filter((index) => index.unique).map((index) => setKey(index.columns)),
+    ...table.columns.flatMap((column) => {
+      const partners = column.role === 'pk' ? null : uniqueWithOf(column);
+      return partners === null ? [] : [setKey([...partners, column.ref])];
+    }),
+    setKey(table.columns.filter((column) => column.role === 'pk').map((column) => column.ref)),
+    setKey(existing.columns.filter((column) => column.isPrimaryKey === true).map((column) => column.ref)),
+  ]);
+  const live = new Set(existing.uniques.map(setKey));
+  const gone: string[][] = [];
+  for (const set of before.unique ?? []) {
+    const key = setKey(set);
+    if (set.length < 2 || kept.has(key) || !live.has(key) || gone.some((other) => setKey(other) === key)) continue;
+    gone.push([...set]);
+  }
+  if (gone.length === 0) return [];
+
+  const edits: PlanEdit[] = [];
+  if (context.dialect === 'mysql') {
+    // What the table is indexed by once the sets are gone, and the indexes this plan adds.
+    if (existing.indexSets === undefined) return [];
+    const remaining = existing.indexSets.map((set) => [...set]);
+    for (const set of gone) {
+      const at = remaining.findIndex((index) => setKey(index) === setKey(set));
+      if (at >= 0) remaining.splice(at, 1);
+    }
+    for (const edit of plan.edits) if (edit.kind === 'add-index') remaining.push([...(edit.with ?? []), edit.column]);
+    for (const set of gone) {
+      for (const ref of set) {
+        const have = existing.columns.find((column) => column.ref === ref);
+        const declared = table.columns.find((column) => column.ref === ref);
+        const linked = have?.linksTo !== undefined ? have.linksTo !== null : declared?.type === 'fk';
+        if (!linked || remaining.some((index) => index[0] === ref)) continue;
+        const name = plainIndexName(plan.table, ref, takenNames);
+        takenNames.add(name);
+        remaining.push([ref]);
+        edits.push({ kind: 'add-index', column: ref, name });
+      }
+    }
+  }
+  for (const set of gone) edits.push({ kind: 'drop-unique', column: set.at(-1)!, with: set.slice(0, -1) });
+  return edits;
 }
 
 /**
@@ -560,8 +671,19 @@ export function planWithContext(
           }
           continue;
         }
-        // Let be empty by the app, required by the table: nothing here relaxes it, and the person is told.
-        if (column.nullable === true && have.nullable === false && have.isPrimaryKey !== true) (plan.stillRequired ??= []).push(column.ref);
+        /*
+         * Let be empty by the app, required by the table. An update of a table
+         * the app made itself lets it be empty, as the new version declares,
+         * where the installed version declared it required or the new one
+         * requires it only on a condition (`requiredWhen`, which a column that
+         * is never empty cannot carry): a loosening that loses nothing
+         * (`loosens`). Any other such column is left as it is, and the person
+         * is told.
+         */
+        if (column.nullable === true && have.nullable === false && have.isPrimaryKey !== true) {
+          if (loosens(table, column, plan, context)) plan.edits.push({ kind: 'drop-not-null', column: column.ref });
+          else (plan.stillRequired ??= []).push(column.ref);
+        }
         if (column.role === 'pk' && (column.type === 'int' || column.type === 'bigint') && have.isIdentity === false) {
           plan.edits.push({ kind: 'set-identity', column: column.ref });
         }
@@ -636,6 +758,7 @@ export function planWithContext(
             plan.edits.push({ kind: 'add-index', column: set.at(-1)!, ...(set.length === 1 ? {} : { with: set.slice(0, -1) }), name });
           }
         }
+        plan.edits.push(...droppedSets(table, existing, plan, context, takenNames, derived));
       }
       if (plan.blocked.length > 0) {
         problems.push({

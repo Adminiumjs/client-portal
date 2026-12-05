@@ -19,7 +19,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.61",
+    "minAdminiumVersion": "0.3.91",
     "engines": [
       "sqlite",
       "postgres",
@@ -98,6 +98,9 @@
         "brief": "/brief",
         "handover": "/h",
         "enquire": "/enquire"
+      },
+      "skin": {
+        "contract": "1.0"
       }
     }
   ],

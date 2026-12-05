@@ -74,10 +74,12 @@ export const changeGuardSchema = z
     by: personPathSchema.optional(),
     /** The people who never make the change: the ones these staff columns (or `<link>.<staff column>`) name. */
     notBy: z.array(personPathSchema).min(1).max(4).optional(),
+    /** On a link to a row of the same table: no change may make a row its own ancestor. */
+    notLoop: z.literal(true).optional(),
   })
   .strict()
-  .refine((guard) => guard.from !== undefined || guard.while !== undefined || guard.by !== undefined || guard.notBy !== undefined, {
-    message: 'a guard says what a change waits for: "from", "while", "by" or "notBy"',
+  .refine((guard) => guard.from !== undefined || guard.while !== undefined || guard.by !== undefined || guard.notBy !== undefined || guard.notLoop === true, {
+    message: 'a guard says what a change waits for: "from", "while", "by", "notBy" or "notLoop"',
   });
 export type ChangeGuard = z.infer<typeof changeGuardSchema>;
 
@@ -105,6 +107,9 @@ export function changeGuardIssues<C extends ColumnShape>(
   const secret = (of: C | undefined): boolean => (of as GuardedColumn | undefined)?.rules?.['secret'] === true;
   guards.forEach((guard, g) => {
     const at = (...rest: (string | number)[]) => here('changes', g, ...rest);
+    if (guard.notLoop === true && (column.type !== 'fk' || column.references !== table)) {
+      out.push({ path: at('notLoop'), message: `"${table}.${column.ref}" is not a link to a row of "${table}", so it can never make a loop` });
+    }
     for (const side of ['to', 'from'] as const) {
       (guard[side] ?? []).forEach((value, v) => {
         if (!valueFits(column, value)) out.push({ path: at(side, v), message: `${JSON.stringify(value)} is not a value of "${table}.${column.ref}"` });

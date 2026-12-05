@@ -53,6 +53,7 @@ export const columnHistorySchema = z.literal('audit');
 interface RemovalTableShape {
   ref: string;
   private?: true | undefined;
+  readLog?: unknown;
   removal?: RemovalRule | undefined;
   columns: readonly { ref: string; type: string; role?: string | undefined; references?: unknown; rules?: { history?: 'audit' | undefined; secret?: unknown } | undefined }[];
 }
@@ -63,6 +64,7 @@ export function removalIssues(tables: readonly RemovalTableShape[]): { path: (st
   tables.forEach((table, t) => {
     const at = (...rest: (string | number)[]) => ['requiredSchema', 'tables', t, ...rest];
     if (table.removal?.history === true) {
+      if (table.readLog !== undefined) out.push({ path: at('removal', 'history'), message: 'a read-logged table\'s rows are opened through a logged door: its removed rows are kept for nobody' });
       if (table.private === true) out.push({ path: at('removal', 'history'), message: 'a private table\'s rows are read by their own people only: its removed rows are kept for nobody' });
       // Read through a row it linked to: a table with no link has no such row.
       if (!table.columns.some((column) => column.type === 'fk' && column.references !== undefined)) {

@@ -22,7 +22,7 @@ rather than lorem ipsum.
 
 ## What it needs
 
-- **Adminium 0.3.61 or later.** Update Adminium first, then the app: 0.2.8
+- **Adminium 0.3.91 or later.** Update Adminium first, then the app: 0.2.8
   updates an install of 0.2.0 or later in place. It moves the invoices onto
   the add-on's invoice shape's second version, which takes payments online:
   the payments gain the columns an online payment fills, and every row

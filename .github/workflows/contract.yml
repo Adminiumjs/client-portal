@@ -88,12 +88,18 @@ jobs:
         id: pin
         run: echo "commit=$(node -p "require('./src/demo/printed/pin.json').commit")" >> "$GITHUB_OUTPUT"
 
-      # The release the manifest asks for at least.
+      # The release the manifest asks for at least. The pin is the floor: a pull
+      # request that raises one and not the other fails here.
+      - name: The Adminium pin is the manifest's floor
+        run: |
+          floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
+          test "$floor" = "0.3.91" || { echo "manifest.json floors on $floor, the contract pins v0.3.91" >&2; exit 1; }
+
       - name: Check out Adminium
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
-          ref: v0.3.62
+          ref: v0.3.91
           path: .adminium-product
 
       # Adminium 0.3.4 refuses to install 0.2.0 (its emails ask a date for a time's

@@ -26,12 +26,15 @@ import { z } from 'zod';
 
 import { i18nMessageSchema, wordsByLanguageSchema } from './common.ts';
 import { contractIdSchema, hasContractVersion } from './contracts.ts';
+import { RECORD_ACTION_KINDS } from './record-actions.ts';
+import { framedPageSchema } from './framed-page.ts';
 import { recordPanelsSchema } from './record-panels.ts';
 import { recordTabsSchema } from './record-tabs.ts';
 import { slotIdSchema } from './slots.ts';
 import { addOnAssistantSchema } from './assistant-block.ts';
 import { addOnStepsSchema } from './add-on-steps.ts';
 import { BUILTIN_NAV_GROUP_KEYS, type BuiltinNavGroupKey } from './nav-groups.ts';
+import { LEAD_SOURCE_CONTRACT, LEAD_SOURCE_GIVES } from './lead-source.ts';
 
 /**
  * Add-ons get their OWN closed category vocabulary, because an add-on is
@@ -39,9 +42,10 @@ import { BUILTIN_NAV_GROUP_KEYS, type BuiltinNavGroupKey } from './nav-groups.ts
  * "commerce" product. Wave 4 uses two of the five; the other three exist so a
  * second add-on wave does not have to reopen the vocabulary. `marketing` is
  * for the add-ons that reach people outside the business: forms and surveys,
- * landing pages, chat, social posts, prospecting.
+ * landing pages, chat, social posts, prospecting. `skin` is a shop's own look
+ * (`addOn.skin`, plan 83): data only, drawn by the app it skins.
  */
-export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing'] as const;
+export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing', 'skin'] as const;
 export const addOnCategorySchema = z.enum(ADD_ON_CATEGORIES);
 export type AddOnCategory = (typeof ADD_ON_CATEGORIES)[number];
 
@@ -104,13 +108,41 @@ export const consumesSchema = z
   })
   .strict();
 
+/**
+ * One slot an add-on fills, with the file its fill is in.
+ *
+ * A `record.actions` fill may also name the kind of declared table it acts
+ * on (`on`): Adminium's generated record page then shows it on such a table,
+ * as a button in the fill's own words (`label`, `labels`) and `icon`, beside
+ * "Edit" (see `record-actions.ts`). A fill without `on` is for apps' own
+ * screens alone, as every fill was before. The three words go together, and
+ * only on that slot.
+ */
 export const slotFillSchema = z
   .object({
     slot: slotIdSchema,
     client: z.string().min(1),
     order: z.number().int(),
+    /** `record.actions` only: the kind of declared table whose generated record page shows this fill. */
+    on: z.enum(RECORD_ACTION_KINDS).optional(),
+    /** The button's words, with `on`: a key in the add-on's own strings and the English fallback. */
+    label: i18nMessageSchema.optional(),
+    /** The button's words in the other languages: it is drawn before any of the add-on's code runs. */
+    labels: wordsByLanguageSchema.optional(),
+    /** The button's icon (a Lucide name), with `on`. */
+    icon: z.string().regex(/^[a-z][a-z0-9-]{0,59}$/, 'an icon is a kebab-case Lucide name').optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((fill, ctx) => {
+    const drawn = fill.label !== undefined || fill.labels !== undefined || fill.icon !== undefined;
+    if (fill.on === undefined) {
+      if (drawn) ctx.addIssue({ code: 'custom', path: ['on'], message: 'a fill\'s label, labels and icon are for a record action Adminium\'s record page shows: name the kind of table it acts on ("on")' });
+      return;
+    }
+    if (fill.slot !== 'record.actions') ctx.addIssue({ code: 'custom', path: ['on'], message: '"on" is for a record.actions fill only' });
+    if (fill.label === undefined) ctx.addIssue({ code: 'custom', path: ['label'], message: 'a record action Adminium\'s record page shows needs its words ("label")' });
+    if (fill.icon === undefined) ctx.addIssue({ code: 'custom', path: ['icon'], message: 'a record action Adminium\'s record page shows needs an icon' });
+  });
 
 export const addOnEventSchema = z
   .object({
@@ -119,20 +151,147 @@ export const addOnEventSchema = z
   })
   .strict();
 
+/** Where an account's sign-in may be kept: one per install, or one per row of the app. */
+export const CONNECT_ACCOUNTS = ['install', 'row'] as const;
+
+/** The authorize parameters Adminium writes itself: a manifest's `authorizeParams` never names one. */
+export const OAUTH_RESERVED_PARAMS: readonly string[] = ['response_type', 'client_id', 'redirect_uri', 'state', 'scope', 'code_challenge', 'code_challenge_method', 'login_hint'];
+
+/** The slot a provider's sign-in address may hold for the customer's own directory. */
+export const OAUTH_TENANT_SLOT = '{tenant}';
+
+/** A directory's id or name: a GUID, a domain, or a word like `common`. Never a path. */
+export const OAUTH_TENANT = /^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,126}[A-Za-z0-9])?$/;
+
 export const addOnConnectSchema = z
   .object({
     kind: connectKindSchema,
     authorizeUrl: z.url().optional(),
     tokenUrl: z.url().optional(),
     scopes: z.array(z.string().min(1)).optional(),
+    /**
+     * Connected accounts: Adminium keeps one sign-in per install or per row,
+     * runs the flow and every refresh, and the add-on's code never holds a
+     * token or the client secret. Absent: the one credential of the install.
+     */
+    accounts: z.enum(CONNECT_ACCOUNTS).optional(),
+    /** Fixed extras on the authorize address (Google's `access_type=offline`, `prompt=consent`). */
+    authorizeParams: z.record(z.string().regex(/^[a-z][a-z0-9_]{0,39}$/), z.string().min(1).max(200)).optional(),
+    /** The scopes the add-on cannot work without: a shorter grant reads "partial", never "connected". */
+    requiredScopes: z.array(z.string().min(1)).optional(),
+    /** Where a grant is given back when a connection ends. */
+    revokeUrl: z.url().optional(),
+    /** Which claims of the ID token say who connected: a stable id, and an address (first one present). */
+    identity: z.object({ subject: z.string().min(1).max(40), address: z.array(z.string().min(1).max(40)).min(1).max(4) }).strict().optional(),
+    /** With `{tenant}` in the two addresses: what fills it when the registration names no directory. */
+    tenant: z.object({ default: z.string().regex(OAUTH_TENANT) }).strict().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((connect, ctx) => {
+    const extras = ['authorizeParams', 'requiredScopes', 'revokeUrl', 'identity', 'tenant'] as const;
+    if (connect.accounts === undefined) {
+      for (const word of extras) {
+        if (connect[word] !== undefined) ctx.addIssue({ code: 'custom', path: [word], message: `"${word}" is for connected accounts: declare "accounts"` });
+      }
+    } else {
+      if (connect.kind !== 'oauth2') ctx.addIssue({ code: 'custom', path: ['accounts'], message: 'connected accounts sign in over oauth2' });
+      if (connect.identity === undefined) ctx.addIssue({ code: 'custom', path: ['identity'], message: 'connected accounts name who connected: declare "identity"' });
+    }
+    for (const name of Object.keys(connect.authorizeParams ?? {})) {
+      if (OAUTH_RESERVED_PARAMS.includes(name)) ctx.addIssue({ code: 'custom', path: ['authorizeParams', name], message: `"${name}" is written by Adminium` });
+    }
+    for (const scope of connect.requiredScopes ?? []) {
+      if (!(connect.scopes ?? []).includes(scope)) ctx.addIssue({ code: 'custom', path: ['requiredScopes'], message: `"${scope}" is not one of "scopes"` });
+    }
+    const slotted = [connect.authorizeUrl, connect.tokenUrl].filter((url) => url?.includes(OAUTH_TENANT_SLOT) === true).length;
+    if (slotted !== 0 && slotted !== 2) ctx.addIssue({ code: 'custom', path: ['tokenUrl'], message: `"${OAUTH_TENANT_SLOT}" goes in both addresses or neither` });
+    if ((slotted === 2) !== (connect.tenant !== undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['tenant'], message: `"tenant" and "${OAUTH_TENANT_SLOT}" in the two addresses come together` });
+    }
+    for (const [field, raw] of [['authorizeUrl', connect.authorizeUrl], ['tokenUrl', connect.tokenUrl]] as const) {
+      if (raw === undefined || !raw.includes(OAUTH_TENANT_SLOT)) continue;
+      if (raw.indexOf(OAUTH_TENANT_SLOT) !== raw.lastIndexOf(OAUTH_TENANT_SLOT) || !new URL(raw.replace(OAUTH_TENANT_SLOT, 'common')).pathname.includes('/common')) {
+        ctx.addIssue({ code: 'custom', path: [field], message: `"${OAUTH_TENANT_SLOT}" appears once, in the path` });
+      }
+    }
+  });
 
 export const addOnNetworkSchema = z
   .object({
     allow: z.array(z.string().regex(HOSTNAME, 'must be an exact https hostname')),
   })
   .strict();
+
+// ── sources ──────────────────────────────────────────────────────────────────
+
+/** The most sources one add-on declares. */
+export const ADD_ON_SOURCES_MAX = 8;
+/** What `reads` may say: the engine's own website reader, which an add-on only names. */
+export const SOURCE_READS_WEBSITE = 'website';
+/**
+ * Ids no source may take: `sources` is the version field of the envelope the
+ * engine keeps every source's key in (`{ sources: 1, <id>: { key } }`).
+ */
+export const RESERVED_SOURCE_IDS: readonly string[] = ['sources'];
+
+/**
+ * One place an add-on finds companies or people (`addOn.sources[]`): a
+ * register, a search service, or the engine's own website reader
+ * (`reads: "website"`). Each keyed source has its own key, a secret setting
+ * no other source uses, and its own hosts, a part of `network.allow`: the
+ * engine hands the add-on's code, per call, only that key and a client that
+ * reaches only those hosts. The cross-checks with the rest of the block are
+ * the block's own refines; that `key` is a secret setting is the manifest's
+ * check, where the settings are seen.
+ */
+export const addOnSourceSchema = z
+  .object({
+    id: z
+      .string()
+      .regex(/^[a-z][a-z0-9-]{1,31}$/, 'a source id is kebab-case, 2 to 32 characters')
+      .refine((id) => !RESERVED_SOURCE_IDS.includes(id), { message: 'a source id may not be "sources": the engine keeps its keys under that name' }),
+    /** The hosts this source's code may reach: a part of `network.allow`. */
+    hosts: z.array(z.string().regex(HOSTNAME, 'must be an exact https hostname')).min(1).max(8).optional(),
+    /** `website`: the engine reads the company's website, and the add-on picks facts from what it read. */
+    reads: z.literal(SOURCE_READS_WEBSITE).optional(),
+    /** The secret setting that holds this source's key; absent for a source that needs none. */
+    key: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a setting key').optional(),
+    gives: z.array(z.enum(LEAD_SOURCE_GIVES)).min(1).max(LEAD_SOURCE_GIVES.length),
+    /** The source's own rate window: at most `calls` calls in `seconds`. */
+    window: z.object({ calls: z.number().int().min(1).max(100_000), seconds: z.number().int().min(1).max(86_400) }).strict().optional(),
+    /** Each call costs the owner money: it counts against the owner's daily cap. */
+    paid: z.boolean().optional(),
+    /**
+     * The source's name as a person reads it ("Companies House", "the
+     * website"): a key in the add-on's own strings and the English fallback.
+     * The record page says where a filled field came from in these words.
+     */
+    label: i18nMessageSchema.optional(),
+    /** The name in the other languages: drawn before any of the add-on's code runs. */
+    labels: wordsByLanguageSchema.optional(),
+  })
+  .strict()
+  .superRefine((source, ctx) => {
+    if (new Set(source.gives).size !== source.gives.length) ctx.addIssue({ code: 'custom', path: ['gives'], message: 'a source names each thing it gives once' });
+    if (source.reads === SOURCE_READS_WEBSITE) {
+      // The engine reads the website itself: the add-on's code reaches no host for it and holds no key.
+      if (source.hosts !== undefined) ctx.addIssue({ code: 'custom', path: ['hosts'], message: 'the website reader is the engine\'s: it names no hosts' });
+      if (source.key !== undefined) ctx.addIssue({ code: 'custom', path: ['key'], message: 'the website reader needs no key' });
+      if (source.gives.length !== 1 || source.gives[0] !== 'fill') ctx.addIssue({ code: 'custom', path: ['gives'], message: 'the website reader gives "fill" only' });
+      if (source.paid === true) ctx.addIssue({ code: 'custom', path: ['paid'], message: 'the website reader costs nothing' });
+    } else if (source.hosts === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['hosts'], message: 'a source names the hosts its code reaches' });
+    }
+  });
+export type AddOnSource = z.infer<typeof addOnSourceSchema>;
+
+/**
+ * What the install's consent says of each source: the hosts it reaches, or
+ * that the engine reads company websites for it. In the manifest's order.
+ */
+export function sourceConsentLines(block: { sources?: readonly AddOnSource[] | undefined }): { source: string; hosts: string[]; readsWebsites: boolean }[] {
+  return (block.sources ?? []).map((source) => ({ source: source.id, hosts: [...(source.hosts ?? [])], readsWebsites: source.reads === SOURCE_READS_WEBSITE }));
+}
 
 // ── pages and navigation ─────────────────────────────────────────────────────
 
@@ -258,9 +417,48 @@ export const addOnNavGroupSchema = z
   .strict();
 export type AddOnNavGroup = z.infer<typeof addOnNavGroupSchema>;
 
+/**
+ * The files a skin package may serve: data, CSS, woff2 faces, raster pictures and licence texts. No script, no
+ * SVG, no HTML. The same rule as `@adminium/skin-kit`'s `ASSET_PATH_RE`, written again because every app
+ * vendors this file (`skin-kit.test.ts` in the server holds the two together).
+ */
+export const SKIN_FILE_RE = /^(?:[a-z0-9][a-z0-9_-]{0,31}\/){0,3}[A-Za-z0-9][A-Za-z0-9_-]{0,63}(?:\.[A-Za-z0-9_-]{1,16})*\.(json|css|woff2|png|jpg|jpeg|webp|avif|txt)$/;
+/** The most files one skin package serves. */
+export const SKIN_FILES_MAX = 64;
+
+/**
+ * A SHOP'S OWN SKIN: data the app it skins draws, never
+ * code. `data` is its `skin.json`; `assets` every other file it serves (CSS
+ * per slot, woff2 faces, raster pictures, licence texts). The kit's checks
+ * (`@adminium/skin-kit`) hold the files' types and the data's shape; the
+ * contract it speaks is the app's.
+ */
+export const addOnSkinSchema = z
+  .object({
+    of: z
+      .object({
+        app: z.string().regex(/^[a-z][a-z0-9-]{1,79}$/, 'an app key'),
+        contract: z.string().regex(/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/, 'a contract version, major.minor'),
+      })
+      .strict(),
+    data: z.string().refine((path) => SKIN_FILE_RE.test(path) && path.endsWith('.json'), 'skin.json: a .json file of the package'),
+    assets: z
+      .array(z.string().refine((path) => SKIN_FILE_RE.test(path) && !path.endsWith('.json'), 'a css, woff2, png, jpg, webp, avif or txt file of the package'))
+      .max(SKIN_FILES_MAX - 1)
+      .refine((paths) => new Set(paths).size === paths.length, 'each file once')
+      .default([]),
+  })
+  .strict();
+export type AddOnSkin = z.infer<typeof addOnSkinSchema>;
+
+/** Everything a skin package may NOT carry besides its skin: it runs nothing and adds nothing. */
+const NOT_WITH_SKIN = ['scope', 'provides', 'consumes', 'slots', 'events', 'scopes', 'network', 'sources', 'leads', 'publicSettings', 'framedPage', 'demoTransport', 'pages', 'navGroups', 'hostApi', 'shapes', 'settingsTable', 'ledgers', 'adjuster', 'checker', 'words', 'recordTabs', 'panels', 'lookUp', 'forms', 'chat', 'landing', 'reviews', 'steps', 'assistant'] as const;
+
 export const addOnBlockSchema = z
   .object({
     attaches: z.array(attachTargetSchema).min(1),
+    /** A shop's own look: see {@link addOnSkinSchema}. */
+    skin: addOnSkinSchema.optional(),
     /**
      * `server`: kept once per server (a payment provider: two businesses share
      * one provider account). Absent: installed per database, on its host
@@ -275,8 +473,28 @@ export const addOnBlockSchema = z
     /** Grants over host + own tables, checked against SCOPE_OUT_OF_RANGE. */
     scopes: z.array(z.string().min(1)).optional(),
     network: addOnNetworkSchema.optional(),
+    /**
+     * The places the add-on finds companies and people (see
+     * {@link addOnSourceSchema}). A package with sources provides
+     * `lead-source`, and a `lead-source` provider declares its sources.
+     */
+    sources: z.array(addOnSourceSchema).min(1).optional(),
+    /**
+     * The add-on's own tables for what its sources found: the people found
+     * and where each filled field came from. Only the table refs are typed
+     * here: the columns each must have are the manifest's own vocabulary, so
+     * `@adminium/manifest` checks the whole of it.
+     */
+    leads: z
+      .looseObject({
+        foundPeople: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        fieldSources: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+      })
+      .optional(),
     /** The only settings the client bundle may read. */
     publicSettings: z.array(z.string().min(1)).optional(),
+    /** One small page of its own, served in a sandbox with its own outside hosts (see `framed-page.ts`). */
+    framedPage: framedPageSchema.optional(),
     /** Required to ship a demo that makes no real third-party call. */
     demoTransport: z.string().min(1).optional(),
     /**
@@ -371,6 +589,51 @@ export const addOnBlockSchema = z
       })
       .optional(),
     /**
+     * Chat: which of the add-on's own tables hold the conversations, their
+     * messages, the answers staff wrote for automatic replies and the
+     * answerer's choices. The engine keeps the conversation for a stranger;
+     * no add-on code runs for one. Only the table refs are typed here: the
+     * columns each must have, and the settings table's, are the manifest's
+     * own vocabulary, so `@adminium/manifest` checks the whole of it.
+     */
+    chat: z
+      .looseObject({
+        conversations: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        messages: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        answers: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        choices: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+      })
+      .optional(),
+    /**
+     * Landing pages: which of the add-on's own tables hold its pages and its
+     * funnels. The engine draws a live page for a stranger and seals the
+     * columns that publish one; no add-on code runs for a stranger. Only the
+     * table refs are typed here: the columns each must have are the
+     * manifest's own vocabulary, so `@adminium/manifest` checks the whole of
+     * it. (`pages`, below, is the add-on's own staff screens.)
+     */
+    landing: z
+      .looseObject({
+        pages: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        funnels: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+      })
+      .optional(),
+    /**
+     * Reviews: which of the add-on's own tables hold the reviews customers
+     * leave on an app's rows (a shipped order line, a visit) and the totals
+     * the engine keeps of the published ones. The engine writes every review
+     * through the app's `review` word and keeps the totals; staff move a
+     * review's state and reply. Only the table refs are typed here: the
+     * columns each must have are the manifest's own vocabulary, so
+     * `@adminium/manifest` checks the whole of it.
+     */
+    reviews: z
+      .looseObject({
+        reviews: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        totals: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+      })
+      .optional(),
+    /**
      * Steps the add-on gives to Automations: each a named write of one row of
      * one of its own tables (see `steps.ts`). Which table and columns they are
      * is `@adminium/manifest`'s to check.
@@ -383,6 +646,14 @@ export const addOnBlockSchema = z
     assistant: addOnAssistantSchema.optional(),
   })
   .strict()
+  // A skin package is a skin and nothing else: one app, never a range, no connection, nothing that runs.
+  .superRefine((b, ctx) => {
+    if (b.skin === undefined) return;
+    if (b.attaches.length !== 1 || b.attaches[0]?.app !== b.skin.of.app) ctx.addIssue({ code: 'custom', path: ['attaches'], message: `a skin attaches to the one app it skins ("${b.skin.of.app}")` });
+    if (b.attaches.some((a) => a.range !== undefined)) ctx.addIssue({ code: 'custom', path: ['attaches'], message: 'a skin names no range: its contract says what it fits, and a range would hold the app back' });
+    if (b.connect.kind !== 'none') ctx.addIssue({ code: 'custom', path: ['connect'], message: 'a skin connects to nothing' });
+    for (const key of NOT_WITH_SKIN) if (b[key] !== undefined) ctx.addIssue({ code: 'custom', path: [key], message: `a skin package carries no ${key}` });
+  })
   // A ref is a URL segment, so two pages sharing one is two screens at one
   // address — and the loser is whichever the host's lookup happens to find.
   .refine((b) => new Set((b.pages ?? []).map((p) => p.ref)).size === (b.pages ?? []).length, {
@@ -455,6 +726,57 @@ export const addOnBlockSchema = z
   .refine((b) => (b.consumes ?? []).every((c) => hasContractVersion(c.contract, c.version)), {
     message: 'CONTRACT_UNKNOWN: a consumed contract is not in the registry at that version',
     path: ['consumes'],
+  })
+  // Sources: at most eight, each id once, the website reader at most once, and each key held by one source alone.
+  .refine((b) => (b.sources ?? []).length <= ADD_ON_SOURCES_MAX, {
+    message: `an add-on declares at most ${String(ADD_ON_SOURCES_MAX)} sources`,
+    path: ['sources'],
+  })
+  .refine((b) => new Set((b.sources ?? []).map((source) => source.id)).size === (b.sources ?? []).length, {
+    message: 'duplicate source id',
+    path: ['sources'],
+  })
+  .refine((b) => (b.sources ?? []).filter((source) => source.reads === SOURCE_READS_WEBSITE).length <= 1, {
+    message: 'the website reader is one source: declare it once',
+    path: ['sources'],
+  })
+  .refine(
+    (b) => {
+      const keys = (b.sources ?? []).flatMap((source) => (source.key === undefined ? [] : [source.key]));
+      return new Set(keys).size === keys.length;
+    },
+    { message: 'each source has a key of its own: two sources name the same setting', path: ['sources'] },
+  )
+  // A source's code reaches its own hosts only, and those are hosts the add-on declares it may contact at all.
+  .superRefine((b, ctx) => {
+    const allow = new Set(b.network?.allow ?? []);
+    (b.sources ?? []).forEach((source, s) => {
+      (source.hosts ?? []).forEach((host, h) => {
+        if (!allow.has(host)) ctx.addIssue({ code: 'custom', path: ['sources', s, 'hosts', h], message: `"${host}" is not in network.allow: a source reaches only hosts the add-on declares` });
+      });
+    });
+  })
+  // The engine calls a package's sources through the one contract they answer by, and that contract only for sources.
+  .refine((b) => b.sources === undefined || (b.provides ?? []).some((p) => p.contract === LEAD_SOURCE_CONTRACT), {
+    message: `an add-on with sources provides the contract "${LEAD_SOURCE_CONTRACT}"`,
+    path: ['provides'],
+  })
+  .refine((b) => !(b.provides ?? []).some((p) => p.contract === LEAD_SOURCE_CONTRACT) || b.sources !== undefined, {
+    message: `an add-on that provides "${LEAD_SOURCE_CONTRACT}" declares its sources (addOn.sources)`,
+    path: ['sources'],
+  })
+  .refine((b) => (b.provides ?? []).filter((p) => p.contract === LEAD_SOURCE_CONTRACT).length <= 1, {
+    message: `an add-on provides "${LEAD_SOURCE_CONTRACT}" once: the engine calls it per source`,
+    path: ['provides'],
+  })
+  // What sources find is kept in the add-on's own two tables, which the engine writes.
+  .refine((b) => b.sources === undefined || b.leads !== undefined, {
+    message: 'an add-on with sources names the tables the engine keeps what they found in (addOn.leads)',
+    path: ['leads'],
+  })
+  .refine((b) => b.leads === undefined || b.sources !== undefined, {
+    message: 'addOn.leads keeps what an add-on\'s sources found: it declares its sources (addOn.sources)',
+    path: ['sources'],
   })
   // An oauth2 connect must name where it authorizes.
   .refine(
