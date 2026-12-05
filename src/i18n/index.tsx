@@ -41,10 +41,12 @@ import {
 import type { MessageKey } from "./messages/index.ts";
 import { RUNTIME_MESSAGES } from "./messages/runtime.ts";
 import { paramFormatter } from "./numbers.ts";
+import { mountKey } from "../lib/mountKey.ts";
 
 export { paramFormatter } from "./numbers.ts";
 
-const STORAGE_KEY = "client-portal-locale";
+/** The language the page was last read in: each install's own (`client-portal-locale:<slug>` for a later one). */
+const storageKey = (): string => mountKey("client-portal-locale");
 
 /** CLDR cardinal categories, in the order translators write `|` variants. */
 const PLURAL_ORDER: Record<LocaleTag, Intl.LDMLPluralRule[]> = {
@@ -105,7 +107,7 @@ export function setHostLocale(tag: string): void {
 export function initialLocale(): LocaleTag {
   if (hostLocale !== null) return hostLocale;
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(storageKey());
     if (isLocaleTag(stored)) return stored;
   } catch {
     // Private mode / storage disabled — fall through to the browser's list.
@@ -165,7 +167,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: LocaleTag) => {
     setLocaleState(next);
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(storageKey(), next);
     } catch {
       // Not being able to remember the choice is not a reason to refuse it.
     }
