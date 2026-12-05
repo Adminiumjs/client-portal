@@ -330,8 +330,9 @@ async function bootDemo(): Promise<void> {
     live.applyFrame(frame);
     void portal.refreshOpen();
   });
-  const { startDemoBridge } = await import("./demoBridge.ts");
+  const { startDemoBridge, demoHandles } = await import("./demoBridge.ts");
   startDemoBridge();
+  (window as unknown as { __portal?: unknown }).__portal = demoHandles();
   const { default: App } = await import("./app/App.tsx");
   render(App);
 }
