@@ -26,7 +26,7 @@ import { parseAst } from "rollup/parseAst";
 import { HOMOGRAPH_TOKENS, PRO_PHRASES, SUBSTRING_BANNED, TIERING_PATTERNS } from "./lexicon.ts";
 
 /** Chunks that are other people's code, named by the build's `manualChunks` and pdf.js's own files. */
-export const VENDOR = /^(?:react|icons)-[\w-]+\.js$|^pdf(?:\.worker)?[\w.-]*\.m?js$/;
+export const VENDOR = /^(?:react|icons|kits)-[\w-]+\.js$|^pdf(?:\.worker)?[\w.-]*\.m?js$/;
 
 /**
  * A bare id in brackets, the way a planning document tagged a decision,

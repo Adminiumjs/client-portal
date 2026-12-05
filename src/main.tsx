@@ -168,6 +168,12 @@ async function bootClients(): Promise<void> {
     return;
   }
   setClockSource(() => Date.now());
+  // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
+  // An open tab asks the config again when it is shown: a skin taken away drops at once.
+  if (config.skin !== undefined) {
+    const { bootSkin } = await import("./skin/kit.tsx");
+    await bootSkin(config.skin, async () => (await resolveSurfaceConfig())?.skin ?? null);
+  }
   /*
    * A sign-in or share link carries its token — and where a sign-in link
    * should land (`&to=invoices/12`) — in the fragment: both are read once,

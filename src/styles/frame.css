@@ -471,6 +471,8 @@
 /* O1 (comp map): every control's edge on the clients' side at 3:1 on every ground; the desk keeps its own. */
 .portal {
   --control-edge: var(--border-control);
+  /* The box a skin's `@container portal` asks: the clients' frame (header, main, footer, legal band). */
+  container: portal / inline-size;
   display: flex;
   flex-direction: column;
   min-height: 100vh;

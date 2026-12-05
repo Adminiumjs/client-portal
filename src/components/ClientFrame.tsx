@@ -23,6 +23,8 @@ import { usePortal } from "../state/portal.ts";
 import { endPreview, useUi } from "../state/ui.ts";
 import { useAnnouncement, useBrand, useFooter } from "../skin/build.ts";
 import { Slot } from "../skin/slot.tsx";
+import { SKIN, StudioSkin } from "../skin/kit.tsx";
+import { screenName } from "../skin/props.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "../app/brand.ts";
 
@@ -46,6 +48,10 @@ function PreviewBar() {
 }
 
 export default function ClientFrame({ children }: { children: ReactNode }) {
+  const { locale } = useI18n();
+  const view = useUi((s) => s.view);
+  // Every clients' screen is a rules screen (tier B): a skin draws the frame, never inside the main.
+  const rules = SKIN.isRulesScreen(screenName(view));
   const brand = useBrand();
   const footer = useFooter();
   const announcement = useAnnouncement();
@@ -54,15 +60,17 @@ export default function ClientFrame({ children }: { children: ReactNode }) {
   // The owner's accent, held to AA, while the clients' pages are drawn.
   useEffect(() => applyBrand({ accent, accent_dark: accentDark }), [accent, accentDark]);
   return (
-    <div className="portal">
-      {announcement === null ? null : <Slot id="announcement" props={announcement} />}
-      <Slot id="header" props={{ brand }} />
-      <PreviewBar />
-      <main id="main" className="portal-main">
-        <div className="portal-main-inner">{children}</div>
-      </main>
-      <Slot id="footer" props={footer} />
-      <LegalBand />
-    </div>
+    <StudioSkin view={view} language={locale}>
+      <div className="portal">
+        {announcement === null ? null : <Slot id="announcement" props={announcement} />}
+        <Slot id="header" props={{ brand }} />
+        <PreviewBar />
+        <main id="main" className="portal-main" {...(rules ? { "data-kit-rules-main": "" } : {})}>
+          <div className="portal-main-inner">{children}</div>
+        </main>
+        <Slot id="footer" props={footer} />
+        <LegalBand />
+      </div>
+    </StudioSkin>
   );
 }
