@@ -1,0 +1,198 @@
+{
+  "$comment": "The Client Portal's skin contract: what a studio's own skin package may draw on its clients' pages. The clients' side is a signed-in portal, not a site, so a look draws its frame only and restyles the rest through tokens. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the owner's one line above the header (the announcement: its words and a link to one of the page's open routes or a checked https: or mailto: address), the header (the studio's name, its first letter, its logo and its line; the client's sign-out, light or dark and the language are the page's own hosts, each required) and the footer (the studio's name, the © line or the owner's own lines in its place, how to reach the studio by e-mail and phone, and the legal pages' links read-only; light or dark and the language as hosts). Every screen is a rules screen (sign-in, Home, a proposal, a project, a file's review, an invoice, the statement, the brief, the handover, the enquiry form): only the header and the footer draw there, and any screen not listed is one too. The contract button, the amounts and the lines above it, the studio's preview bar and the legal band after the footer are the page's own, never a slot.",
+  "app": "clients",
+  "contract": "1.0",
+  "kit": "1.1",
+  "container": "portal",
+  "reservedFaces": [
+    "Manrope",
+    "JetBrains Mono"
+  ],
+  "derived": {
+    "--accent-soft": [
+      "--accent",
+      "--surface",
+      20
+    ]
+  },
+  "aaPairs": [
+    {
+      "fg": "--accent",
+      "on": "--accent-soft",
+      "need": 4.5
+    }
+  ],
+  "routes": [
+    "find",
+    "enquire",
+    "legal-notice",
+    "privacy",
+    "terms"
+  ],
+  "hosts": {
+    "account": {},
+    "theme": {},
+    "language": {}
+  },
+  "slots": {
+    "announcement": {
+      "props": {
+        "text": {
+          "kind": "text"
+        },
+        "link": {
+          "kind": "object",
+          "optional": true,
+          "props": {
+            "label": {
+              "kind": "text"
+            },
+            "to": {
+              "kind": "target"
+            }
+          }
+        }
+      },
+      "words": [
+        "label"
+      ]
+    },
+    "header": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "mark": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            },
+            "tagline": {
+              "kind": "text",
+              "optional": true
+            }
+          }
+        }
+      },
+      "words": [
+        "portal"
+      ],
+      "hosts": [
+        "account",
+        "theme",
+        "language"
+      ],
+      "requiredHosts": [
+        [
+          "account"
+        ],
+        [
+          "theme"
+        ],
+        [
+          "language"
+        ]
+      ]
+    },
+    "footer": {
+      "props": {
+        "brand": {
+          "kind": "object",
+          "props": {
+            "name": {
+              "kind": "text"
+            },
+            "mark": {
+              "kind": "text"
+            },
+            "logo": {
+              "kind": "image",
+              "optional": true
+            },
+            "tagline": {
+              "kind": "text",
+              "optional": true
+            }
+          }
+        },
+        "line": {
+          "kind": "text",
+          "optional": true
+        },
+        "lines": {
+          "kind": "list",
+          "of": {
+            "kind": "text"
+          }
+        },
+        "contact": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "target"
+              }
+            }
+          }
+        },
+        "legal": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "route"
+              }
+            }
+          }
+        }
+      },
+      "words": [
+        "email",
+        "phone"
+      ],
+      "hosts": [
+        "theme",
+        "language"
+      ]
+    }
+  },
+  "screens": {
+    "rules": [
+      "find",
+      "link",
+      "home",
+      "proposal",
+      "project",
+      "review",
+      "invoice",
+      "statement",
+      "brief",
+      "handover",
+      "expired",
+      "not-available",
+      "enquire",
+      "not-found"
+    ],
+    "bare": []
+  },
+  "rulesSlots": [
+    "header",
+    "footer"
+  ],
+  "guards": [
+    "main#main"
+  ]
+}

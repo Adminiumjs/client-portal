@@ -8,14 +8,14 @@ describe("the studio's brand on the clients' pages", () => {
     expect(brandCss(null)).toBeNull();
     expect(brandCss({ accent: null, accent_dark: null })).toBeNull();
   });
-  it("holds a typed accent, with words that read on it and its own tint, in both themes", () => {
+  it("holds a typed accent, with words that read on it and in both themes", () => {
     const pair = heldAccent({ accent: "#0f766e", accent_dark: null });
     expect(pair).not.toBeNull();
     expect(pair!.light.accent).toMatch(/^#[0-9a-f]{6}$/);
     const css = brandCss({ accent: "#0f766e", accent_dark: null })!;
     expect(css).toContain(":root:root:root:root {");
     expect(css).toContain(':root:root:root:root[data-theme="dark"] {');
-    expect(css).toMatch(/--accent: #[0-9a-f]{6}; --accent-fg: #[0-9a-f]{6}; --accent-soft: rgba\(\d+, \d+, \d+, 0\.08\);/);
+    expect(css).toMatch(/--accent: #[0-9a-f]{6}; --accent-fg: #[0-9a-f]{6};/);
   });
   it("moves a pale accent until it reads", () => {
     const pair = heldAccent({ accent: "#ffff00", accent_dark: "#ffff00" })!;

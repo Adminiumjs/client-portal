@@ -6,7 +6,7 @@
  * (`STUDIO_LOOK`, the same values `tokens.css` sets): a colour that would not
  * read as words on every ground, or whose own words would not read on it, is
  * moved until it does; one that is not a colour at all is left out. The held
- * accent, the words drawn on it and its tint are written on the root while
+ * accent and the words drawn on it are written on the root while
  * the clients' side is drawn (`ClientFrame`); the desk keeps the studio's own.
  * Nothing typed means nothing written, so an install with no accent looks as
  * it always has.
@@ -69,19 +69,14 @@ export function heldAccent(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOO
   return { light: { accent: held.accentPair.light, fg: fg("light") }, dark: { accent: held.accentPair.dark, fg: fg("dark") } };
 }
 
-/** The accent's tint, as the studio's own is drawn: 8% of it in light, 20% in dark. */
-const tint = (hex: string, alpha: number) => {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-};
-
 /** The sheet that writes the held accent over the studio's own, on the clients' side; null when there is none. */
 export function brandCss(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOOK): string | null {
   const pair = heldAccent(owner, look);
   if (pair === null) return null;
-  const one = (p: Pair, alpha: number) => `--accent: ${p.accent}; --accent-fg: ${p.fg}; --accent-soft: ${tint(p.accent, alpha)};`;
+  // Its tint follows it (`--accent-soft` is a share of `--accent` in tokens.css).
+  const one = (p: Pair) => `--accent: ${p.accent}; --accent-fg: ${p.fg};`;
   // On the root (every token reads the accent there), one step over a look's own blocks, so the owner's accent wins.
-  return [`:root:root:root:root { ${one(pair.light, 0.08)} }`, `:root:root:root:root[data-theme="dark"] { ${one(pair.dark, 0.2)} }`].join("\n");
+  return [`:root:root:root:root { ${one(pair.light)} }`, `:root:root:root:root[data-theme="dark"] { ${one(pair.dark)} }`].join("\n");
 }
 
 /** Write the brand's sheet into the page; the returned function takes it out again. */

@@ -48,7 +48,7 @@
      accent text keeps AA (4.5:1) on its own tint and on the grey surfaces */
   --accent: #9f5307;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(178, 94, 9, 0.08);
+  --accent-soft: color-mix(in srgb, var(--accent) 8%, transparent);
   /* the contract button (the proposal's accept): the accent in force, the studio's own face, the look's corners */
   --app-contract-bg: var(--accent);
   --app-contract-fg: var(--accent-fg);
@@ -165,7 +165,7 @@
     --info-soft: rgba(110, 168, 255, 0.14);
     --accent: #e6a24e;
     --accent-fg: #0f0f14;
-    --accent-soft: rgba(178, 94, 9, 0.2);
+    --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
     --accent-2: #e6a24e;
     --accent-2-fg: #0f0f14;
     --on-tone: #0f0f14;
@@ -197,7 +197,7 @@
   --info-soft: rgba(110, 168, 255, 0.14);
   --accent: #e6a24e;
   --accent-fg: #0f0f14;
-  --accent-soft: rgba(178, 94, 9, 0.2);
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --accent-2: #e6a24e;
   --accent-2-fg: #0f0f14;
   --on-tone: #0f0f14;
