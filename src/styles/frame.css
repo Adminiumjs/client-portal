@@ -477,6 +477,10 @@
   background: var(--bg);
   color: var(--fg);
 }
+/* A skin slot's wrapper (`skin/slot.tsx`): no box of its own, so the sticky header sticks to the page. */
+.portal-slot-in {
+  display: contents;
+}
 .portal-header {
   position: sticky;
   inset-block-start: 0;
