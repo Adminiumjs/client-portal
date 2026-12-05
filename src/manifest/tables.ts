@@ -382,6 +382,11 @@ export const TABLES: Table[] = [
       text("phone", 40, "Phone", { ...opt, rules: { personal: false } }),
       text("website", 200, "Website", { ...opt, rules: { validation: { format: "url" } } }),
       text("sign_off", 500, "How we sign off", opt),
+      // The studio's brand on the clients' pages: a line under its name, its accent per theme (held to AA on every
+      // ground by the page: a colour that would not read is moved until it does).
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
       int("hours_per_day", "Hours in a working day", { default: 6 }),
       int("days_per_week", "Days in a working week", { default: 4 }),
       ...NOTIFY.map(([ref, label]) => bool(ref, label, true)),

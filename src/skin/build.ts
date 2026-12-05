@@ -15,7 +15,7 @@ const pictureOf = (mark: string | null | undefined) => (typeof mark === "string"
 export function useBrand(): Brand {
   const studio = usePortal((s) => s.studio?.settings ?? null);
   const name = studio?.name ?? "";
-  return { name, mark: Array.from(name.trim())[0]?.toUpperCase() ?? "", logo: pictureOf(studio?.mark), tagline: null };
+  return { name, mark: Array.from(name.trim())[0]?.toUpperCase() ?? "", logo: pictureOf(studio?.mark), tagline: studio?.tagline || null };
 }
 
 export function useFooter(): SlotInput<"footer"> {

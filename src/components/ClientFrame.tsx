@@ -15,7 +15,7 @@
  * Everything about the studio here is what anyone may read (its name, mark,
  * reply-to address and phone) — nothing about any client before sign-in.
  */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ArrowLeft, Eye } from "lucide-react";
 
 import { useI18n } from "../i18n/index.tsx";
@@ -24,6 +24,7 @@ import { endPreview, useUi } from "../state/ui.ts";
 import { useAnnouncement, useBrand, useFooter } from "../skin/build.ts";
 import { Slot } from "../skin/slot.tsx";
 import { LegalBand } from "./LegalBand.tsx";
+import { applyBrand } from "../app/brand.ts";
 
 function PreviewBar() {
   const { t } = useI18n();
@@ -48,6 +49,10 @@ export default function ClientFrame({ children }: { children: ReactNode }) {
   const brand = useBrand();
   const footer = useFooter();
   const announcement = useAnnouncement();
+  const accent = usePortal((s) => s.studio?.settings?.accent ?? null);
+  const accentDark = usePortal((s) => s.studio?.settings?.accent_dark ?? null);
+  // The owner's accent, held to AA, while the clients' pages are drawn.
+  useEffect(() => applyBrand({ accent, accent_dark: accentDark }), [accent, accentDark]);
   return (
     <div className="portal">
       {announcement === null ? null : <Slot id="announcement" props={announcement} />}

@@ -520,6 +520,54 @@
             "nullable": true
           },
           {
+            "ref": "tagline",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Tagline",
+              "de-DE": "Slogan",
+              "fr-FR": "Accroche",
+              "da-DK": "Slogan",
+              "cs-CZ": "Slogan",
+              "ar-EG": "العبارة التعريفية",
+              "zh-CN": "标语",
+              "zh-TW": "標語"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour",
+              "de-DE": "Akzentfarbe",
+              "fr-FR": "Couleur d’accent",
+              "da-DK": "Accentfarve",
+              "cs-CZ": "Barva zvýraznění",
+              "ar-EG": "لون التمييز",
+              "zh-CN": "强调色",
+              "zh-TW": "強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour, dark theme",
+              "de-DE": "Akzentfarbe, dunkles Design",
+              "fr-FR": "Couleur d’accent, thème sombre",
+              "da-DK": "Accentfarve, mørkt tema",
+              "cs-CZ": "Barva zvýraznění, tmavý motiv",
+              "ar-EG": "لون التمييز، المظهر الداكن",
+              "zh-CN": "强调色（深色主题）",
+              "zh-TW": "強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
             "ref": "hours_per_day",
             "type": "int",
             "label": {
@@ -11919,6 +11967,20 @@
               "id": "s2",
               "fields": [
                 {
+                  "column": "tagline"
+                },
+                {
+                  "column": "accent"
+                },
+                {
+                  "column": "accent_dark"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "fields": [
+                {
                   "column": "hours_per_day",
                   "control": "stepper"
                 },
@@ -11929,7 +11991,7 @@
               ]
             },
             {
-              "id": "s3",
+              "id": "s4",
               "fields": [
                 {
                   "column": "notify_accepted",
@@ -12944,7 +13006,10 @@
         "mark",
         "reply_to",
         "phone",
-        "website"
+        "website",
+        "tagline",
+        "accent",
+        "accent_dark"
       ]
     },
     {

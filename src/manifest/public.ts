@@ -102,7 +102,7 @@ export const ENQUIRY_WRITABLE = ["name", "email", "business", "trade", "budget",
 
 export const PUBLIC_ACCESS = [
   // ── the studio, to anyone ─────────────────────────────────────────────────
-  { table: "settings", methods: ["GET"], select: ["name", "mark", "reply_to", "phone", "website"] },
+  { table: "settings", methods: ["GET"], select: ["name", "mark", "reply_to", "phone", "website", "tagline", "accent", "accent_dark"] },
   {
     table: "people",
     methods: ["GET"],

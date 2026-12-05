@@ -97,6 +97,8 @@ if (why !== null && REQUIRED) throw new Error(`the update contract from the late
  */
 const ONLINE_COLUMNS = ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"];
 const ONLINE_METHOD = { method: ["online"] };
+/** Every column the update adds, by table: the payments' online columns, and the studio's brand on the clients' pages (plan 84). */
+const ADDED: Record<string, string[]> = { payments: ONLINE_COLUMNS, settings: ["accent", "accent_dark", "tagline"] };
 
 /** After the plain, update, roles and acceptance contracts' engines (or `CONTRACT_LATEST_PORT_BASE`). */
 const PORT_BASE = Number(process.env["CONTRACT_LATEST_PORT_BASE"] ?? Number(process.env["CONTRACT_PORT_BASE"] ?? 4870) + 12 * PORTS_PER_ENGINE);
@@ -343,7 +345,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           expect([planned.ref, planned.action, planned.class, planned.table, planned.renameExistingTo, planned.blocked]).toEqual([planned.ref, "reuse", "own-leftover", real[planned.ref], undefined, []]);
           // Only additions, and only to the payments: a column added, the way to pay given a value.
           const adds = planned.edits.filter((e) => e.kind === "add-column").map((e) => e.column).sort();
-          expect([planned.ref, adds]).toEqual([planned.ref, planned.ref === "payments" ? ONLINE_COLUMNS : []]);
+          expect([planned.ref, adds]).toEqual([planned.ref, ADDED[planned.ref] ?? []]);
           const values = Object.fromEntries(planned.edits.filter((e) => e.kind === "enum-values").map((e) => [e.column, e.values]));
           expect([planned.ref, values]).toEqual([planned.ref, planned.ref === "payments" ? ONLINE_METHOD : {}]);
           expect([planned.ref, planned.edits.filter((e) => !["add-column", "enum-values"].includes(e.kind))]).toEqual([planned.ref, []]);
@@ -377,9 +379,10 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
         for (const [name, was] of Object.entries(before)) {
           const now = after[name]!;
           expect([name, now.key]).toEqual([name, was.key]);
-          // Only the payments gain columns; every column there was keeps its declaration, but the way to pay, which takes `online`.
+          // Only the tables in ADDED gain columns; every column there was keeps its declaration, but the way to pay, which takes `online`.
           const added = Object.keys(now.columns).filter((c) => !(c in was.columns)).sort();
-          expect([name, added]).toEqual([name, name === payments ? ONLINE_COLUMNS : []]);
+          const ref = name.startsWith(prefix) ? name.slice(prefix.length) : name;
+          expect([name, added]).toEqual([name, ADDED[ref] ?? []]);
           for (const [column, declared] of Object.entries(was.columns)) {
             if (name === payments && column === "method") continue;
             expect([name, column, now.columns[column]]).toEqual([name, column, declared]);

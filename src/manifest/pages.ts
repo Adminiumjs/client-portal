@@ -205,6 +205,7 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("name"), f("mark", { control: "image" }), f("reply_to", { control: "email" }), f("phone", { control: "phone" }), f("website", { control: "url" }), wide("sign_off")],
+      [f("tagline"), f("accent"), f("accent_dark")],
       [f("hours_per_day", { control: "stepper" }), f("days_per_week", { control: "stepper" })],
       [
         toggle("notify_accepted"),

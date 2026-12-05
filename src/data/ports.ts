@@ -243,7 +243,7 @@ export class PortError extends Error {
 
 /** What anyone may read about the studio, before signing in. */
 export interface PublicStudio {
-  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website"> | null;
+  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark"> | null;
   people: Pick<Person, "name" | "role_label" | "initials" | "position">[];
   briefQuestions: Pick<BriefQuestion, "key" | "question" | "hint" | "kind" | "position">[];
 }

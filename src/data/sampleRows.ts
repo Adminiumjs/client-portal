@@ -145,7 +145,7 @@ export interface Rules {
  */
 // ── written by `npm run sample` from manifest.json; do not edit by hand ──
 export const COLUMNS: Record<string, Record<string, Fill>> = {
-  settings: { singleton: "studio", name: null, mark: null, reply_to: null, phone: null, website: null, sign_off: null, hours_per_day: 6, days_per_week: 4, notify_accepted: true, notify_declined: true, notify_files: true, notify_paid: true, notify_brief: true, notify_new_price: true, notify_notes: true, notify_enquiry: true },
+  settings: { singleton: "studio", name: null, mark: null, reply_to: null, phone: null, website: null, sign_off: null, tagline: null, accent: null, accent_dark: null, hours_per_day: 6, days_per_week: 4, notify_accepted: true, notify_declined: true, notify_files: true, notify_paid: true, notify_brief: true, notify_new_price: true, notify_notes: true, notify_enquiry: true },
   people: { name: REQUIRED, role_label: null, initials: null, email: null, user_id: null, shown_to_clients: true, position: 0, days_per_week: null },
   rates: { label: REQUIRED, amount: REQUIRED, hours_per_unit: null, position: 0, active: true },
   terms_versions: { version: null, status: "draft", in_force_from: null, note: null, client_key: null },

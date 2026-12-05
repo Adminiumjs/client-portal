@@ -67,6 +67,9 @@ export interface Settings {
   phone: string | null;
   website: string | null;
   sign_off: string | null;
+  tagline: string | null;
+  accent: string | null;
+  accent_dark: string | null;
   hours_per_day: number;
   days_per_week: number;
   notify_accepted: boolean;
@@ -637,7 +640,7 @@ export const COLUMN_KINDS = {
 
 /** The columns a row may leave empty, per table. */
 export const NULLABLE: Readonly<Record<TableRef, readonly string[]>> = {
-  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off"],
+  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off", "tagline", "accent", "accent_dark"],
   people: ["role_label", "initials", "email", "user_id", "days_per_week"],
   rates: ["hours_per_unit"],
   terms_versions: ["version", "in_force_from", "note", "client_key"],

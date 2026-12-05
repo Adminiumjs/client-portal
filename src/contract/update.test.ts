@@ -117,6 +117,8 @@ const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_en
  * an online payment fills (written by Adminium alone) and the way it is paid.
  */
 const NEW_COLUMNS: Record<string, string[]> = {
+  // the studio's brand on the clients' pages (plan 84)
+  settings: ["accent", "accent_dark", "tagline"],
   invoice_lines: ["expense_id", "time_entry_id"],
   payments: ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"],
 };
