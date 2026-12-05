@@ -161,19 +161,28 @@ export interface Finding {
 
 const cut = (s: string) => (s.length > 120 ? `${s.slice(0, 117)}…` : s);
 
+/** A source map with its paths dropped and only the app's own sources' text kept (none from `node_modules/`). */
+function ownSources(text: string): string {
+  const map = JSON.parse(text) as { sources?: string[]; sourcesContent?: (string | null)[] };
+  const own = (map.sourcesContent ?? []).filter((_, i) => !(map.sources?.[i] ?? "").includes("node_modules/"));
+  return JSON.stringify({ ...map, sources: [], sourcesContent: own });
+}
+
 /** Sweep one build's emitted files. */
 export function sweep(files: readonly Emitted[]): Finding[] {
   const out: Finding[] = [];
   for (const { file, text } of files) {
     // A source map's `sources` are paths relative to where the build was written — a test's temporary
     // directory climbs through the machine's own. What else it carries (the sources' text) is read.
-    const bytes = file.endsWith(".map") ? JSON.stringify({ ...(JSON.parse(text) as object), sources: [] }) : text;
+    // A package's own sources (`node_modules/…`, e.g. the legal kit's comments citing the law they follow) are
+    // the package's text, not the app's: only the app's own sources are read.
+    const bytes = file.endsWith(".map") ? ownSources(text) : text;
     for (const re of LOCAL_PATH) {
       const m = re.exec(bytes);
       if (m !== null) out.push({ file, rule: "local path", what: m[0], in: cut(bytes.slice(Math.max(0, m.index - 40), m.index + 60)) });
     }
     const name = file.split("/").pop()!;
-    const strings = /\.m?js$/.test(file) ? stringsOf(text) : file.endsWith(".json") || file.endsWith(".map") ? jsonStrings(text) : pageStrings(file, text);
+    const strings = /\.m?js$/.test(file) ? stringsOf(text) : file.endsWith(".json") || file.endsWith(".map") ? jsonStrings(file.endsWith(".map") ? bytes : text) : pageStrings(file, text);
     for (const s of strings) {
       for (const re of PRIVATE) {
         const m = re.exec(s);

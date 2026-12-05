@@ -191,6 +191,8 @@ describe("the release sweep finds nothing in what ships", () => {
     expect(planted(`const a = "a rule ${tag("D6", "Q6")} and a task ${tag("T01-48")}";`)).toEqual(["private citation"]);
     expect(planted('const a = "/Users/someone/app/src/x.ts";')).toEqual(["local path"]);
     expect(planted('{"version":3,"sources":["../src/a.ts"],"sourcesContent":["// see plan 58"]}', "assets/a.js.map")).toEqual(["private citation"]);
+    // …but a package's own source text (the legal kit citing the law) is the package's, not the app's.
+    expect(planted('{"version":3,"sources":["../node_modules/@adminiumjs/legal-kit/dist/lines.js"],"sourcesContent":["// § 312j BGB"]}', "assets/a.js.map")).toEqual([]);
     // …and leaves a name, a key, a document's number and a legitimate word alone.
     expect(planted('const explanation = "freeze"; const k = "nav.plans"; const n = "PRO-1142"; const f = "Liste des tarifs"; const c = "Nabídka pro kterou"; const s = "split(M1)"; const h = "DHT (0xC4)"; const t = "MP3 (ID3)";')).toEqual([]);
   });

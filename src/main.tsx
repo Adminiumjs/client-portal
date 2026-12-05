@@ -17,6 +17,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import "@adminiumjs/skin-kit/contract.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/frame.css";

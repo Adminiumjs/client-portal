@@ -25,6 +25,7 @@ import { acceptAndSign, askForNewPrice, declineProposal, signAccepted } from "..
 import { loadClientProposal, usePortal, usePortalRow, usePortalRows } from "../../state/portal.ts";
 import { openSheet } from "../../state/sheets.ts";
 import { open, toast } from "../../state/ui.ts";
+import { AcceptButton } from "./law.tsx";
 import NotFound from "./NotFound.tsx";
 import { AlsoWith, useDay, useSelected } from "./shared/bits.tsx";
 import { byPosition, canDecide, canSign, dayOf, isStale, needsSignature, proposalState } from "./shared/model.ts";
@@ -225,10 +226,7 @@ export default function Proposal() {
               </span>
               <SignFields name={name} setName={setName} agreed={agreed} setAgreed={setAgreed} placeholder={me?.contact_name ?? ""} label={t("client.proposal.fullName")} termsVersionId={p.terms_version_id} />
               <div className="cl-row-wrap">
-                <button type="button" className="btn cl-btn-pos cl-btn-sign ol-btn" disabled={!canSign(name, agreed) || busy} aria-busy={busy || undefined} onClick={sign}>
-                  <PenLine size={18} aria-hidden="true" />
-                  {t("client.proposal.acceptSign")}
-                </button>
+                <AcceptButton ready={canSign(name, agreed)} busy={busy} onClick={() => void sign()} />
                 <Button onClick={() => setStep("ask")}>{t("common.back")}</Button>
               </div>
             </>

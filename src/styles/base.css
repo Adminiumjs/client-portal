@@ -79,7 +79,7 @@ body {
 a {
   text-decoration: none;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 a:hover {
   filter: brightness(1.12);
@@ -181,7 +181,7 @@ p {
 }
 .ol-card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-hover) !important;
+  box-shadow: var(--shadow-md) !important;
   border-color: var(--border-strong) !important;
 }
 .ol-btn {
@@ -215,7 +215,7 @@ p {
 .ol-row:focus-visible,
 .ol-nav:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--focus-ring);
 }
 .ol-row {
   transition: background 0.13s ease;
@@ -236,7 +236,7 @@ p {
   color: var(--fg) !important;
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

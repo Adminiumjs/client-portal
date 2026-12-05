@@ -237,7 +237,7 @@
   .cmp-lines-head {
     margin-block-start: 13px;
     padding-inline-start: 2px;
-    font-size: var(--text-kicker);
+    font-size: var(--text-2xs);
     font-weight: 800;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -380,7 +380,7 @@
   gap: 4px;
 }
 .cmp-send-facts dt {
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;

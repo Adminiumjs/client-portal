@@ -3,6 +3,15 @@
  * elevation — the values the Outline design computes, so every screen draws
  * from one set.
  *
+ * The names a skin may set are the kit's (`@adminiumjs/skin-kit` SKIN_TOKENS:
+ * the colours, `--border-control`, `--accent-2`, `--shadow`/`-md`/`-lg`,
+ * `--radius-card/control/chip/pill/block`, the four faces). The type scale and
+ * the weights are the app's own (the kit's APP_TOKENS names, plus the steps in
+ * between the design uses), one token per value the sheets wrote as a literal
+ * before (V23: no merges, so nothing moved). Radii the design drew a pixel or
+ * two off a token read that token with the difference, so a look's corners
+ * carry every one of them.
+ *
  * Theme: light by default, dark when the system prefers it, and an explicit
  * [data-theme] on <html> (the app's own toggle, the host's, the demo card's)
  * wins either way. The dark block is written twice on purpose: CSS cannot
@@ -20,6 +29,7 @@
   --surface-3: #f1f1f4;
   --border: #ececef;
   --border-strong: #e2e2e8;
+  --border-control: #84848f;
   --fg: #191920;
   --fg-muted: #4a4a54;
   --fg-subtle: #5a5a65;
@@ -38,36 +48,82 @@
      accent text keeps AA (4.5:1) on its own tint and on the grey surfaces */
   --accent: #9f5307;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(178, 94, 9, 0.1);
+  --accent-soft: rgba(178, 94, 9, 0.08);
+  /* the contract button (the proposal's accept): the accent in force, the studio's own face, the look's corners */
+  --app-contract-bg: var(--accent);
+  --app-contract-fg: var(--accent-fg);
+  --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent);
+  --app-contract-radius: max(0px, calc(var(--radius-card) - 1px));
+  /* the focus ring: the accent */
+  --focus-ring: var(--accent);
+  /* a second accent: none of the studio's own (a look may set one) */
+  --accent-2: #9f5307;
+  --accent-2-fg: #ffffff;
+  /* words on a filled tone (paid, a warning): white, near-black in dark; on danger always white */
+  --on-tone: #ffffff;
+  --on-danger: #ffffff;
 
   /* elevation */
+  --shadow-color: rgba(20, 20, 35, 0.18);
   --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 8px 24px -14px rgba(20, 20, 35, 0.18);
-  --shadow-hover: 0 18px 36px -20px rgba(20, 20, 40, 0.32);
-  --shadow-pop: 0 24px 56px -26px rgba(10, 10, 25, 0.5);
+  --shadow-md: 0 18px 36px -20px rgba(20, 20, 40, 0.32);
+  --shadow-lg: 0 24px 56px -26px rgba(10, 10, 25, 0.5);
+  --shadow-hover: var(--shadow-md);
+  --shadow-pop: var(--shadow-lg);
   --shadow-menu: 0 14px 34px rgba(20, 20, 35, 0.2);
   --shadow-sheet: 0 40px 90px -30px rgba(10, 10, 25, 0.6);
   --shadow-toast: 0 12px 34px rgba(10, 10, 20, 0.32);
   --scrim: rgba(10, 10, 15, 0.55);
+  --scrim-photo: rgba(10, 10, 15, 0.6);
+  --scrim-fg: #ffffff;
 
-  /* type */
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --text-kicker: 10.5px;
+  /* faces: the app's own two, and the kit's four names a look may set */
+  --app-font-text: "Manrope", ui-sans-serif, system-ui, "Segoe UI", "Roboto", sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "SF Mono", "Menlo", "Consolas", monospace;
+  --font-display: var(--app-font-text);
+  --font-heading: var(--app-font-text);
+  --font-text: var(--app-font-text);
+  --font-mono: var(--app-font-mono);
+  --font-sans: var(--font-text);
+
+  /* type: the kit's scale names, and the design's steps in between */
+  --text-3xs: 10px;
+  --text-2xs: 10.5px;
+  --text-11: 11px;
   --text-xs: 11.5px;
+  --text-12: 12px;
   --text-sm: 12.5px;
+  --text-13: 13px;
   --text-md: 13.5px;
-  --text-body: 14.5px;
-  --text-title: clamp(21px, 2.6vw, 27px);
-  --text-hero: clamp(23px, 2.9vw, 30px);
+  --text-14: 14px;
+  --text-base: 14.5px;
+  --text-15: 15px;
+  --text-15h: 15.5px;
+  --text-16: 16px;
+  --text-lg: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-xl: 20px;
+  --text-21: 21px;
+  --text-2xl: clamp(21px, 2.6vw, 27px);
+  --text-3xl: clamp(23px, 2.9vw, 30px);
+  --text-34: 34px;
+  --text-4xl: clamp(52px, 9vw, 86px);
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800;
 
-  /* radii */
+  /* radii: the kit's five, and the app's two larger ones */
   --radius-chip: 9px;
-  --radius-btn: 11px;
-  --radius-field: 11px;
+  --radius-control: 11px;
   --radius-card: 15px;
+  --radius-pill: 999px;
+  --radius-block: min(var(--radius-control), 14px);
   --radius-panel: 19px;
   --radius-sheet: 20px;
-  --radius-pill: 999px;
 
   /* spacing and layout */
   --gutter: clamp(14px, 2.4vw, 26px);
@@ -93,8 +149,9 @@
     --surface-header: rgba(20, 20, 25, 0.82);
     --surface-2: #1a1a20;
     --surface-3: #24242c;
-    --border: rgba(255, 255, 255, 0.07);
-    --border-strong: rgba(255, 255, 255, 0.13);
+    --border: #242429;
+    --border-strong: #333337;
+    --border-control: #8b8b96;
     --fg: #f4f4f6;
     --fg-muted: #b7b7c3;
     --fg-subtle: #a1a1ad;
@@ -109,6 +166,10 @@
     --accent: #e6a24e;
     --accent-fg: #0f0f14;
     --accent-soft: rgba(178, 94, 9, 0.2);
+    --accent-2: #e6a24e;
+    --accent-2-fg: #0f0f14;
+    --on-tone: #0f0f14;
+    --shadow-color: rgba(0, 0, 0, 0.6);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
   }
 }
@@ -120,8 +181,9 @@
   --surface-header: rgba(20, 20, 25, 0.82);
   --surface-2: #1a1a20;
   --surface-3: #24242c;
-  --border: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.13);
+  --border: #242429;
+  --border-strong: #333337;
+  --border-control: #8b8b96;
   --fg: #f4f4f6;
   --fg-muted: #b7b7c3;
   --fg-subtle: #a1a1ad;
@@ -136,5 +198,9 @@
   --accent: #e6a24e;
   --accent-fg: #0f0f14;
   --accent-soft: rgba(178, 94, 9, 0.2);
+  --accent-2: #e6a24e;
+  --accent-2-fg: #0f0f14;
+  --on-tone: #0f0f14;
+  --shadow-color: rgba(0, 0, 0, 0.6);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
 }

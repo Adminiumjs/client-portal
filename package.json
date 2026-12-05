@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.8",
   "type": "module",
-  "description": "Client Portal \u2014 an open-source client-portal and invoicing example app for Adminium.",
+  "description": "Client Portal — an open-source client-portal and invoicing example app for Adminium.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
@@ -25,7 +25,9 @@
     "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots=all"
   },
   "dependencies": {
+    "@adminiumjs/legal-kit": "^0.3.91",
     "@adminiumjs/public-client": "^0.3.61",
+    "@adminiumjs/skin-kit": "^0.3.91",
     "lucide-react": "^0.462.0",
     "pdfjs-dist": "6.3.289",
     "react": "^19.0.0",
