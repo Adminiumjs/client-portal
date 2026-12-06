@@ -1,0 +1,274 @@
+{
+  "kit": "1.1",
+  "of": {
+    "app": "clients",
+    "contract": "1.0"
+  },
+  "name": "Fernlight",
+  "defaultLanguage": "en",
+  "tokens": {
+    "light": {
+      "--bg": "#f2ecdf",
+      "--surface": "#fbf8f1",
+      "--surface-2": "#f6f1e6",
+      "--surface-3": "#e9e0cd",
+      "--border": "#ddd3c0",
+      "--border-strong": "#c8baa1",
+      "--border-control": "#7a705c",
+      "--fg": "#16211b",
+      "--fg-muted": "#424d45",
+      "--fg-subtle": "#56605a",
+      "--accent": "#1f4b36",
+      "--accent-fg": "#fbf8f1",
+      "--accent-2": "#d8c299",
+      "--accent-2-fg": "#1a2a20",
+      "--pos": "#1c6a43",
+      "--warn": "#8a5400",
+      "--danger": "#b0281e",
+      "--info": "#235a8c",
+      "--radius-card": "4px",
+      "--radius-control": "6px",
+      "--radius-chip": "3px",
+      "--radius-pill": "999px",
+      "--shadow-color": "rgba(22, 33, 27, .10)",
+      "--shadow": "0 1px 2px var(--shadow-color)",
+      "--shadow-md": "0 1px 2px var(--shadow-color), 0 8px 22px var(--shadow-color)",
+      "--shadow-lg": "0 2px 4px var(--shadow-color), 0 18px 44px var(--shadow-color)",
+      "--font-display": "'DM Serif Display', serif",
+      "--font-heading": "'DM Serif Display', serif",
+      "--font-text": "'Archivo', system-ui, sans-serif",
+      "--font-mono": "'JetBrains Mono', ui-monospace, monospace",
+      "--scrim-photo": "rgba(8, 14, 10, .64)"
+    },
+    "dark": {
+      "--bg": "#0e1611",
+      "--surface": "#152019",
+      "--surface-2": "#1a261e",
+      "--surface-3": "#223028",
+      "--border": "#2a382f",
+      "--border-strong": "#3a4a40",
+      "--border-control": "#7f8e83",
+      "--fg": "#efe9dc",
+      "--fg-muted": "#c4c1b2",
+      "--fg-subtle": "#aaa999",
+      "--accent": "#d2bc8e",
+      "--accent-fg": "#13201a",
+      "--accent-2": "#2f5c45",
+      "--accent-2-fg": "#f2ecdf",
+      "--pos": "#6cc497",
+      "--warn": "#e3ad5a",
+      "--danger": "#ff8b80",
+      "--info": "#8cb9ee",
+      "--shadow-color": "rgba(0, 0, 0, .45)",
+      "--scrim-photo": "rgba(8, 14, 10, .66)"
+    }
+  },
+  "faces": [
+    {
+      "family": "DM Serif Display",
+      "file": "fonts/dm-serif-display.woff2",
+      "weight": "400"
+    },
+    {
+      "family": "Archivo",
+      "file": "fonts/archivo.woff2",
+      "weight": "100 900"
+    }
+  ],
+  "words": {
+    "en": {
+      "studio": "Your studio"
+    },
+    "de": {
+      "studio": "Ihr Studio"
+    },
+    "fr": {
+      "studio": "Votre studio"
+    },
+    "da": {
+      "studio": "Dit studie"
+    },
+    "cs": {
+      "studio": "Vaše studio"
+    },
+    "ar": {
+      "studio": "الاستوديو الخاص بك"
+    },
+    "zh-CN": {
+      "studio": "您的工作室"
+    },
+    "zh-TW": {
+      "studio": "您的工作室"
+    }
+  },
+  "slots": {
+    "announcement": {
+      "t": "stack",
+      "tag": "div",
+      "cls": "ann",
+      "on": "accent",
+      "c": [
+        {
+          "t": "text",
+          "text": "{text}",
+          "inline": true,
+          "cls": "say"
+        },
+        {
+          "t": "link",
+          "to": "{link.to}",
+          "cls": "go",
+          "text": "{link.label}",
+          "when": "link"
+        }
+      ]
+    },
+    "header": {
+      "t": "stack",
+      "tag": "header",
+      "cls": "wrap",
+      "c": [
+        {
+          "t": "row",
+          "cls": "bar",
+          "c": [
+            {
+              "t": "link",
+              "to": "find",
+              "cls": "brand",
+              "label": "{t.portal}",
+              "c": [
+                {
+                  "t": "text",
+                  "text": "{brand.name}",
+                  "inline": true,
+                  "cls": "name"
+                },
+                {
+                  "t": "text",
+                  "text": "{brand.tagline}",
+                  "inline": true,
+                  "cls": "tag",
+                  "when": "brand.tagline"
+                }
+              ]
+            },
+            {
+              "t": "row",
+              "cls": "tools",
+              "c": [
+                {
+                  "t": "host",
+                  "name": "account"
+                },
+                {
+                  "t": "host",
+                  "name": "theme"
+                },
+                {
+                  "t": "host",
+                  "name": "language"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "t": "stack",
+      "tag": "footer",
+      "cls": "ft",
+      "on": "accent",
+      "c": [
+        {
+          "t": "grid",
+          "cls": "in",
+          "c": [
+            {
+              "t": "stack",
+              "cls": "col",
+              "c": [
+                {
+                  "t": "text",
+                  "text": "{w.studio}",
+                  "cls": "mk"
+                },
+                {
+                  "t": "text",
+                  "text": "{brand.name}",
+                  "cls": "name"
+                },
+                {
+                  "t": "text",
+                  "text": "{brand.tagline}",
+                  "cls": "line",
+                  "when": "brand.tagline"
+                },
+                {
+                  "t": "text",
+                  "text": "{line}",
+                  "cls": "line",
+                  "when": "line"
+                },
+                {
+                  "t": "stack",
+                  "cls": "lst",
+                  "each": "lines",
+                  "item": {
+                    "t": "text",
+                    "text": "{item}",
+                    "cls": "line"
+                  }
+                }
+              ]
+            },
+            {
+              "t": "stack",
+              "cls": "col",
+              "c": [
+                {
+                  "t": "stack",
+                  "cls": "lst",
+                  "each": "contact",
+                  "item": {
+                    "t": "link",
+                    "to": "{item.to}",
+                    "cls": "a",
+                    "text": "{item.label}"
+                  }
+                }
+              ]
+            },
+            {
+              "t": "stack",
+              "cls": "col",
+              "c": [
+                {
+                  "t": "stack",
+                  "cls": "lst",
+                  "each": "legal",
+                  "item": {
+                    "t": "link",
+                    "to": "{item.to}",
+                    "cls": "a",
+                    "text": "{item.label}"
+                  }
+                },
+                {
+                  "t": "host",
+                  "name": "theme"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "styles": {
+    "announcement": "css/announcement.css",
+    "header": "css/header.css",
+    "footer": "css/footer.css"
+  }
+}

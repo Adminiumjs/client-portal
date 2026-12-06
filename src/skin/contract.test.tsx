@@ -18,7 +18,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractProblems, parseContract, screenKindOf, type PropSpec, type SkinContract } from "@adminiumjs/skin-kit";
-import { assertAdditive, contractConformance } from "@adminiumjs/skin-kit/testing";
+import { assertAdditive, checkSkin, contractConformance } from "@adminiumjs/skin-kit/testing";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -162,6 +162,41 @@ describe("the clients' side's skin contract", () => {
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--accent\) 20%, transparent\)/);
     expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 20] });
     expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
+  });
+
+  it("fits a studio's own skin package (Fernlight, `skins/fernlight/`), and refuses one that reaches past it", () => {
+    const fern = read("skins/fernlight/skin.json") as Record<string, unknown>;
+    const manifest = read("skins/fernlight/manifest.json") as { key: string; addOn: { attaches: { app: string }[]; skin: { of: unknown; data: string; assets: string[] } } };
+    expect(manifest.key).toMatch(/^local-/);
+    expect(manifest.addOn.attaches).toEqual([{ app: "clients" }]);
+    expect(manifest.addOn.skin.of).toEqual({ app: "clients", contract: "1.0" });
+    const files = manifest.addOn.skin.assets;
+    expect(checkSkin(contract, fern, files)).toEqual({ ok: true, problems: [] });
+    for (const file of files) expect(readdirSync(join(root, "skins", "fernlight", file.split("/")[0]!)), file).toContain(file.split("/")[1]);
+    // Every face it brings carries its licence beside it.
+    for (const face of fern["faces"] as { file: string }[]) expect(files.some((f) => /OFL-.*\.txt$/.test(f) && f.startsWith(face.file.split("/")[0]!))).toBe(true);
+    // Its words in every language the clients' pages speak.
+    expect(Object.keys(fern["words"] as object).sort()).toEqual(["ar", "cs", "da", "de", "en", "fr", "zh-CN", "zh-TW"]);
+    const bad = (change: (s: Record<string, unknown>) => void) => {
+      const copy = structuredClone(fern);
+      change(copy);
+      return checkSkin(contract, copy, files).ok;
+    };
+    const slots = (s: Record<string, unknown>) => s["slots"] as Record<string, Record<string, unknown>>;
+    // A slot inside a screen's main (a proposal, an invoice), a legal slot, a prop the page never gives, a host a slot
+    // may not place, a link out of the page, the sign-out left out of the header, the studio's own face declared,
+    // another app's contract.
+    expect(bad((s) => (slots(s)["proposal"] = { t: "text", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["invoice"] = { t: "text", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["legal"] = { t: "text", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["footer"]!["c"] as unknown[]).push({ t: "text", text: "{brand.email}" }))).toBe(false);
+    expect(bad((s) => (slots(s)["announcement"]!["c"] as unknown[]).push({ t: "host", name: "account" }))).toBe(false);
+    expect(bad((s) => (slots(s)["footer"]!["c"] as unknown[]).push({ t: "link", to: "javascript:alert(1)", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["footer"]!["c"] as unknown[]).push({ t: "link", to: "//evil.example", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["footer"]!["c"] as unknown[]).push({ t: "link", to: "home", text: "x" }))).toBe(false);
+    expect(bad((s) => (slots(s)["header"] = { t: "stack", c: [{ t: "host", name: "theme" }, { t: "host", name: "language" }] }))).toBe(false);
+    expect(bad((s) => (s["faces"] as unknown[]).push({ family: "Manrope", file: "fonts/archivo.woff2", weight: "400" }))).toBe(false);
+    expect(bad((s) => (s["of"] = { app: "clinic", contract: "1.0" }))).toBe(false);
   });
 
   it("shows no pages: a signed-in portal has no site to hold one", () => {
