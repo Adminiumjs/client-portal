@@ -45,3 +45,17 @@ wrapper is `display: contents`, so the sticky header still sticks).
 ## A1 §5: the studio's tagline and held accent
 
 New settings `tagline`, `accent`, `accent_dark` (public read). Nothing typed draws nothing: **moved nothing**.
+
+## L: the early-start tick (consumer switch on)
+
+With the studio selling to consumers in the EU (`?eu=on` in the demo), the accept step asks the legal kit's early-start
+request under the terms tick: new shot `proposal-sign-eu` (1280, 390-de). With the switch off (the default, every other
+shot) nothing shows.
+
+## LW: the legal band, the legal pages, "Cancel a contract"
+
+The legal band ("Legal notice · Privacy", and with the switch on "Withdrawal information · Cancel a contract") is drawn
+after the footer on every clients' screen: every shot whose page reaches its footer moved by the band's height (57
+existing shots); the enquiry form gained its privacy line ("What we do with what you send: Privacy"). New shots:
+legal-notice (full; dark, 390-ar), privacy (full), withdrawal (full; 390-de, 390-ar), cancel (390, 390-de),
+cancel-errors, cancel-check (390-ar), home-eu (the band with the consumer pages). 102 shots, axe clean.
