@@ -29,7 +29,11 @@ rather than lorem ipsum.
   already there keeps every value. From 0.2.7 a studio may install the app
   once per database: each install's screens open at their own address and
   say which install they are on every call, so a second database's desk
-  reads and writes its own studio.
+  reads and writes its own studio. It also adds the studio's legal texts,
+  looks and consumer parts (below): new settings columns, a client's
+  "private person" mark, a proposal's early-start request and a
+  `withdrawals` table; nothing already there changes, and the clients'
+  pages look as they did until the studio picks a look.
 - **Invoices & Receipts 1.0.13 or later**, which installs with the app.
 - A database on **SQLite, Postgres or MySQL**. The app creates its own tables
   there, under names Adminium gives them.
@@ -157,7 +161,35 @@ rather than lorem ipsum.
   the set-up, void, discard a draft and reopen a finished project. The desk
   hides a button by role, but it is Adminium's grant that refuses the write.
 
-- **Twenty emails, all in the outbox.** The `messages` table is the outbox,
+- **The studio's legal texts.** The legal notice and the privacy notice are
+  written in Adminium's Studio › Legal texts, as numbered versions, and
+  shown on the clients' pages at `legal/<page>`, linked from a legal band
+  under the footer on every clients' page (and from the enquiry form's
+  privacy line). The studio's terms stay its own locked versions of
+  clauses, each proposal naming the one it was accepted on.
+
+- **Selling to consumers, behind one switch.** "Sells to consumers in the
+  EU" (Settings, off by default: a studio's clients are businesses). While
+  it is on, the accept step asks whether the work may start inside the
+  client's 14 days to withdraw and keeps the answer; the client gets a
+  confirmation e-mail with the accepted terms version's clauses, the
+  withdrawal information and the model form; the pages show the withdrawal
+  information and "Cancel a contract", whose declarations the desk checks
+  under Cancellations. Whoever the client is, "Accept and sign" is the
+  Adminium kit's locked contract button ("Angebot zahlungspflichtig
+  annehmen und unterschreiben"). A client may be marked a private person,
+  and the desk warns before a proposal goes to one while the switch is off.
+
+- **Looks and skins.** On the desk's Settings a manager picks a look for
+  the clients' pages (the studio's own, Editorial or Atelier), an accent
+  per theme (held to AA, the card shows the colour drawn) and the line
+  under the studio's name, and opens a Preview with the values unsaved.
+  A studio may also wear a skin package of its own, written for the
+  clients' skin contract (`public/skin-contract.json`): it draws the
+  header, an announcement and the footer; every screen's main, the
+  contract button and the legal band stay the page's.
+
+- **Twenty-one emails, all in the outbox.** The `messages` table is the outbox,
   so every email can be seen, approved, edited, sent early or skipped. The
   notices to the studio each have their own switch in Settings. Every one is
   service mail: each email to a client is about their own proposal, work or
