@@ -30,6 +30,7 @@
  * online (`payments`), which reads as not open, so the page shows the other
  * ways to pay exactly as before.
  */
+import { readLegal } from "./legal.ts";
 import { listInBrowser } from "./listInBrowser.ts";
 import { normalise, normaliseAll } from "./rows.ts";
 import { realTables } from "./tableOfRef.ts";
@@ -48,6 +49,8 @@ import {
   type PublicStudio,
   type SentPayment,
   type StatementPeriod,
+  type WithdrawalForm,
+  type WithdrawalReceipt,
 } from "./ports.ts";
 import type { Id, TableRef, Tables } from "./types.ts";
 
@@ -150,6 +153,7 @@ export interface PortalRefs {
   payments: string;
   /** The enquiry form's door; null on an install that has none (the form then says it cannot send). */
   enquiry: string | null;
+  withdraw: string | null;
 }
 
 /** Which ref is which. Throws naming what the portal's key lacks. */
@@ -195,6 +199,8 @@ export function portalRefs(config: PublicConfigLike, tables: Record<string, stri
     payments: pick("payments", reads("payments", "paid_on")),
     // Found by what it does: a create on enquiries that writes what they wrote, and reads nothing back.
     enquiry: of("enquiries").find(([, r]) => r.writable.includes("body") && r.actions.includes("create") && !r.actions.includes("read"))?.[0] ?? null,
+    // "Cancel a contract": an install on 0.2.7 has none, so the page offers it only where the config names it.
+    withdraw: of("withdrawals").find(([, r]) => r.actions.includes("create"))?.[0] ?? null,
   };
 }
 
@@ -205,7 +211,7 @@ const blankOrNull = (value: string | null | undefined): string | null => {
 
 /** The read endpoint of each table a client screen lists. */
 function readRefOf(refs: PortalRefs, table: TableRef): string {
-  const map: Partial<Record<TableRef, Exclude<keyof PortalRefs, "enquiry">>> = {
+  const map: Partial<Record<TableRef, Exclude<keyof PortalRefs, "enquiry" | "withdraw">>> = {
     proposals: "proposals",
     proposal_lines: "proposalLines",
     terms_versions: "termsVersions",
@@ -306,12 +312,13 @@ export async function publicPortalPort(client: PortalClient, opts: PublicPortalO
 
     studio: () =>
       guard(async (): Promise<PublicStudio> => {
-        const [settings, people, briefQuestions] = await Promise.all([
+        const [settings, people, briefQuestions, legal] = await Promise.all([
           read("settings", refs.settings, undefined, undefined, 1),
           read("people", refs.people, undefined, "position.asc"),
           read("brief_questions", refs.briefQuestions, undefined, "position.asc"),
+          readLegal(client as never),
         ]);
-        return { settings: settings[0] ?? null, people, briefQuestions };
+        return { settings: settings[0] ?? null, people, briefQuestions, legal };
       }),
 
     me: () =>
@@ -418,6 +425,20 @@ export async function publicPortalPort(client: PortalClient, opts: PublicPortalO
           }),
         ),
       ),
+
+    ...(refs.withdraw === null
+      ? {}
+      : {
+          withdraw: (form: WithdrawalForm) =>
+            guard(async (): Promise<WithdrawalReceipt> => {
+              const row = await client.create<Record<string, unknown>>(
+                refs.withdraw!,
+                { name: form.name, order_ref: form.order_ref, scope: form.scope, which: form.which, email: form.email, language: form.language },
+              );
+              const r = (row ?? {}) as { number?: unknown; received_at?: unknown };
+              return { number: typeof r.number === "string" ? r.number : null, received_at: typeof r.received_at === "string" ? r.received_at : null };
+            }),
+        }),
 
     sendEnquiry: (form: EnquiryForm) =>
       guard(async () => {

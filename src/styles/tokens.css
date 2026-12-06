@@ -8,7 +8,7 @@
  * `--radius-card/control/chip/pill/block`, the four faces). The type scale and
  * the weights are the app's own (the kit's APP_TOKENS names, plus the steps in
  * between the design uses), one token per value the sheets wrote as a literal
- * before (V23: no merges, so nothing moved). Radii the design drew a pixel or
+ * before (no merges, so nothing moved). Radii the design drew a pixel or
  * two off a token read that token with the difference, so a look's corners
  * carry every one of them.
  *

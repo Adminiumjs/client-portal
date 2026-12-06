@@ -97,10 +97,11 @@
         "statement": "/statement",
         "brief": "/brief",
         "handover": "/h",
-        "enquire": "/enquire"
+        "enquire": "/enquire",
+        "cancel": "/cancel"
       },
       "skin": {
-        "contract": "1.0"
+        "contract": "1.1"
       }
     }
   ],

@@ -57,6 +57,8 @@ export const CLIENT_VIEWS = [
   "notavailable",
   "enquire",
   "notfound",
+  "legal",
+  "cancel",
 ] as const;
 
 export type DeskView = (typeof DESK_VIEWS)[number];
@@ -118,6 +120,8 @@ export const CLIENT_ROUTES: Readonly<Record<ClientView, Route>> = {
   notavailable: { file: "src/screens/client/NotAvailable.tsx", titleKey: "notAvailable.kicker" },
   enquire: { file: "src/screens/client/Enquire.tsx", titleKey: "screen.enquire" },
   notfound: { file: "src/screens/client/NotFound.tsx", titleKey: "notFound.title" },
+  legal: { file: "src/screens/client/LegalPage.tsx", titleKey: "screen.legal" },
+  cancel: { file: "src/screens/client/Cancel.tsx", titleKey: "screen.cancel" },
 };
 
 export const isDeskView = (view: string): view is DeskView => (DESK_VIEWS as readonly string[]).includes(view);

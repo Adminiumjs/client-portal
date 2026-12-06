@@ -658,3 +658,33 @@
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* The legal band: the legal pages' links after the footer, never a skin slot. */
+.portal-band {
+  border-block-start: 1px solid var(--border);
+  padding: 10px 18px 16px;
+}
+.portal-band ul {
+  width: 100%;
+  max-width: var(--client-max);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.portal-band a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portal-band a[aria-current="page"] {
+  color: var(--fg);
+  text-decoration: none;
+}

@@ -20,6 +20,8 @@ import { usePortal } from "../state/portal.ts";
 import { useUi } from "../state/ui.ts";
 import { isSwitchedOff } from "./switchedOff.ts";
 
+import ClientCancel from "../screens/client/Cancel.tsx";
+import ClientLegalPage from "../screens/client/LegalPage.tsx";
 import ClientFrame from "../components/ClientFrame.tsx";
 import ClientSheetHost from "../components/ClientSheetHost.tsx";
 import DeskFrame from "../components/DeskFrame.tsx";
@@ -114,6 +116,8 @@ const CLIENT_SCREENS = {
   notavailable: ClientNotAvailable,
   enquire: ClientEnquire,
   notfound: ClientNotFound,
+  legal: ClientLegalPage,
+  cancel: ClientCancel,
 } satisfies Record<CustomerView, ComponentType>;
 
 

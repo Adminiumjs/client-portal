@@ -14,6 +14,7 @@
  * hand-written studio (`data/demo.ts`) instead of the sample: the same rules,
  * with that studio's own number prefixes.
  */
+import { demoLegal } from "./legal.ts";
 import type { LiveFrame } from "../data/live.ts";
 import { PortError, type DeskReads, type DeskWrites, type DocumentKind, type HandoverView, type Page, type PortalPort, type PrivateFile, type SearchHit } from "../data/ports.ts";
 import { kindOfStatus, SinkError } from "../data/sink.ts";
@@ -59,6 +60,8 @@ export interface DemoWorld {
   relabel(locale: string): void;
   /** The emailed sign-in link stops working (the card's "Let the link expire"). */
   expireLink(): void;
+  /** The studio says it sells to consumers in the EU (`?eu=on`): its clients' pages show the consumer parts. */
+  setSellsEu(on: boolean): void;
   /** Told when the whole world changed at once (a reset, a relabel, a clock move): screens read again. */
   onReload(listener: () => void): () => void;
   /** The add-on's settings the rules read. */
@@ -392,10 +395,13 @@ export function createWorld(source: Seed | SampleSource, base: () => number, zon
         return { ok: false, triesLeft: 4 };
       },
       resendFromLink: async () => undefined,
+      // "Cancel a contract": the demo's stand-in answers as Adminium does, with a reference and the time it came in.
+      withdraw: async () => ({ number: "WD-1001", received_at: new Date(now()).toISOString() }),
       signOut: async () => {
         signedIn = false;
       },
       studio: async () => ({
+        legal: demoLegal(),
         settings: select("settings")[0] ?? null,
         people: select("people", { column: "shown_to_clients", op: "eq", value: true }, "position.asc"),
         briefQuestions: select("brief_questions", { column: "active", op: "eq", value: true }, "position.asc"),
@@ -602,6 +608,10 @@ export function createWorld(source: Seed | SampleSource, base: () => number, zon
     },
     expireLink() {
       linkLive = false;
+    },
+    setSellsEu(on) {
+      const row = engine.rows.settings[0];
+      if (row !== undefined) engine.update("settings", row.id, { sells_eu: on, eu_on: on ? 1 : null }, desk);
     },
     onReload(listener) {
       reloads.add(listener);

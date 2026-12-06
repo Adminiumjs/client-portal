@@ -2,6 +2,7 @@
  * The clients' side holds one client: their own rows only, read once at
  * sign-in and again on focus and on navigation — it has no live channel.
  */
+import { NO_LEGAL } from "../data/legal.ts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PortalPort } from "../data/ports.ts";
@@ -80,7 +81,7 @@ describe("following the studio without a live channel", () => {
 describe("the studio's preview", () => {
   it("draws the desk's rows for one client, with what the client may see only", () => {
     const rows = useDesk.getState().rows;
-    previewFromDesk(rows, 4, { settings: null, people: [], briefQuestions: [] });
+    previewFromDesk(rows, 4, { settings: null, people: [], briefQuestions: [], legal: NO_LEGAL });
     const s = usePortal.getState();
     expect(s.me?.company).toBe("Kiln Street Ceramics");
     // Kiln's draft invoice and draft proposal never reach their side.

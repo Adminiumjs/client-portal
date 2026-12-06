@@ -392,7 +392,7 @@ export const TABLES: Table[] = [
       // The studio's postal address: the legal notice's, the withdrawal information's and its model form's (a business's).
       text("address", 300, "Studio address", { ...opt, rules: { personal: false } }),
       // "Sells to consumers in the EU" and `eu_on`, the legal kit's: the consumer parts show only while it is yes, and
-      // it is NO until the studio says yes (Q11: a studio's clients are businesses by the app's model).
+      // it is NO until the studio says yes (a studio's clients are businesses by the app's model).
       ...(euSettingsColumns({ switch: "sells_eu", country: null }) as Column[]).map((c) => (c.ref === "sells_eu" ? { ...c, default: false } : c)),
       int("hours_per_day", "Hours in a working day", { default: 6 }),
       int("days_per_week", "Days in a working week", { default: 4 }),

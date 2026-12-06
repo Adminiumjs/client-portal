@@ -7,14 +7,15 @@
  * never from an owner's link. Anything else follows nowhere.
  */
 import { SURFACE_NAV } from "../surface-nav.ts";
-import { go } from "../state/ui.ts";
+import { go, openCancel, openLegal } from "../state/ui.ts";
 
 const CUSTOMER = SURFACE_NAV.filter((e) => e.side === "customer");
 
 /** The customer entries an owner's link may name: the open doors only. */
 const LINKABLE = ["find", "enquire"] as const;
 
-export const LEGAL_ROUTES = ["legal-notice", "privacy", "terms"] as const;
+/** The legal pages (`terms` follows nowhere: the studio's terms are its own versions, read on a proposal), "Cancel a contract". */
+export const LEGAL_ROUTES = ["legal-notice", "privacy", "terms", "withdrawal", "cancel"] as const;
 export type LegalRoute = (typeof LEGAL_ROUTES)[number];
 
 /** Every route id, the router's open customer entries first. */
@@ -23,9 +24,11 @@ export type RouteId = (typeof ROUTES)[number];
 
 const isRoute = (to: string): to is RouteId => (ROUTES as readonly string[]).includes(to);
 
-/** What following a route does, or null when it follows nowhere (the legal pages until the legal wiring). */
+/** What following a route does, or null when it follows nowhere (`terms`). */
 export function routeOf(to: string): (() => void) | null {
   if (!isRoute(to)) return null;
+  if (to === "legal-notice" || to === "privacy" || to === "withdrawal") return () => openLegal(to);
+  if (to === "cancel") return () => openCancel();
   const entry = CUSTOMER.find((e) => e.id === to);
   return entry === undefined ? null : () => go(entry.view);
 }
@@ -38,5 +41,5 @@ export function follow(to: string): void {
 export function hrefOf(to: RouteId): string {
   const entry = CUSTOMER.find((e) => e.id === to);
   if (entry !== undefined) return entry.path === "" ? "./" : entry.path;
-  return `legal/${to}`;
+  return to === "cancel" ? "cancel" : `legal/${to}`;
 }

@@ -6,7 +6,8 @@
 import { useI18n } from "../i18n/index.tsx";
 import { yearOf } from "../lib/dates.ts";
 import { today } from "../lib/clock.ts";
-import { usePortal } from "../state/portal.ts";
+import { heldPortalPort, usePortal } from "../state/portal.ts";
+import { bandLinks, type BandLink } from "../screens/client/legal.ts";
 import type { Brand, SlotInput, Target } from "./props.ts";
 
 /** The studio's mark as a picture: an `https:` or `data:image/` address its settings hold, else none. */
@@ -26,7 +27,19 @@ export function useFooter(): SlotInput<"footer"> {
   if (studio?.reply_to != null && studio.reply_to !== "") contact.push({ to: `mailto:${studio.reply_to}`, label: studio.reply_to });
   if (studio?.phone != null && studio.phone !== "") contact.push({ to: `tel:${studio.phone.replace(/[^\d+]/g, "")}`, label: studio.phone });
   const year = number(yearOf(today()), { useGrouping: false });
-  return { brand, line: t("frame.copyright", { year, studio: brand.name }), lines: [], contact, legal: [] };
+  // The legal pages written, read-only: the band after the footer always draws them too.
+  const legal = useBandLinks().map((l) => ({ to: l.to, label: l.label }));
+  return { brand, line: t("frame.copyright", { year, studio: brand.name }), lines: [], contact, legal };
+}
+
+/** The band's links (and the footer's read-only `legal`): the pages written, and the consumer pages while they show. */
+export function useBandLinks(): BandLink[] {
+  const { t } = useI18n();
+  const settings = usePortal((s) => s.studio?.settings ?? null);
+  const legal = usePortal((s) => s.studio?.legal);
+  // The door is there only where the install's config has it: an install on 0.2.7 has none.
+  const cancelOpen = usePortal((s) => s.studio !== null && heldPortalPort()?.withdraw !== undefined);
+  return bandLinks(settings, legal, cancelOpen, t("screen.cancel"));
 }
 
 /** The owner's one line above the header: none until the studio's theme layer gives it one. */

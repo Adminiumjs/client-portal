@@ -52,7 +52,8 @@ import { appName, setTenantCurrency, setTimezoneClaim } from "./i18n/ambient.ts"
 import { DEMO, HOSTED, SURFACE_SIDE } from "./surface.ts";
 import { DEMO_ZONE, demoClock, setClockSource, setZone } from "./lib/clock.ts";
 import { setServerZone } from "./data/venueTime.ts";
-import { go, open, useUi } from "./state/ui.ts";
+import { go, open, openLegal, useUi } from "./state/ui.ts";
+import type { View } from "./app/routes.ts";
 import { showStartupFailure as drawStartupFailure, type StartupDetail } from "./startupFailure.ts";
 
 const container = document.getElementById("root");
@@ -103,11 +104,17 @@ async function wireHost(side: "staff" | "customer"): Promise<void> {
   ]);
   const bootPath = pathUnderBase(window.location.pathname, surfaceBase(window.location.pathname, import.meta.env.BASE_URL));
   let bridge: { navigated: (path: string) => void } | null = null;
-  const sync = attachUrlSync({
-    nav: SURFACE_NAV,
+  // The studio's legal pages live at `legal/<page>`: one screen, a page each, kept in the address as the router's own.
+  const { LEGAL_PAGES, legalPath } = await import("./screens/client/legal.ts");
+  const LEGAL_NAV = LEGAL_PAGES.map((page) => ({ id: `legal-${page}`, path: legalPath(page), view: `legal:${page}`, side: "customer" as const }));
+  const sync = attachUrlSync<string>({
+    nav: [...SURFACE_NAV, ...LEGAL_NAV],
     side,
-    go: (view) => go(view),
-    current: () => useUi.getState().view,
+    go: (view) => (view.startsWith("legal:") ? openLegal(view.slice("legal:".length) as (typeof LEGAL_PAGES)[number]) : go(view as View)),
+    current: () => {
+      const s = useUi.getState();
+      return s.view === "legal" && s.legalPage !== null ? `legal:${s.legalPage}` : s.view;
+    },
     onPath: (path) => bridge?.navigated(path),
   });
   const detail = detailFromPath(side, bootPath);
@@ -331,6 +338,11 @@ async function bootDemo(): Promise<void> {
   if (theme === "light" || theme === "dark") useUi.setState({ theme });
   const lang = asked.get("lang");
   if (lang !== null) setHostLocale(lang);
+  // One of the studio's legal pages: `?view=legal&page=privacy`.
+  const legalPage = asked.get("page");
+  if (view === "legal") useUi.setState({ legalPage: legalPage === "privacy" || legalPage === "withdrawal" ? legalPage : "legal-notice" });
+  // The studio selling to consumers in the EU (`?eu=on`): its consumer parts show, as a live install's would once switched on.
+  if (asked.get("eu") === "on") world.setSellsEu(true);
   await Promise.all([desk.loadDesk(), desk.loadAddOnSettings("invoices"), portal.loadStudio(), portal.loadPortal()]);
   // The world announces its changes as the live stream would: the desk follows the clients' side, and back.
   world.subscribe((frame) => {

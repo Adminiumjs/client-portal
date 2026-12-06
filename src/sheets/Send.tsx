@@ -96,7 +96,7 @@ export default function Send({ sheet, onClose }: { sheet: Extract<DeskSheet, { k
       </dl>
       {empty && <Alert tone="warn">{t("composer.footNoLine")}</Alert>}
       {!empty && pastValid && <Alert tone="warn">{t("composer.sheet.pastValid")}</Alert>}
-      {/* Q18: a proposal to a private person while the studio sells to no consumer in the EU: said before it goes. */}
+      {/* a proposal to a private person while the studio sells to no consumer in the EU: said before it goes. */}
       {!isInvoice && client?.private_person === true && settings?.sells_eu !== true && <Alert tone="warn">{t("composer.sheet.privatePerson")}</Alert>}
       {unfinished !== null && <UnfinishedLine unfinished={unfinished} busy={busy} onFinish={() => void saveFromSheet(() => unfinished.resume() as Promise<Outcome<Proposal>>).then(landed)} />}
       {refused !== null && unfinished === null && <Alert>{refused}</Alert>}

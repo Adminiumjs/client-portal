@@ -59,6 +59,8 @@ export const SURFACE_NAV = [
   { id: "brief", path: "brief", view: "brief", side: "customer", labelKey: "nav.brief" },
   { id: "handover", path: "h", view: "handover", side: "customer", labelKey: "nav.handover" },
   { id: "enquire", path: "enquire", view: "enquire", side: "customer", labelKey: "screen.enquire" },
+  // "Cancel a contract": open to anyone, signed in or not (section 356a BGB), shown while the studio sells to consumers.
+  { id: "cancel", path: "cancel", view: "cancel", side: "customer", labelKey: "screen.cancel" },
 ] as const satisfies readonly Entry[];
 
 /**
@@ -68,7 +70,7 @@ export const SURFACE_NAV = [
  */
 export const SURFACE_EXTRAS = {
   staff: ["proposal", "composer", "project", "review", "handover", "client", "invoice", "print", "notfound", "scoping", "emails"],
-  customer: ["review", "expired", "notavailable", "notfound"],
+  customer: ["review", "expired", "notavailable", "notfound", "legal"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 export type StaffView =

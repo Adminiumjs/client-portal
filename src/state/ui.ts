@@ -91,6 +91,9 @@ export interface UiState {
   print: PrintTarget | null;
   /** The Invoices list's aging filter, when Home's aging chips opened it. */
   invoiceFilter: InvoiceFilter | null;
+  /** The legal page open on the clients' `legal` screen (`legal/<page>`), and the screen it was opened from. */
+  legalPage: "legal-notice" | "privacy" | "withdrawal" | null;
+  legalFrom: View | null;
 }
 
 const NOTHING: Selected = { proposal: null, invoice: null, project: null, client: null, deliverable: null, payment: null, enquiry: null };
@@ -109,6 +112,8 @@ export const useUi = create<UiState>(() => ({
   landing: null,
   print: null,
   invoiceFilter: null,
+  legalPage: null,
+  legalFrom: null,
 }));
 
 function scrollTop(): void {
@@ -119,6 +124,20 @@ function scrollTop(): void {
 export function go(view: View): void {
   useUi.setState({ view, menu: false });
   scrollTop();
+}
+
+/** Open one of the studio's legal pages; "Back" returns to the screen it was opened from, as it was. */
+export function openLegal(page: "legal-notice" | "privacy" | "withdrawal"): void {
+  const s = useUi.getState();
+  useUi.setState({ legalPage: page, legalFrom: s.view === "legal" || s.view === "cancel" ? s.legalFrom : s.view });
+  go("legal");
+}
+
+/** Open "Cancel a contract"; its "Back" returns as a legal page's does. */
+export function openCancel(): void {
+  const s = useUi.getState();
+  useUi.setState({ legalFrom: s.view === "legal" || s.view === "cancel" ? s.legalFrom : s.view });
+  go("cancel");
 }
 
 /** Which kind of row a detail view shows. */

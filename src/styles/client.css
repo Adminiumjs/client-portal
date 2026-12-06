@@ -2115,3 +2115,79 @@ button.cl-file {
   border-block-end: 1px solid var(--border);
   padding: 12px 16px;
 }
+
+/* The studio's legal pages and "Cancel a contract" (rules screens: the page's own faces and tokens). */
+.cl-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 28px);
+}
+.cl-legal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--fg);
+}
+.cl-legal-text h2,
+.cl-legal-text h3,
+.cl-legal-text h4 {
+  margin: 8px 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.01em;
+}
+.cl-legal-text p,
+.cl-legal-text ul,
+.cl-legal-text ol {
+  margin: 0;
+  text-wrap: pretty;
+}
+.cl-legal-text a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cl-legal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+.cl-legal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cl-legal-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.cl-legal-check {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 18px;
+  margin: 0;
+  font-size: var(--text-base);
+}
+.cl-legal-check dt {
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+}
+.cl-legal-check dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cl-enquire-privacy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

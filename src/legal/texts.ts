@@ -5,7 +5,7 @@
  * person's legal review and a native speaker's reading.
  *
  * Shown only while the studio says it sells to consumers in the EU (its
- * settings' "Sells to consumers in the EU", off by default; Q11):
+ * settings' "Sells to consumers in the EU", off by default):
  *
  *   - The statutory withdrawal information for a service (Annex I(A) of
  *     Directive 2011/83/EU; in Germany Anlage 1 to Article 246a section 1(2)

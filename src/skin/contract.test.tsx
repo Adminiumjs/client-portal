@@ -74,7 +74,7 @@ describe("the clients' side's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["clients", "1.0", "1.1", "portal"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["clients", "1.1", "1.1", "portal"]);
   });
 
   it("names what the page's own code draws (the kit's conformance check)", () => {
@@ -144,7 +144,8 @@ describe("the clients' side's skin contract", () => {
   });
 
   it("keeps the main content guarded, and the contract button, the preview bar and the legal band out of every slot", () => {
-    expect(contract.guards).toEqual(["main#main"]);
+    // 1.1: the band after the footer (`data-kit-band`), drawn by the studio whatever a skin does.
+    expect(contract.guards).toEqual(["[data-kit-band]", "main#main"]);
     for (const id of ["legal", "proposal", "accept", "pay", "preview", "privacy"]) {
       expect(Object.keys(contract.slots)).not.toContain(id);
       expect(Object.keys(contract.hosts)).not.toContain(id);
@@ -216,7 +217,7 @@ describe("the clients' side's skin contract", () => {
     expect(SKIN_CONTRACT).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.0" });
+    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.1" });
   });
 });
 

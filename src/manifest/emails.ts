@@ -288,7 +288,7 @@ const PAYABLE: ReadonlySet<Kind> = new Set(["invoice-sent", "invoice-rung-1", "i
 /** A notice's second sentence is the client's own words, quoted. */
 const QUOTED: ReadonlySet<Kind> = new Set(["declined", "changes-requested", "client-says-paid", "new-enquiry"]);
 
-/** The studio as the withdrawal information and the model form name it: its name, address and e-mail (Q22: the install's own). */
+/** The studio as the withdrawal information and the model form name it: its name, address and e-mail (the install's own). */
 export const TRADER = "{{practice.name}}, {{practice.address|}}, {{practice.reply_to}}";
 
 /**
@@ -367,7 +367,7 @@ function varsOf(words: Words, kind: Kind): string[] {
   return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name)).sort();
 }
 
-/** The studio behind a cancellation's receipt (an e-mail about no proposal): its own settings, this install's (Q22). */
+/** The studio behind a cancellation's receipt (an e-mail about no proposal): its own settings, this install's. */
 export const BUSINESS: IdentityVars = { name: "{{practice.name}}", address: "{{practice.address|}}", email: "{{practice.reply_to}}" };
 
 /**

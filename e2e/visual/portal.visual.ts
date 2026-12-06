@@ -106,12 +106,12 @@ function seedRandom(): void {
 }
 
 /** A fresh studio in a look, opened on a client screen as the address asks. */
-async function open(page: Page, l: Look, view: string): Promise<void> {
+async function open(page: Page, l: Look, view: string, extra: Record<string, string> = {}): Promise<void> {
   await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
   await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
   await page.addInitScript(seedRandom);
-  const q = new URLSearchParams({ persona: "client", view, lang: l.lang, theme: l.theme });
+  const q = new URLSearchParams({ persona: "client", view, lang: l.lang, theme: l.theme, ...extra });
   await page.goto(`./?${q.toString()}`);
   await page.waitForFunction(() => (window as unknown as { __portal?: unknown }).__portal !== undefined);
   await expect(page.locator("main").first()).toBeVisible();
@@ -174,7 +174,7 @@ async function payFlow(page: Page, flow: PayFlow): Promise<void> {
 const TOAST = '[role="status"][aria-live="polite"] > *';
 
 /** Everything drawn and still: no toast passing, nothing loading, fonts in, then placed and two frames painted. */
-async function still(page: Page, place: "top" | "here" | string): Promise<void> {
+async function still(page: Page, place: "top" | "here" | "bottom" | string): Promise<void> {
   await page.mouse.move(0, 0);
   await page.waitForTimeout(300);
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
@@ -183,6 +183,7 @@ async function still(page: Page, place: "top" | "here" | string): Promise<void> 
     async ({ place }) => {
       await document.fonts.ready;
       if (place === "top") window.scrollTo(0, 0);
+      else if (place === "bottom") window.scrollTo(0, document.body.scrollHeight);
       else if (place !== "here") document.querySelector(place)?.scrollIntoView({ block: "center", inline: "nearest" });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     },
@@ -225,6 +226,8 @@ interface State {
   reach?: (page: Page) => Promise<void>;
   /** Parts drawn from the page's own timers, masked. */
   mask?: string[];
+  /** More of the demo's address switches: `eu: "on"` (the studio sells to consumers in the EU), `page` (a legal page). */
+  extra?: Record<string, string>;
 }
 
 const STATES: State[] = [
@@ -290,6 +293,29 @@ const STATES: State[] = [
   { name: "invoice-settled", view: "home", looks: [PHONE_AR], reach: async (p) => { await go(p, "cinvoice"); await play(p, "already-paid"); await expect(p.getByText(await say(p, "client.invoice.seeReceipt")).first()).toBeVisible(); } },
   { name: "receipt", view: "home", at: "here", looks: [PHONE], reach: async (p) => { await go(p, "cinvoice"); await play(p, "already-paid"); await press(p, "client.invoice.seeReceipt"); await expect(p.getByRole("dialog")).toBeVisible(); } },
 
+  // The legal parts (LW): the pages the studio wrote, and while it sells to consumers in the EU the withdrawal
+  // information, "Cancel a contract" and the early-start tick at the accept step.
+  { name: "legal-notice", view: "legal", full: true, looks: [DARK, PHONE_AR], extra: { page: "legal-notice" } },
+  { name: "privacy", view: "legal", full: true, extra: { page: "privacy" } },
+  { name: "withdrawal", view: "legal", full: true, looks: [PHONE_DE, PHONE_AR], extra: { page: "withdrawal", eu: "on" } },
+  { name: "cancel", view: "cancel", looks: [PHONE, PHONE_DE], extra: { eu: "on" } },
+  { name: "cancel-errors", view: "cancel", extra: { eu: "on" }, reach: async (p) => press(p, "client.cancel.next") },
+  {
+    name: "cancel-check",
+    view: "cancel",
+    looks: [PHONE_AR],
+    extra: { eu: "on" },
+    reach: async (p) => {
+      await p.getByLabel(await say(p, "client.cancel.name")).fill("Amara Okafor");
+      await p.getByLabel(await say(p, "client.cancel.ref")).fill("1142");
+      await p.getByLabel(await say(p, "client.cancel.email")).fill("amara@hearthandloaf.example");
+      await press(p, "client.cancel.next");
+      await heading(p, "client.cancel.checkTitle");
+    },
+  },
+  { name: "home-eu", view: "home", at: "bottom", extra: { eu: "on" } },
+  { name: "proposal-sign-eu", view: "home", at: "here", looks: [PHONE_DE], extra: { eu: "on" }, reach: async (p) => { await signStep(p, true); await p.locator('[data-legal="early-start"] input').check(); } },
+
   // Statement and brief
   { name: "statement", view: "statement", full: true, looks: [DARK, PHONE_AR] },
   { name: "brief", view: "brief", looks: [PHONE] },
@@ -304,7 +330,7 @@ for (const state of STATES) {
   const looks = state.only ?? [BASE, ...(state.looks ?? [])];
   for (const l of looks) {
     test(`${state.name} — ${label(l)}`, async ({ page }) => {
-      await open(page, l, state.view);
+      await open(page, l, state.view, state.extra);
       await state.reach?.(page);
       await still(page, state.at ?? "top");
       const masks = (state.mask ?? []).map((m) => page.locator(m));

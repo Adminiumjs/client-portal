@@ -77,14 +77,14 @@ export const MIN_ADMINIUM = "0.3.91";
  * served beside its `index.html`): a studio's own skin package written for it
  * draws the announcement, the header and the footer (tier B).
  */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
 /**
  * The legal texts the clients' pages show, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
  * legal notice and a privacy notice, needed wherever the studio is. The studio's terms stay its own versioned clauses
- * (V22: `terms_versions`, locked once sent, the version each proposal accepted on it), and the withdrawal information
+ * (`terms_versions`, locked once sent, the version each proposal accepted on it), and the withdrawal information
  * is the law's own text for a service (`../legal/texts.ts`), shown while the studio sells to consumers in the EU
- * (`eu_on`, off until it says so: Q11). The business is the studio's own settings while the owner has named none in
+ * (`eu_on`, off until it says so). The business is the studio's own settings while the owner has named none in
  * Studio, never another install's. 0.2.7 kept no legal text, so there is nothing to import.
  */
 export const LEGAL = {
@@ -130,6 +130,7 @@ export const CUSTOMER_ROUTES = {
   brief: "/brief",
   handover: "/h",
   enquire: "/enquire",
+  cancel: "/cancel",
 };
 
 /**

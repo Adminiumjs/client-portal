@@ -87,9 +87,11 @@ export interface FormViewProps {
   band: (budget: Budget) => string;
   /** Where each field's element goes, so the first with a problem can take the focus. */
   bind?: (field: EnquireField) => (element: HTMLElement | null) => void;
+  /** The studio's privacy notice, once written: what it does with what is sent (Art. 13 GDPR). */
+  privacy?: { label: string; href: string; open: () => void } | null;
 }
 
-export function FormView({ input, problems, sending, refused, studioName, replyTo, onChange, onSubmit, onFind, band: bandWords, bind }: FormViewProps) {
+export function FormView({ input, problems, sending, refused, studioName, replyTo, onChange, onSubmit, onFind, band: bandWords, bind, privacy = null }: FormViewProps) {
   const { t } = useI18n();
   const control = (field: EnquireField) => ({
     id: fieldId(field),
@@ -172,6 +174,21 @@ export function FormView({ input, problems, sending, refused, studioName, replyT
           {studioName === "" ? t("enquire.sendPlain") : t("enquire.send", { studio: studioName })}
         </button>
         <p className="cl-fine enquire-fine">{studioName === "" ? t("enquire.finePlain") : t("enquire.fine", { studio: studioName })}</p>
+        {privacy !== null && (
+          <p className="cl-fine cl-enquire-privacy">
+            {t("client.enquire.privacy")}{" "}
+            <a
+              href={privacy.href}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                privacy.open();
+              }}
+            >
+              {privacy.label}
+            </a>
+          </p>
+        )}
       </form>
 
       <p className="enquire-already">

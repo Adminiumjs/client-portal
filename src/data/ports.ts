@@ -18,6 +18,7 @@
  * Nothing here computes a figure. Totals, paid, balance, numbers, states and
  * stamps are the server's, read back after every write.
  */
+import type { LegalTexts } from "./legal.ts";
 import type { ListCondition } from "./snapshotPort.ts";
 import type {
   BriefQuestion,
@@ -246,6 +247,8 @@ export interface PublicStudio {
   settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark" | "address" | "sells_eu" | "eu_on"> | null;
   people: Pick<Person, "name" | "role_label" | "initials" | "position">[];
   briefQuestions: Pick<BriefQuestion, "key" | "question" | "hint" | "kind" | "position">[];
+  /** The studio's legal texts, kept by Adminium for this install; none on an install that keeps none. */
+  legal: LegalTexts;
 }
 
 /** A private file, as the clients' side receives it: its bytes, its name, and whether a page may draw it. */
@@ -296,6 +299,22 @@ export interface EnquiryForm {
   trade?: string | null;
   budget?: string | null;
   start_when?: string | null;
+}
+
+/** What a client types to cancel a contract (the legal kit's fields; `which` only when cancelling part). */
+export interface WithdrawalForm {
+  name: string;
+  order_ref: string;
+  scope: "all" | "some";
+  which: string | null;
+  email: string;
+  language: string;
+}
+
+/** What "Cancel a contract" hears back: the declaration's reference and when Adminium received it. */
+export interface WithdrawalReceipt {
+  number: string | null;
+  received_at: Instant | null;
 }
 
 /** What the enquiry form hears back: when it arrived, and nothing else. */
@@ -360,6 +379,11 @@ export interface PortalPort {
 
   // reads
   studio(): Promise<PublicStudio>;
+  /**
+   * "Cancel a contract": the declaration as typed, behind the human check; Adminium answers alike whether a proposal of
+   * that number exists or not, with its reference and when it came in.
+   */
+  withdraw?(values: WithdrawalForm): Promise<WithdrawalReceipt>;
   me(): Promise<Me>;
   /** The signed-in client's own rows of a table, as the manifest scopes them. */
   list<R extends TableRef>(ref: R, where?: ListCondition, order?: string, limit?: number): Promise<Tables[R][]>;

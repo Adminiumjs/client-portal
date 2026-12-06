@@ -3,7 +3,7 @@
  *
  * Accepting a proposal on the portal forms the contract and makes the
  * project's invoices payable ("We'll start the project and send the first
- * invoice"), so the press is drawn as the kit's locked button (Q18: its words
+ * invoice"), so the press is drawn as the kit's locked button (its words
  * always on, whoever the client is): the kit's own words for accepting a
  * quote and signing it ("Accept and sign" / "Angebot zahlungspflichtig
  * annehmen und unterschreiben", never the amount), in the studio's own face,
