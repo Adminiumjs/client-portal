@@ -61,6 +61,7 @@ import {
   type StudioField,
 } from "./settings/model.ts";
 import { Switch } from "./settings/Switch.tsx";
+import { LawCard, LookCard } from "./settings/LookCard.tsx";
 
 type Refused = Extract<Outcome<unknown>, { ok: false }>;
 
@@ -835,6 +836,8 @@ export default function Settings() {
           <PeopleCard people={people} manager={manager} />
           <EmailCard settings={settings} people={people} manager={manager} />
           <TellCard settings={settings} manager={manager} />
+          <LookCard settings={settings} manager={manager} card={(p) => <SetCard icon={p.icon} title={p.title} sub={p.sub}>{p.children}</SetCard>} />
+          <LawCard settings={settings} manager={manager} card={(p) => <SetCard icon={p.icon} title={p.title} sub={p.sub}>{p.children}</SetCard>} />
         </div>
         <div className="set-col">
           {manager && <InvoiceCard />}

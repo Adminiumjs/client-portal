@@ -99,7 +99,8 @@ describe("Settings, for a studio manager", () => {
   });
 
   it("gives each card that saves its own Save", () => {
-    expect(count(draw(), ">Save</button>")).toBe(3);
+    // The studio, people and notices cards, the look card and the consumer card.
+    expect(count(draw(), ">Save</button>")).toBe(5);
   });
 });
 

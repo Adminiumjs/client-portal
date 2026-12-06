@@ -26,6 +26,7 @@ import { Slot } from "../skin/slot.tsx";
 import { SKIN, StudioSkin } from "../skin/kit.tsx";
 import { screenName } from "../skin/props.ts";
 import { LegalBand } from "./LegalBand.tsx";
+import { PreviewBand as LookPreviewBand } from "./PreviewBand.tsx";
 import { applyBrand } from "../app/brand.ts";
 import { isLook } from "../app/looks.ts";
 
@@ -74,6 +75,7 @@ export default function ClientFrame({ children }: { children: ReactNode }) {
   return (
     <StudioSkin view={view} language={locale}>
       <div className="portal">
+        <LookPreviewBand />
         {announcement === null ? null : <Slot id="announcement" props={announcement} />}
         <Slot id="header" props={{ brand }} />
         <PreviewBar />

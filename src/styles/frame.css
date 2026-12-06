@@ -694,3 +694,21 @@
 .portal .brand-name {
   font-family: var(--font-heading);
 }
+
+/* "Preview: not live", over the clients' pages while they show a manager's unsaved look. */
+.portal-look-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 8px 18px;
+  background: var(--warn-soft);
+  color: var(--fg);
+  font-size: var(--text-sm);
+  border-block-end: 1px solid var(--border-strong);
+}
+.portal-look-preview-do {
+  display: inline-flex;
+  gap: 8px;
+}

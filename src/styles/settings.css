@@ -492,3 +492,33 @@
   flex-basis: 100%;
   text-align: end;
 }
+
+/* The Look card: the look picked, the line under the name, the accent pair with the colour that will be drawn. */
+.set-look {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 18px 4px;
+}
+.set-look-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.set-look-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.set-accent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.set-swatch {
+  inline-size: 28px;
+  block-size: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+}
