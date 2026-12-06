@@ -34,6 +34,8 @@
  * queued again.
  */
 
+import { RECEIPT_KIND, RECEIPT_LINK, receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
 /** A studio notice: to the settings' reply-to address, behind its own switch. */
 const notice = (kind: string, link: string, source: Record<string, unknown>, notify: string) => ({
   kind,
@@ -80,6 +82,7 @@ export const KINDS = [
   "invoice-rung-2",
   "invoice-rung-3",
   "payment-receipt",
+  "contract-confirmation",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -108,6 +111,8 @@ export const OUTBOX = {
     project: "project_id",
     deliverable: "deliverable_id",
     enquiry: "enquiry_id",
+    terms_version: "terms_version_id",
+    withdrawal: RECEIPT_LINK,
   },
   recipient: {
     via: "client_id",
@@ -121,9 +126,9 @@ export const OUTBOX = {
   settings: { table: "settings", name: "name", phone: "phone" },
   // A handover's link opens its page on the clients' side; its code rides the fragment.
   pages: { manage: "/h", booking: "/" },
-  kinds: Object.fromEntries(KINDS.map((kind) => [kind, `clients-${kind}`])),
+  kinds: { ...Object.fromEntries(KINDS.map((kind) => [kind, `clients-${kind}`])), [RECEIPT_KIND]: `clients-${RECEIPT_KIND}` },
   // About the client's own work and money, or the studio's own notices: none is stopped by the do-not-email list.
-  classes: Object.fromEntries(KINDS.map((kind) => [kind, "service"])),
+  classes: Object.fromEntries([...KINDS, RECEIPT_KIND].map((kind) => [kind, "service"])),
   producers: [
     // ── to clients ──────────────────────────────────────────────────────────
     { kind: "proposal-sent", link: "proposal_id", onChange: { table: "proposals", column: "status", to: "sent" } },
@@ -132,6 +137,16 @@ export const OUTBOX = {
     rung(1),
     rung(2),
     { kind: "payment-receipt", link: "payment_id", onCreate: { table: "payments" } },
+    // The client's own confirmation of the contract, with the terms version's clauses, the withdrawal information and
+    // the model form, and their early-start request: only while the studio sells to consumers in the EU.
+    {
+      kind: "contract-confirmation",
+      link: "proposal_id",
+      onChange: { table: "proposals", column: "status", to: "accepted" },
+      gate: { setting: { table: "settings", column: "sells_eu" } },
+    },
+    // "Cancel a contract": the receipt, to the address typed (the legal kit's producer).
+    receiptProducer(),
     // Work shared for review, or a new version of it: one email per project in ten minutes.
     { kind: "new-work", link: "project_id", onChange: { table: "deliverables", via: "project_id", column: "status", to: "pending" }, batchMinutes: 10 },
 

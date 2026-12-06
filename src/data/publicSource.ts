@@ -384,7 +384,8 @@ export async function publicPortalPort(client: PortalClient, opts: PublicPortalO
         return (await client.payments.state(refs.invoices, String(id))).state;
       }),
 
-    accept: (id, signedName) => guard(async () => one("proposals", await client.update(refs.accept, String(id), { status: "accepted", signed_name: signedName.trim() }))),
+    accept: (id, signedName, earlyStart) =>
+      guard(async () => one("proposals", await client.update(refs.accept, String(id), { status: "accepted", signed_name: signedName.trim(), ...(earlyStart === true ? { early_start: true } : {}) }))),
     sign: (id, signedName) => guard(async () => one("proposals", await client.update(refs.sign, String(id), { signed_name: signedName.trim() }))),
     decline: (id, note) => guard(async () => one("proposals", await client.update(refs.decline, String(id), { status: "declined", decline_note: note === null || note.trim() === "" ? null : note.trim() }))),
     askNewPrice: (id) => guard(async () => one("proposals", await client.update(refs.newPrice, String(id), { new_price_asked: true }))),

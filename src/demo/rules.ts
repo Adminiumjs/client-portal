@@ -507,6 +507,16 @@ export const DEMO_RULES: DemoRules = {
         }
       },
       {
+        "column": "early_start_at",
+        "set": "now",
+        "on": {
+          "column": "early_start",
+          "values": [
+            true
+          ]
+        }
+      },
+      {
         "column": "new_price_asked_at",
         "set": "now",
         "on": {
@@ -813,6 +823,33 @@ export const DEMO_RULES: DemoRules = {
         }
       }
     ],
+    "withdrawals": [
+      {
+        "column": "received_at",
+        "set": "now",
+        "on": "create"
+      },
+      {
+        "column": "checked_at",
+        "set": "now",
+        "on": {
+          "column": "checked",
+          "values": [
+            true
+          ]
+        }
+      },
+      {
+        "column": "checked_by",
+        "set": "user-name",
+        "on": {
+          "column": "checked",
+          "values": [
+            true
+          ]
+        }
+      }
+    ],
     "messages": [
       {
         "column": "created_at",
@@ -853,7 +890,9 @@ export const DEMO_RULES: DemoRules = {
       "payment": "payment_id",
       "project": "project_id",
       "deliverable": "deliverable_id",
-      "enquiry": "enquiry_id"
+      "enquiry": "enquiry_id",
+      "terms_version": "terms_version_id",
+      "withdrawal": "withdrawal_id"
     },
     "recipient": {
       "via": "client_id",
@@ -1004,6 +1043,34 @@ export const DEMO_RULES: DemoRules = {
         "onCreate": {
           "table": "payments"
         }
+      },
+      {
+        "kind": "contract-confirmation",
+        "link": "proposal_id",
+        "onChange": {
+          "table": "proposals",
+          "column": "status",
+          "to": "accepted"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "sells_eu"
+          }
+        }
+      },
+      {
+        "kind": "withdrawal-receipt",
+        "link": "withdrawal_id",
+        "onCreate": {
+          "table": "withdrawals"
+        },
+        "recipient": {
+          "column": "email",
+          "name": "name",
+          "language": "language"
+        },
+        "dailyCap": 50
       },
       {
         "kind": "new-work",
@@ -1263,6 +1330,8 @@ export const DEMO_RULES: DemoRules = {
       "fingerprint": "text",
       "accepted_how": "enum",
       "decline_note": "text",
+      "early_start": "bool",
+      "early_start_at": "timestamptz",
       "new_price_asked": "bool",
       "new_price_asked_at": "timestamptz",
       "client_key": "text"
@@ -1335,6 +1404,12 @@ export const DEMO_RULES: DemoRules = {
       {
         "column": "number_seq",
         "startSetting": "invoices.number_start_receipt"
+      }
+    ],
+    "withdrawals": [
+      {
+        "column": "number_seq",
+        "startSetting": null
       }
     ]
   },
@@ -1425,6 +1500,10 @@ export const DEMO_RULES: DemoRules = {
       "payment_ref",
       "client_key"
     ],
+    "withdrawals": [
+      "number",
+      "client_key"
+    ],
     "messages": [
       "client_key"
     ],
@@ -1446,6 +1525,9 @@ export const DEMO_RULES: DemoRules = {
       "email"
     ],
     "suppliers": [
+      "email"
+    ],
+    "withdrawals": [
       "email"
     ]
   },
@@ -1536,6 +1618,9 @@ export const DEMO_RULES: DemoRules = {
       "document_id": "invoices",
       "client_id": "clients"
     },
+    "withdrawals": {
+      "order_id": "proposals"
+    },
     "messages": {
       "client_id": "clients",
       "proposal_id": "proposals",
@@ -1543,7 +1628,9 @@ export const DEMO_RULES: DemoRules = {
       "payment_id": "payments",
       "project_id": "projects",
       "deliverable_id": "deliverables",
-      "enquiry_id": "enquiries"
+      "enquiry_id": "enquiries",
+      "terms_version_id": "terms_versions",
+      "withdrawal_id": "withdrawals"
     },
     "events": {
       "person_id": "people"

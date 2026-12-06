@@ -73,9 +73,11 @@ export interface OutboxProducerRule {
   supersede?: string;
   dropWhen?: (RowCondition & { reason: string })[];
   onSent?: { table: string; via?: string; set: Record<string, unknown> };
-  recipient?: { setting: { table: string; column: string } };
+  /** To a settings address, or (a cancellation's receipt) to the address the row itself holds. */
+  recipient?: { setting: { table: string; column: string } } | { column: string; name?: string; language?: string };
   gate?: { setting: { table: string; column: string } };
   batchMinutes?: number;
+  dailyCap?: number;
 }
 
 export interface OutboxRule {

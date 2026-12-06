@@ -243,7 +243,7 @@ export class PortError extends Error {
 
 /** What anyone may read about the studio, before signing in. */
 export interface PublicStudio {
-  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark"> | null;
+  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark" | "address" | "sells_eu" | "eu_on"> | null;
   people: Pick<Person, "name" | "role_label" | "initials" | "position">[];
   briefQuestions: Pick<BriefQuestion, "key" | "question" | "hint" | "kind" | "position">[];
 }
@@ -403,7 +403,8 @@ export interface PortalPort {
   file?(ref: TableRef, id: Id, column: string): Promise<PrivateFile>;
 
   // writes — each through its own narrow door
-  accept(proposalId: Id, signedName: string): Promise<Tables["proposals"]>;
+  /** Accept and sign; `earlyStart`: the client's express request to start inside the withdrawal period (sent only when made). */
+  accept(proposalId: Id, signedName: string, earlyStart?: boolean): Promise<Tables["proposals"]>;
   sign(proposalId: Id, signedName: string): Promise<Tables["proposals"]>;
   decline(proposalId: Id, note: string | null): Promise<Tables["proposals"]>;
   askNewPrice(proposalId: Id): Promise<Tables["proposals"]>;

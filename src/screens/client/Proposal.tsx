@@ -26,6 +26,8 @@ import { loadClientProposal, usePortal, usePortalRow, usePortalRows } from "../.
 import { openSheet } from "../../state/sheets.ts";
 import { open, toast } from "../../state/ui.ts";
 import { AcceptButton } from "./law.tsx";
+import { EARLY_START } from "../../legal/texts.ts";
+import { isLocaleTag } from "../../i18n/locales.ts";
 import NotFound from "./NotFound.tsx";
 import { AlsoWith, useDay, useSelected } from "./shared/bits.tsx";
 import { byPosition, canDecide, canSign, dayOf, isStale, needsSignature, proposalState } from "./shared/model.ts";
@@ -66,7 +68,7 @@ function SignFields({ name, setName, agreed, setAgreed, placeholder, label, term
 }
 
 export default function Proposal() {
-  const { t, number } = useI18n();
+  const { t, number, locale } = useI18n();
   const date = useDay();
   const signedIn = useSignedIn();
   const id = useSelected("proposal");
@@ -79,6 +81,9 @@ export default function Proposal() {
   const [step, setStep] = useState<"ask" | "sign">("ask");
   const [name, setName] = useState("");
   const [agreed, setAgreed] = useState(false);
+  // While the studio sells to consumers in the EU: the client may ask for the work to start inside the withdrawal period.
+  const consumer = usePortal((s) => s.studio?.settings?.sells_eu === true);
+  const [early, setEarly] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -131,7 +136,7 @@ export default function Proposal() {
   };
 
   const sign = () =>
-    void act(() => acceptAndSign(p.id, name), t("client.proposal.signedToast")).then((ok) => {
+    void act(() => acceptAndSign(p.id, name, consumer && early), t("client.proposal.signedToast")).then((ok) => {
       if (ok) setStep("ask");
     });
   const signOnlyNow = () => void act(() => signAccepted(p.id, name), t("client.proposal.signOnlyToast"));
@@ -225,6 +230,12 @@ export default function Proposal() {
                 {t("client.proposal.decideLead")}
               </span>
               <SignFields name={name} setName={setName} agreed={agreed} setAgreed={setAgreed} placeholder={me?.contact_name ?? ""} label={t("client.proposal.fullName")} termsVersionId={p.terms_version_id} />
+              {consumer && (
+                <label className="cl-tick" data-legal="early-start">
+                  <input type="checkbox" checked={early} onChange={(e) => setEarly(e.target.checked)} />
+                  <span>{EARLY_START[isLocaleTag(locale) ? locale : "en-US"]}</span>
+                </label>
+              )}
               <div className="cl-row-wrap">
                 <AcceptButton ready={canSign(name, agreed)} busy={busy} onClick={() => void sign()} />
                 <Button onClick={() => setStep("ask")}>{t("common.back")}</Button>

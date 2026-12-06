@@ -173,6 +173,18 @@ export function appBundle(options: { built?: boolean } = {}): Bundle & { key: st
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
+/**
+ * A skin package from a folder of this repo (`skins/fernlight`), every file as it is, `change` applied first: as an
+ * owner uploads one.
+ */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle & { key: string } {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  const manifest = JSON.parse((files["manifest.json"] ?? Buffer.from("{}")).toString("utf8")) as { key: string };
+  return { ...bundle(files), key: manifest.key };
+}
+
 // ── the server ──────────────────────────────────────────────────────────────
 
 export interface Server {

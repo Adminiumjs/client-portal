@@ -23,6 +23,10 @@ import { join, relative } from "node:path";
 
 import { parseAst } from "rollup/parseAst";
 
+import * as kit from "@adminiumjs/legal-kit";
+import * as kitManifest from "@adminiumjs/legal-kit/manifest";
+import { MODEL_FORM, WITHDRAWAL_INFO } from "../legal/texts.ts";
+import { TRADER } from "../manifest/emails.ts";
 import { HOMOGRAPH_TOKENS, PRO_PHRASES, SUBSTRING_BANNED, TIERING_PATTERNS } from "./lexicon.ts";
 
 /** Chunks that are other people's code, named by the build's `manualChunks` and pdf.js's own files. */
@@ -168,6 +172,37 @@ function ownSources(text: string): string {
   return JSON.stringify({ ...map, sources: [], sourcesContent: own });
 }
 
+/** Every string the legal kit hands the app: its constants, its columns' labels, its receipt template. */
+const KIT_WORDS: readonly string[] = (() => {
+  const out: string[] = [];
+  const walk = (v: unknown): void => {
+    if (typeof v === "string") out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v !== null && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  for (const v of Object.values(kit)) if (typeof v !== "function") walk(v);
+  for (const v of Object.values(kitManifest)) if (typeof v !== "function") walk(v);
+  walk(kitManifest.euSettingsColumns());
+  walk(kitManifest.withdrawalsTable());
+  walk(kitManifest.receiptTemplate({ key: "x", identity: kitManifest.PRACTICE_IDENTITY, footer: {} }));
+  return out;
+})();
+
+/**
+ * The law's own wording the app carries (the statutory withdrawal information and the model form, in each language,
+ * `../legal/texts.ts`), as the pages and the e-mails print it: Czech says "pro" for "for" in it, and no word of it is
+ * the app's to change. Matched whole, so nothing else rides along.
+ */
+const STATUTORY: ReadonlySet<string> = new Set(
+  Object.values(WITHDRAWAL_INFO)
+    .flatMap((info) => [info.title, ...info.sections.flatMap((s) => [s.heading, ...s.paras]), info.translation ?? ""])
+    .concat(Object.values(MODEL_FORM).flatMap((f) => [f.title, f.intro, f.to, ...f.lines, f.note, f.translation ?? ""]))
+    .filter((s) => s !== "")
+    .flatMap((s) => [s, s.replace("{trader}", TRADER), s.replace("{to}", TRADER)])
+    // …and the legal kit's own words (its labels, its early-start request, its receipt), quoted as the confirmation does.
+    .concat(KIT_WORDS.flatMap((s) => [s, `“${s}”`])),
+);
+
 /** Sweep one build's emitted files. */
 export function sweep(files: readonly Emitted[]): Finding[] {
   const out: Finding[] = [];
@@ -188,7 +223,7 @@ export function sweep(files: readonly Emitted[]): Finding[] {
         const m = re.exec(s);
         if (m !== null) out.push({ file, rule: "private citation", what: m[0], in: cut(s) });
       }
-      if (VENDOR.test(name) || file.endsWith(".map")) continue;
+      if (VENDOR.test(name) || file.endsWith(".map") || STATUTORY.has(s)) continue;
       for (const what of bannedIn(s)) out.push({ file, rule: "banned word", what, in: cut(s) });
     }
   }

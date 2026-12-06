@@ -97,8 +97,22 @@ if (why !== null && REQUIRED) throw new Error(`the update contract from the late
  */
 const ONLINE_COLUMNS = ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"];
 const ONLINE_METHOD = { method: ["online"] };
-/** Every column the update adds, by table: the payments' online columns, and the studio's brand on the clients' pages (plan 84). */
-const ADDED: Record<string, string[]> = { payments: ONLINE_COLUMNS, settings: ["accent", "accent_dark", "tagline"] };
+/**
+ * Every column the update adds, by table: the payments' online columns; and from plan 84 the studio's brand and its
+ * address and "Sells to consumers in the EU" (with `eu_on`), a client's private-person mark, a proposal's early-start
+ * request, and the outbox's links to a terms version and a cancellation.
+ */
+const ADDED: Record<string, string[]> = {
+  payments: ONLINE_COLUMNS,
+  settings: ["accent", "accent_dark", "address", "eu_on", "sells_eu", "tagline"],
+  clients: ["private_person"],
+  proposals: ["early_start", "early_start_at"],
+  messages: ["terms_version_id", "withdrawal_id"],
+};
+/** The tables the update makes: "Cancel a contract" (plan 84). */
+const NEW_TABLES = ["withdrawals"];
+/** The values a choice gains, by table: the way to pay online; the client's confirmation and a cancellation's receipt. */
+const WIDENED: Record<string, Record<string, string[]>> = { payments: ONLINE_METHOD, messages: { kind: ["contract-confirmation", "withdrawal-receipt"] } };
 
 /** After the plain, update, roles and acceptance contracts' engines (or `CONTRACT_LATEST_PORT_BASE`). */
 const PORT_BASE = Number(process.env["CONTRACT_LATEST_PORT_BASE"] ?? Number(process.env["CONTRACT_PORT_BASE"] ?? 4870) + 12 * PORTS_PER_ENGINE);
@@ -215,8 +229,8 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
         const created = installed.schema.created;
         prefix = created.find((name) => name.endsWith("deliverable_versions"))!.slice(0, -"deliverable_versions".length);
         real = Object.fromEntries(created.map((name) => [name.slice(prefix.length), name]));
-        // The release before has every table this build has: the update adds none.
-        expect(Object.keys(real).sort()).toEqual(TABLES.map((t) => t.ref).sort());
+        // The release before has every table this build has but the ones the update makes.
+        expect(Object.keys(real).sort()).toEqual(TABLES.map((t) => t.ref).filter((ref) => !NEW_TABLES.includes(ref)).sort());
         await learnTables();
         ok(await staff.patch(`/api/v1/connections/${connectionId}`, { timezone: DEMO_ZONE, currency: DEMO_CURRENCY }));
         const values = Object.fromEntries(Object.entries(DEMO_SETTINGS).map(([name, value]) => [name.slice("invoices.".length), value]));
@@ -342,12 +356,16 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
         expect([plan.installable, plan.problems]).toEqual([true, []]);
         expect(plan.tables.map((t) => t.ref).sort()).toEqual(TABLES.map((t) => t.ref).sort());
         for (const planned of plan.tables) {
+          if (NEW_TABLES.includes(planned.ref)) {
+            expect([planned.ref, planned.action, planned.table, planned.class]).toEqual([planned.ref, "create", `${prefix}${planned.ref}`, "new"]);
+            continue;
+          }
           expect([planned.ref, planned.action, planned.class, planned.table, planned.renameExistingTo, planned.blocked]).toEqual([planned.ref, "reuse", "own-leftover", real[planned.ref], undefined, []]);
           // Only additions, and only to the payments: a column added, the way to pay given a value.
           const adds = planned.edits.filter((e) => e.kind === "add-column").map((e) => e.column).sort();
           expect([planned.ref, adds]).toEqual([planned.ref, ADDED[planned.ref] ?? []]);
           const values = Object.fromEntries(planned.edits.filter((e) => e.kind === "enum-values").map((e) => [e.column, e.values]));
-          expect([planned.ref, values]).toEqual([planned.ref, planned.ref === "payments" ? ONLINE_METHOD : {}]);
+          expect([planned.ref, values]).toEqual([planned.ref, WIDENED[planned.ref] ?? {}]);
           expect([planned.ref, planned.edits.filter((e) => !["add-column", "enum-values"].includes(e.kind))]).toEqual([planned.ref, []]);
         }
         expect(plan.addOns?.find((a) => a.key === "invoices")?.action ?? null).toBeNull();
@@ -365,7 +383,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           }),
         );
         expect([updated.from, updated.to, updated.app.version]).toEqual([FROM, TO, TO]);
-        expect(updated.app.schema?.created ?? []).toEqual([]);
+        expect(updated.app.schema?.created ?? []).toEqual(NEW_TABLES.map((ref) => `${prefix}${ref}`));
         expect([...(updated.app.schema?.reused ?? [])].sort()).toEqual(Object.values(real).sort());
         expect(JSON.stringify(updated.app.rules?.skipped ?? [])).toBe("[]");
         const apps = ok(await staff.get<{ apps: { key: string; version: string }[] }>("/api/v1/apps"));
@@ -375,7 +393,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
       it("keeps every row that was there, byte for byte, in every column it had; the payments keep all they paid and were refunded nothing", async () => {
         const after = await raw();
         const payments = `${prefix}payments`;
-        expect(Object.keys(after).sort()).toEqual(Object.keys(before).sort());
+        expect(Object.keys(after).sort()).toEqual([...Object.keys(before), ...NEW_TABLES.map((ref) => `${prefix}${ref}`)].sort());
         for (const [name, was] of Object.entries(before)) {
           const now = after[name]!;
           expect([name, now.key]).toEqual([name, was.key]);
@@ -384,12 +402,18 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           const ref = name.startsWith(prefix) ? name.slice(prefix.length) : name;
           expect([name, added]).toEqual([name, ADDED[ref] ?? []]);
           for (const [column, declared] of Object.entries(was.columns)) {
-            if (name === payments && column === "method") continue;
+            if ((name === payments && column === "method") || (name === `${prefix}messages` && column === "kind")) continue;
             expect([name, column, now.columns[column]]).toEqual([name, column, declared]);
           }
           // Every row: the same key, the same values as the engine spells them, in the same order.
           const kept = now.rows.map((r) => Object.fromEntries(Object.keys(was.columns).map((c) => [c, r[c]])));
           expect(kept, `the rows of ${name}`).toEqual(was.rows);
+          if (name === `${prefix}messages`) {
+            // The kinds' check may be spelled again to take the two new kinds; every other index and key stays.
+            const gone = was.constraints.filter((c) => !now.constraints.includes(c));
+            for (const c of gone) expect([name, c, c.toLowerCase().includes("kind")]).toEqual([name, c, true]);
+            continue;
+          }
           if (name !== payments) {
             expect([name, now.constraints]).toEqual([name, was.constraints]);
             continue;
@@ -409,7 +433,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
         // And over HTTP: every row Adminium hands out is the one it handed out before, but for the new columns.
         const nowHttp = await all();
         for (const [ref, list] of Object.entries(beforeHttp)) {
-          const trimmed = nowHttp[ref]!.map((r) => Object.fromEntries(Object.entries(r).filter(([column]) => ref !== "payments" || !ONLINE_COLUMNS.includes(column))));
+          const trimmed = nowHttp[ref]!.map((r) => Object.fromEntries(Object.entries(r).filter(([column]) => !(ADDED[ref] ?? []).includes(column))));
           expect(trimmed, `${ref} over HTTP`).toEqual(list);
         }
       }, 120_000);

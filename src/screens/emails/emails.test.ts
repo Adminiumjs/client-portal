@@ -18,7 +18,7 @@ import { LOCALE_TAGS } from "../../i18n/locales.ts";
 import { KINDS } from "../../manifest/outbox.ts";
 import { deskWrites, setDeskWrites, useDesk } from "../../state/desk.ts";
 import { fakeStudio, type FakeStudio } from "../../testing/fakeStudio.ts";
-import { CLIENT_EMAILS, STUDIO_EMAILS, fill, filled, pieces, placesIn, plainLines, shippedDoc, testDocument, testProblem, type EmailKind } from "./model.ts";
+import { CLIENT_EMAILS, STUDIO_EMAILS, fill, filled, pieces, placesIn, plainLines, shippedDoc, testDocument, testProblem, type EmailKind, UNLISTED_EMAILS } from "./model.ts";
 import { HIDDEN_TOKEN, followOf, loadSampleRows, pick, placesFrom, recipientOf, valuesFor } from "./samples.ts";
 import { sendTest } from "./send.ts";
 
@@ -28,7 +28,7 @@ describe("the list", () => {
   it("shows every email the outbox sends, once, and the sign-in link", () => {
     const shown = [...CLIENT_EMAILS, ...STUDIO_EMAILS];
     expect(new Set(shown).size).toBe(shown.length);
-    expect([...shown].sort()).toEqual([...KINDS, "sign-in-link"].sort());
+    expect([...shown, ...UNLISTED_EMAILS].sort()).toEqual([...KINDS, "sign-in-link"].sort());
     expect([CLIENT_EMAILS.length, STUDIO_EMAILS.length]).toEqual([12, 9]);
   });
 

@@ -469,7 +469,7 @@ export function createWorld(source: Seed | SampleSource, base: () => number, zon
         }
         return { payUrl: null };
       },
-      accept: async (id, name) => write("proposals", id, { status: "accepted", signed_name: name.trim() }, (r) => r["status"] === "sent" && inDate(r)),
+      accept: async (id, name, earlyStart) => write("proposals", id, { status: "accepted", signed_name: name.trim(), ...(earlyStart === true ? { early_start: true } : {}) }, (r) => r["status"] === "sent" && inDate(r)),
       sign: async (id, name) => write("proposals", id, { signed_name: name.trim() }, (r) => r["status"] === "accepted" && (r["signed_name"] === null || r["signed_name"] === "")),
       decline: async (id, note) => write("proposals", id, { status: "declined", decline_note: note === null || note.trim() === "" ? null : note.trim() }, (r) => r["status"] === "sent" && inDate(r)),
       askNewPrice: async (id) => write("proposals", id, { new_price_asked: true }, (r) => r["status"] === "sent" && !inDate(r) && r["new_price_asked_at"] === null),

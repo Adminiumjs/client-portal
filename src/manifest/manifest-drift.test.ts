@@ -76,7 +76,8 @@ describe("every word a person reads is in all eight languages", () => {
   it("ships every email in each language, with the English email's variables and no others", () => {
     const vars = (value: unknown): string[] => [...JSON.stringify(value).matchAll(/\{\{([A-Za-z_.]+)\}\}/g)].map((m) => m[1]!).sort();
     const templates = manifest["emailTemplates"] as { key: string; locales: Record<string, unknown> }[];
-    expect(templates).toHaveLength(20);
+    // 21 kinds, and the cancellation's receipt (the legal kit's).
+    expect(templates).toHaveLength(22);
     for (const template of templates) {
       expect(Object.keys(template.locales).sort(), template.key).toEqual([...LOCALES].sort());
       const english = vars(template.locales["en-US"]);
@@ -88,7 +89,7 @@ describe("every word a person reads is in all eight languages", () => {
     // Adminium's email guide: a time also reads as `.date`, `.time`, `.day_month` and `.relative_day`; a date
     // (already written as its day) as `.day_month` and `.days_since`. A form nothing fills stops the email at
     // send — the invoice, its receipt, a reminder — marked failed, and the client is sent nothing.
-    const FORMS: Record<string, string[]> = { timestamptz: ["date", "time", "day_month", "relative_day"], date: ["day_month", "days_since"] };
+    const FORMS: Record<string, string[]> = { timestamptz: ["date", "time", "day_month", "relative_day"], date: ["day_month", "days_since"], enum: ["label"] };
     const links = new Map(table("messages").columns.filter((c) => c["type"] === "fk").map((c) => [c.ref.replace(/_id$/, ""), String(c["references"])]));
     const wrong: string[] = [];
     for (const template of manifest["emailTemplates"] as { key: string; locales: Record<string, unknown> }[]) {

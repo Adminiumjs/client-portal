@@ -45,7 +45,7 @@ beforeEach(async () => {
 describe("a client's proposal", () => {
   it("accepts and signs with the typed name; who, when and how are the server's", async () => {
     expect(await client.acceptAndSign(3, "Amara Osei")).toEqual({ ok: true, value: undefined });
-    expect(calls).toEqual([["accept", [3, "Amara Osei"]]]);
+    expect(calls).toEqual([["accept", [3, "Amara Osei", false]]]);
     expect(usePortal.getState().rows.proposals[3]).toMatchObject({ status: "accepted", signed_name: "Amara Osei", accepted_how: "portal" });
     expect(usePortal.getState().rows.proposals[3]?.signed_at).not.toBeNull();
   });

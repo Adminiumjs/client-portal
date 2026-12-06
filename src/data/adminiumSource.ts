@@ -27,6 +27,7 @@ import { addDays, venueMidnight } from "./venueTime.ts";
  */
 export const REQUIRED: Record<TableRef, string[]> = {
   settings: ["id", "name", "mark", "reply_to"],
+  withdrawals: ["id", "number", "name", "email", "order_ref", "received_at", "checked"],
   people: ["id", "name", "role_label", "initials", "position"],
   rates: ["id", "label", "amount", "position", "active"],
   terms_versions: ["id", "version", "status", "in_force_from", "client_key"],

@@ -3,6 +3,7 @@
  * is and where they are copied, which emails the do-not-email list may stop
  * (none), and which tables the law keeps.
  */
+import { RECEIPT_KIND, withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 import { describe, expect, it } from "vitest";
 
 import { mailClassFloorIssues, mailClassOf } from "../testing/manifest/mail-class.ts";
@@ -46,6 +47,8 @@ describe("the studio's clients", () => {
           { table: "proposals", column: "signed_email", holds: "email", via: "client_id" },
           { table: "deliverables", column: "approved_by", holds: "name", via: "client_id" },
           { table: "deliverable_notes", column: "author", holds: "name", via: "client_id" },
+          // "Cancel a contract": the name and address typed, found by the address (the legal kit's).
+          ...withdrawalPeopleCopies(),
         ],
       },
     ]);
@@ -71,8 +74,8 @@ describe("the studio's clients", () => {
     expect(signIn.map((e) => e.claim!["email"])).toEqual([person.email]);
   });
 
-  it("are copied onto text columns, each linked back to the client", () => {
-    for (const copy of manifest.people[0]!.copies) {
+  it("are copied onto text columns, each linked back to the client (a cancellation's, found by its address)", () => {
+    for (const copy of manifest.people[0]!.copies.filter((c) => c.table !== "withdrawals")) {
       const held = column(copy.table, copy.column);
       expect([copy.table, copy.column, held?.type]).toEqual([copy.table, copy.column, "text"]);
       expect([copy.table, copy.via, column(copy.table, copy.via!)]).toEqual([copy.table, "client_id", expect.objectContaining({ type: "fk", references: "clients" })]);
@@ -103,6 +106,8 @@ describe("the tables the law keeps", () => {
       ["invoices", { law: "tax" }],
       ["invoice_lines", { law: "tax" }],
       ["payments", { law: "tax" }],
+      // "Cancel a contract": kept for the contract's time, as the law keeps the proposal.
+      ["withdrawals", { law: "contract" }],
     ]);
   });
 
@@ -110,13 +115,15 @@ describe("the tables the law keeps", () => {
     const keptRefs = manifest.requiredSchema.tables.filter((t) => t.keep !== undefined).map((t) => t.ref);
     const blanked = [...new Set(manifest.people[0]!.copies.map((c) => c.table))].filter((ref) => !keptRefs.includes(ref));
     expect(blanked).toEqual(["enquiries", "deliverables", "deliverable_notes"]);
+    // A cancellation's copies stay with it, kept for the contract (the legal kit's `keep`).
+    expect(keptRefs).toContain("withdrawals");
   });
 });
 
 describe("the studio's emails", () => {
   it("are every one service mail: the do-not-email list stops none", () => {
-    expect(Object.keys(manifest.outbox.classes).sort()).toEqual([...KINDS].sort());
-    for (const kind of KINDS) expect([kind, mailClassOf(manifest as never, { outboxKind: kind })]).toEqual([kind, "service"]);
+    expect(Object.keys(manifest.outbox.classes).sort()).toEqual([...KINDS, RECEIPT_KIND].sort());
+    for (const kind of [...KINDS, RECEIPT_KIND]) expect([kind, mailClassOf(manifest as never, { outboxKind: kind })]).toEqual([kind, "service"]);
   });
 
   it("include the notices to the studio, sent only to its reply-to address, which say service though they need no class", () => {
@@ -134,6 +141,7 @@ describe("the studio's emails", () => {
   it("leave no kind unclassed, as Adminium 0.3.38 asks: every kind to a client is refused without one", () => {
     expect(mailClassFloorIssues(manifest as never)).toEqual([]);
     const { classes: _classes, ...unclassed } = manifest.outbox;
-    expect(mailClassFloorIssues({ ...manifest, outbox: unclassed } as never).length).toBe(KINDS.length - TO_THE_STUDIO.length);
+    // Every kind to a client, the cancellation's receipt among them.
+    expect(mailClassFloorIssues({ ...manifest, outbox: unclassed } as never).length).toBe(KINDS.length + 1 - TO_THE_STUDIO.length);
   });
 });

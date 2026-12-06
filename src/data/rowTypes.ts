@@ -62,6 +62,7 @@ export const ROW_NAMES: Readonly<Record<string, string>> = {
   invoices: "Invoice",
   invoice_lines: "InvoiceLine",
   payments: "Payment",
+  withdrawals: "Withdrawal",
   messages: "Message",
   time_entries: "TimeEntry",
   suppliers: "Supplier",

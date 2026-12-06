@@ -110,19 +110,23 @@ const AMARA = { email: "amara@hearthandloaf.example" };
 const FERN = { email: "fern@studio-update.net", company: "Dalby Print", name: "Fern Dalby" };
 
 /** What 0.2.1 adds to 0.2.0's tables, from the manifest: the update's plan must be exactly this. */
-const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_entries"];
+const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_entries", "withdrawals"];
 /**
  * What the update adds to tables that were there: the hours and purchases a
  * line bills, and — the invoices on the invoice shape's second version — what
  * an online payment fills (written by Adminium alone) and the way it is paid.
  */
 const NEW_COLUMNS: Record<string, string[]> = {
-  // the studio's brand on the clients' pages (plan 84)
-  settings: ["accent", "accent_dark", "tagline"],
+  // plan 84: the studio's brand, its address and "Sells to consumers in the EU"; a client's private-person mark; a
+  // proposal's early-start request; the outbox's links to a terms version and a cancellation
+  settings: ["accent", "accent_dark", "address", "eu_on", "sells_eu", "tagline"],
+  clients: ["private_person"],
+  proposals: ["early_start", "early_start_at"],
+  messages: ["terms_version_id", "withdrawal_id"],
   invoice_lines: ["expense_id", "time_entry_id"],
   payments: ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"],
 };
-const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry"] }, payments: { method: ["online"] } };
+const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry", "contract-confirmation", "withdrawal-receipt"] }, payments: { method: ["online"] } };
 /**
  * A payment that was there was refunded nothing and keeps all it paid: the
  * two columns of the new ones that are worked out for it, and what each holds.
@@ -131,7 +135,7 @@ const FILLED_ON_PAYMENTS: Record<string, (row: Record<string, string | null>) =>
   refunded_amount: () => 0,
   net_amount: (row) => Number(row["amount"]),
 };
-const NEW_PAGES = ["clients-expenses", "clients-running-costs", "clients-studio-dates", "clients-suppliers", "clients-time"];
+const NEW_PAGES = ["clients-cancellations", "clients-expenses", "clients-running-costs", "clients-studio-dates", "clients-suppliers", "clients-time"];
 
 /** The yes/no columns of a table, as the manifest being installed declares them. */
 const yesNoColumns = (ref: string): string[] => {

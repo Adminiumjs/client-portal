@@ -24,6 +24,8 @@
  * instructions) is left out when the value is empty.
  */
 import type { Tag } from "./labels.ts";
+import { EARLY_START, MODEL_FORM, WITHDRAWAL_INFO, withTrader } from "../legal/texts.ts";
+import { receiptTemplate, RECEIPT_KIND, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
 import { EMAIL_TRANSLATIONS } from "./email-words.ts";
 import type { Kind } from "./outbox.ts";
 
@@ -40,6 +42,10 @@ export interface Words {
   /** A line of the payment instructions' box. */
   reference?: string;
   button?: string;
+  /** The confirmation's terms heading, its line for a proposal with none, and the line before the early-start request. */
+  terms?: string;
+  termsNone?: string;
+  early?: string;
 }
 
 export type EmailWords = Record<Kind, Words> & {
@@ -144,6 +150,16 @@ export const EMAIL_EN: EmailWords = {
     ],
     button: "View {{invoice.number}}",
   },
+  "contract-confirmation": {
+    name: "Your confirmation",
+    subject: "Your confirmation of {{proposal.number}}: please keep this email",
+    paras: ["Thank you for accepting {{proposal.number}}. This email confirms the contract we made, with the terms you accepted: please keep it."],
+    list: ["{{proposal.number}} · {{proposal.title}} · {{proposal.total}}", "Accepted and signed by {{proposal.signed_name}} on {{proposal.signed_at.date}}"],
+    terms: "The terms you accepted, version {{terms_version.version}}",
+    termsNone: "This proposal names no terms of its own.",
+    early: "You asked us on {{proposal.early_start_at.date}}:",
+    button: "Open {{proposal.number}}",
+  },
   "payment-receipt": {
     name: "Receipt",
     subject: "Thank you — we received {{payment.amount}}",
@@ -236,6 +252,7 @@ const BUTTON: Record<Kind, string | null> = {
   "invoice-rung-3": "{{signInLink}}",
   "payment-receipt": "{{signInLink}}",
   "accepted-and-signed": "{{staff_url}}proposals/{{proposal.id}}",
+  "contract-confirmation": "{{signInLink}}",
   declined: "{{staff_url}}proposals/{{proposal.id}}",
   "asked-for-a-new-price": "{{staff_url}}proposals/{{proposal.id}}",
   "changes-requested": "{{staff_url}}projects/{{project.id}}",
@@ -271,7 +288,38 @@ const PAYABLE: ReadonlySet<Kind> = new Set(["invoice-sent", "invoice-rung-1", "i
 /** A notice's second sentence is the client's own words, quoted. */
 const QUOTED: ReadonlySet<Kind> = new Set(["declined", "changes-requested", "client-says-paid", "new-enquiry"]);
 
-function layout(kind: Kind, all: EmailWords) {
+/** The studio as the withdrawal information and the model form name it: its name, address and e-mail (Q22: the install's own). */
+export const TRADER = "{{practice.name}}, {{practice.address|}}, {{practice.reply_to}}";
+
+/**
+ * The confirmation's own part, below the proposal (while the studio sells to consumers in the EU, the producer's gate):
+ * the clauses of the terms version accepted, each as the client read it; the statutory withdrawal information for a
+ * service and the model form, naming the studio; and the client's early-start request, when they made one.
+ */
+function confirmationBlocks(tag: Tag, w: Words): Block[] {
+  const info = withTrader(WITHDRAWAL_INFO[tag], TRADER);
+  const form = MODEL_FORM[tag];
+  return [
+    { block: "email.heading", id: "terms", data: { text: w.terms! } },
+    {
+      block: "email.rows",
+      id: "clauses",
+      data: { from: { link: "terms_version", table: "terms_clauses", via: "version_id", orderBy: "position" }, row: { title: "{{row.title}}", note: "{{row.body}}" }, empty: w.termsNone! },
+    },
+    { block: "email.heading", id: "withdrawal", data: { text: info.title } },
+    // A language with no official version says so at the end of the information (one block shape in every language).
+    ...info.sections.map((s, i) => ({
+      block: "email.text",
+      id: `withdrawal-${String(i + 1)}`,
+      data: { paras: [s.heading, ...s.paras, ...(i === info.sections.length - 1 && info.translation !== null ? [info.translation] : [])] },
+    })),
+    { block: "email.heading", id: "model-form", data: { text: form.title } },
+    { block: "email.text", id: "model-form-text", data: { paras: [form.intro, form.to.replace("{to}", TRADER), ...form.lines, form.note, ...(form.translation === null ? [] : [form.translation])] } },
+    { block: "email.text", id: "early-start", data: { paras: [w.early!, `“${EARLY_START[tag]}”`], onlyWith: "proposal.early_start_at" } },
+  ];
+}
+
+function layout(kind: Kind, all: EmailWords, tag: Tag = "en-US") {
   const w = all[kind];
   const blocks: Block[] = [];
   const studio = STUDIO.has(kind);
@@ -283,6 +331,7 @@ function layout(kind: Kind, all: EmailWords) {
     blocks.push(para("greeting", all.greeting));
     blocks.push(para("body", ...w.paras));
     if (w.list !== undefined) blocks.push({ block: "email.list", id: "details", data: { items: w.list } });
+    if (kind === "contract-confirmation") blocks.push(...confirmationBlocks(tag, w));
     if (PAYABLE.has(kind)) {
       blocks.push({ block: "email.button", id: "pay", data: { label: all.payButton, url: "{{pay_url}}", onlyWith: "pay_url" } });
       blocks.push({ block: "email.text", id: "pay-note", data: { paras: [all.payNote], onlyWith: "pay_url" } });
@@ -318,13 +367,33 @@ function varsOf(words: Words, kind: Kind): string[] {
   return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name)).sort();
 }
 
-/** The manifest's `emailTemplates`: one per kind, each in all eight languages. */
+/** The studio behind a cancellation's receipt (an e-mail about no proposal): its own settings, this install's (Q22). */
+export const BUSINESS: IdentityVars = { name: "{{practice.name}}", address: "{{practice.address|}}", email: "{{practice.reply_to}}" };
+
+/**
+ * "Cancel a contract": the receipt, the legal kit's template (what was sent, as typed, and when it came in; no link at
+ * all), naming the studio, with each language's client footer.
+ */
+function receipt(): unknown {
+  const words = emailWords();
+  return receiptTemplate({
+    key: `clients-${RECEIPT_KIND}`,
+    identity: BUSINESS,
+    footer: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w.clientFoot])),
+  });
+}
+
+/** The manifest's `emailTemplates`: one per kind, each in all eight languages, and the cancellation's receipt. */
 export function emailTemplates(kinds: readonly Kind[]): unknown[] {
+  return [...kindTemplates(kinds), receipt()];
+}
+
+function kindTemplates(kinds: readonly Kind[]): unknown[] {
   const words = emailWords();
   return kinds.map((kind) => ({
     key: `clients-${kind}`,
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(EMAIL_EN[kind], kind),
-    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w)])),
+    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w, tag as Tag)])),
   }));
 }

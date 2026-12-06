@@ -79,6 +79,20 @@ export const MIN_ADMINIUM = "0.3.91";
  */
 export const SKIN_CONTRACT = "1.0";
 
+/**
+ * The legal texts the clients' pages show, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
+ * legal notice and a privacy notice, needed wherever the studio is. The studio's terms stay its own versioned clauses
+ * (V22: `terms_versions`, locked once sent, the version each proposal accepted on it), and the withdrawal information
+ * is the law's own text for a service (`../legal/texts.ts`), shown while the studio sells to consumers in the EU
+ * (`eu_on`, off until it says so: Q11). The business is the studio's own settings while the owner has named none in
+ * Studio, never another install's. 0.2.7 kept no legal text, so there is nothing to import.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "name", address: ["address"], email: "reply_to" },
+};
+
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
   VITE_ADMINIUM_PUBLISHABLE_KEY: { required: false, example: "adm_pub_..." },
@@ -172,6 +186,7 @@ export function buildManifest(opts: { laterPages?: boolean } = {}): Record<strin
     outbox: OUTBOX,
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    legal: LEGAL,
     sampleData: { file: "seeds/clients.sample.json" },
   };
 }
