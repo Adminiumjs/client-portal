@@ -19,7 +19,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.61",
+    "minAdminiumVersion": "0.3.91",
     "engines": [
       "sqlite",
       "postgres",
@@ -97,7 +97,11 @@
         "statement": "/statement",
         "brief": "/brief",
         "handover": "/h",
-        "enquire": "/enquire"
+        "enquire": "/enquire",
+        "cancel": "/cancel"
+      },
+      "skin": {
+        "contract": "1.1"
       }
     }
   ],
@@ -518,6 +522,187 @@
               "zh-TW": "落款"
             },
             "nullable": true
+          },
+          {
+            "ref": "tagline",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Tagline",
+              "de-DE": "Slogan",
+              "fr-FR": "Accroche",
+              "da-DK": "Slogan",
+              "cs-CZ": "Slogan",
+              "ar-EG": "العبارة التعريفية",
+              "zh-CN": "标语",
+              "zh-TW": "標語"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour",
+              "de-DE": "Akzentfarbe",
+              "fr-FR": "Couleur d’accent",
+              "da-DK": "Accentfarve",
+              "cs-CZ": "Barva zvýraznění",
+              "ar-EG": "لون التمييز",
+              "zh-CN": "强调色",
+              "zh-TW": "強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour, dark theme",
+              "de-DE": "Akzentfarbe, dunkles Design",
+              "fr-FR": "Couleur d’accent, thème sombre",
+              "da-DK": "Accentfarve, mørkt tema",
+              "cs-CZ": "Barva zvýraznění, tmavý motiv",
+              "ar-EG": "لون التمييز، المظهر الداكن",
+              "zh-CN": "强调色（深色主题）",
+              "zh-TW": "強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "look",
+            "type": "enum",
+            "enum": [
+              "outline",
+              "editorial",
+              "atelier"
+            ],
+            "label": {
+              "en-US": "Look",
+              "de-DE": "Erscheinungsbild",
+              "fr-FR": "Apparence",
+              "da-DK": "Udseende",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "outline": {
+                    "en-US": "The studio’s own",
+                    "de-DE": "Das eigene des Studios",
+                    "fr-FR": "Celle du studio",
+                    "da-DK": "Studiets eget",
+                    "cs-CZ": "Vlastní vzhled studia",
+                    "ar-EG": "مظهر الاستوديو الخاص",
+                    "zh-CN": "工作室自己的",
+                    "zh-TW": "工作室自己的"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "编辑风",
+                    "zh-TW": "編輯風"
+                  },
+                  "atelier": {
+                    "en-US": "Atelier",
+                    "de-DE": "Atelier",
+                    "fr-FR": "Atelier",
+                    "da-DK": "Atelier",
+                    "cs-CZ": "Ateliér",
+                    "ar-EG": "أتيليه",
+                    "zh-CN": "工作坊",
+                    "zh-TW": "工作坊"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "address",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Studio address",
+              "de-DE": "Adresse des Studios",
+              "fr-FR": "Adresse du studio",
+              "da-DK": "Studiets adresse",
+              "cs-CZ": "Adresa studia",
+              "ar-EG": "عنوان الاستوديو",
+              "zh-CN": "工作室地址",
+              "zh-TW": "工作室地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "sells_eu",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Sells to consumers in the EU",
+              "de-DE": "Verkauft an Verbraucher in der EU",
+              "fr-FR": "Vend à des consommateurs dans l’UE",
+              "da-DK": "Sælger til forbrugere i EU",
+              "cs-CZ": "Prodává spotřebitelům v EU",
+              "ar-EG": "يبيع للمستهلكين في الاتحاد الأوروبي",
+              "zh-CN": "向欧盟消费者销售",
+              "zh-TW": "向歐盟消費者銷售"
+            },
+            "default": false
+          },
+          {
+            "ref": "eu_on",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "EU consumer parts shown",
+              "de-DE": "EU-Verbraucherteile werden gezeigt",
+              "fr-FR": "Mentions pour les consommateurs de l’UE affichées",
+              "da-DK": "EU-forbrugerdele vises",
+              "cs-CZ": "Části pro spotřebitele v EU zobrazeny",
+              "ar-EG": "عرض أجزاء مستهلكي الاتحاد الأوروبي",
+              "zh-CN": "显示欧盟消费者部分",
+              "zh-TW": "顯示歐盟消費者部分"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "sells_eu",
+                          true
+                        ]
+                      },
+                      {
+                        "isNull": "sells_eu"
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "hours_per_day",
@@ -1739,6 +1924,21 @@
               "zh-TW": "顏色"
             },
             "nullable": true
+          },
+          {
+            "ref": "private_person",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "A private person",
+              "de-DE": "Privatperson",
+              "fr-FR": "Un particulier",
+              "da-DK": "En privatperson",
+              "cs-CZ": "Soukromá osoba",
+              "ar-EG": "شخص عادي",
+              "zh-CN": "个人",
+              "zh-TW": "個人"
+            }
           },
           {
             "ref": "created_at",
@@ -3116,6 +3316,50 @@
               "zh-TW": "拒絕原因"
             },
             "nullable": true
+          },
+          {
+            "ref": "early_start",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Asked to start before the withdrawal period ends",
+              "de-DE": "Beginn vor Ablauf der Widerrufsfrist verlangt",
+              "fr-FR": "Début demandé avant la fin du délai de rétractation",
+              "da-DK": "Bedt om start før fortrydelsesfristen udløber",
+              "cs-CZ": "Žádost o zahájení ještě během lhůty k odstoupení",
+              "ar-EG": "طلب البدء قبل انتهاء مهلة الانسحاب",
+              "zh-CN": "要求在撤销期结束前开始",
+              "zh-TW": "要求在撤銷期結束前開始"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "early_start_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Early start asked",
+              "de-DE": "Vorzeitiger Beginn verlangt",
+              "fr-FR": "Début anticipé demandé",
+              "da-DK": "Tidlig start ønsket",
+              "cs-CZ": "Žádost o dřívější zahájení",
+              "ar-EG": "طُلب البدء المبكر",
+              "zh-CN": "要求提前开始",
+              "zh-TW": "要求提前開始"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "early_start",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "new_price_asked",
@@ -8548,6 +8792,423 @@
         ]
       },
       {
+        "ref": "withdrawals",
+        "keep": {
+          "law": "contract"
+        },
+        "label": {
+          "en-US": "Cancellation",
+          "de-DE": "Widerruf",
+          "fr-FR": "Rétractation",
+          "da-DK": "Fortrydelse",
+          "cs-CZ": "Odstoupení",
+          "ar-EG": "انسحاب",
+          "zh-CN": "撤销",
+          "zh-TW": "撤銷"
+        },
+        "labelPlural": {
+          "en-US": "Cancellations",
+          "de-DE": "Widerrufe",
+          "fr-FR": "Rétractations",
+          "da-DK": "Fortrydelser",
+          "cs-CZ": "Odstoupení",
+          "ar-EG": "طلبات الانسحاب",
+          "zh-CN": "撤销",
+          "zh-TW": "撤銷"
+        },
+        "keyField": "number",
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "number_seq",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Number (running)",
+              "de-DE": "Nummer (fortlaufend)",
+              "fr-FR": "Numéro (séquence)",
+              "da-DK": "Nummer (løbende)",
+              "cs-CZ": "Číslo (pořadové)",
+              "ar-EG": "الرقم (تسلسلي)",
+              "zh-CN": "编号（流水）",
+              "zh-TW": "編號（流水）"
+            },
+            "rules": {
+              "sequence": {
+                "gapless": true,
+                "start": 1001
+              }
+            }
+          },
+          {
+            "ref": "number",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Reference",
+              "de-DE": "Referenz",
+              "fr-FR": "Référence",
+              "da-DK": "Reference",
+              "cs-CZ": "Číslo",
+              "ar-EG": "المرجع",
+              "zh-CN": "编号",
+              "zh-TW": "編號"
+            },
+            "rules": {
+              "format": {
+                "from": "number_seq",
+                "prefix": "WD-"
+              }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 80,
+            "semantic": "name",
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name",
+              "fr-FR": "Nom",
+              "da-DK": "Navn",
+              "cs-CZ": "Jméno",
+              "ar-EG": "الاسم",
+              "zh-CN": "姓名",
+              "zh-TW": "姓名"
+            }
+          },
+          {
+            "ref": "order_ref",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Proposal number, as typed",
+              "de-DE": "Angebotsnummer, wie eingegeben",
+              "fr-FR": "Numéro de la proposition, tel que saisi",
+              "da-DK": "Tilbudsnummer, som skrevet",
+              "cs-CZ": "Číslo nabídky, jak bylo napsáno",
+              "ar-EG": "رقم العرض كما كُتب",
+              "zh-CN": "提案编号（按输入）",
+              "zh-TW": "提案編號（按輸入）"
+            },
+            "rules": {
+              "personal": false,
+              "plainText": {
+                "digits": 8,
+                "max": 40
+              }
+            }
+          },
+          {
+            "ref": "scope",
+            "type": "enum",
+            "enum": [
+              "all",
+              "some"
+            ],
+            "default": "all",
+            "label": {
+              "en-US": "What is cancelled",
+              "de-DE": "Was widerrufen wird",
+              "fr-FR": "Ce qui est rétracté",
+              "da-DK": "Hvad der fortrydes",
+              "cs-CZ": "Od čeho se odstupuje",
+              "ar-EG": "ما يُنسحب منه",
+              "zh-CN": "撤销内容",
+              "zh-TW": "撤銷內容"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "all": {
+                    "en-US": "The whole order",
+                    "de-DE": "Die ganze Bestellung",
+                    "fr-FR": "Toute la commande",
+                    "da-DK": "Hele bestillingen",
+                    "cs-CZ": "Celá objednávka",
+                    "ar-EG": "الطلب بالكامل",
+                    "zh-CN": "整个订单",
+                    "zh-TW": "整筆訂單"
+                  },
+                  "some": {
+                    "en-US": "Some items",
+                    "de-DE": "Einige Artikel",
+                    "fr-FR": "Certains articles",
+                    "da-DK": "Nogle varer",
+                    "cs-CZ": "Některé položky",
+                    "ar-EG": "بعض السلع",
+                    "zh-CN": "部分商品",
+                    "zh-TW": "部分商品"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "which",
+            "type": "text",
+            "maxLength": 200,
+            "nullable": true,
+            "label": {
+              "en-US": "Which items, as typed",
+              "de-DE": "Welche Artikel, wie eingegeben",
+              "fr-FR": "Quels articles, tel que saisi",
+              "da-DK": "Hvilke varer, som skrevet",
+              "cs-CZ": "Které položky, jak bylo napsáno",
+              "ar-EG": "أي السلع كما كُتب",
+              "zh-CN": "哪些商品（按填写原样）",
+              "zh-TW": "哪些商品（依填寫原樣）"
+            },
+            "rules": {
+              "personal": false,
+              "plainText": {
+                "digits": 6,
+                "max": 200
+              }
+            }
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "semantic": "email",
+            "label": {
+              "en-US": "E-mail for the receipt",
+              "de-DE": "E-Mail für die Bestätigung",
+              "fr-FR": "E-mail pour l’accusé de réception",
+              "da-DK": "E-mail til kvitteringen",
+              "cs-CZ": "E-mail pro potvrzení",
+              "ar-EG": "البريد الإلكتروني للإيصال",
+              "zh-CN": "接收回执的邮箱",
+              "zh-TW": "接收回執的電子郵件"
+            },
+            "rules": {
+              "normalize": "email",
+              "validation": {
+                "format": "email"
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "nullable": true,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "rules": {
+              "options": {
+                "values": [
+                  {
+                    "value": "en-US",
+                    "label": "English"
+                  },
+                  {
+                    "value": "de-DE",
+                    "label": "Deutsch"
+                  },
+                  {
+                    "value": "fr-FR",
+                    "label": "Français"
+                  },
+                  {
+                    "value": "da-DK",
+                    "label": "Dansk"
+                  },
+                  {
+                    "value": "cs-CZ",
+                    "label": "Čeština"
+                  },
+                  {
+                    "value": "ar-EG",
+                    "label": "العربية"
+                  },
+                  {
+                    "value": "zh-CN",
+                    "label": "简体中文"
+                  },
+                  {
+                    "value": "zh-TW",
+                    "label": "繁體中文"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "surface",
+            "type": "text",
+            "maxLength": 40,
+            "nullable": true,
+            "label": {
+              "en-US": "Surface",
+              "de-DE": "Oberfläche",
+              "fr-FR": "Surface",
+              "da-DK": "Overflade",
+              "cs-CZ": "Rozhraní",
+              "ar-EG": "الواجهة",
+              "zh-CN": "页面",
+              "zh-TW": "頁面"
+            },
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Retry key",
+              "de-DE": "Wiederholungsschlüssel",
+              "fr-FR": "Clé de nouvel essai",
+              "da-DK": "Genforsøgsnøgle",
+              "cs-CZ": "Klíč opakování",
+              "ar-EG": "مفتاح إعادة المحاولة",
+              "zh-CN": "重试密钥",
+              "zh-TW": "重試金鑰"
+            }
+          },
+          {
+            "ref": "received_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "label": {
+              "en-US": "Received at",
+              "de-DE": "Eingegangen am",
+              "fr-FR": "Reçue le",
+              "da-DK": "Modtaget den",
+              "cs-CZ": "Přijato dne",
+              "ar-EG": "تاريخ الاستلام",
+              "zh-CN": "收到时间",
+              "zh-TW": "收到時間"
+            },
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "order_id",
+            "type": "fk",
+            "references": "proposals",
+            "nullable": true,
+            "label": {
+              "en-US": "Proposal",
+              "de-DE": "Angebot",
+              "fr-FR": "Proposition",
+              "da-DK": "Tilbud",
+              "cs-CZ": "Nabídka",
+              "ar-EG": "العرض",
+              "zh-CN": "提案",
+              "zh-TW": "提案"
+            }
+          },
+          {
+            "ref": "checked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Checked",
+              "de-DE": "Geprüft",
+              "fr-FR": "Vérifiée",
+              "da-DK": "Tjekket",
+              "cs-CZ": "Zkontrolováno",
+              "ar-EG": "تمت المراجعة",
+              "zh-CN": "已核对",
+              "zh-TW": "已核對"
+            }
+          },
+          {
+            "ref": "checked_at",
+            "type": "timestamptz",
+            "nullable": true,
+            "label": {
+              "en-US": "Checked at",
+              "de-DE": "Geprüft am",
+              "fr-FR": "Vérifiée le",
+              "da-DK": "Tjekket den",
+              "cs-CZ": "Zkontrolováno dne",
+              "ar-EG": "تاريخ المراجعة",
+              "zh-CN": "核对时间",
+              "zh-TW": "核對時間"
+            },
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "checked",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "checked_by",
+            "type": "text",
+            "maxLength": 80,
+            "nullable": true,
+            "label": {
+              "en-US": "Checked by",
+              "de-DE": "Geprüft von",
+              "fr-FR": "Vérifiée par",
+              "da-DK": "Tjekket af",
+              "cs-CZ": "Zkontroloval(a)",
+              "ar-EG": "راجعه",
+              "zh-CN": "核对人",
+              "zh-TW": "核對人"
+            },
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "checked",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "staff_note",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true,
+            "label": {
+              "en-US": "Internal note",
+              "de-DE": "Interne Notiz",
+              "fr-FR": "Note interne",
+              "da-DK": "Intern note",
+              "cs-CZ": "Interní poznámka",
+              "ar-EG": "ملاحظة داخلية",
+              "zh-CN": "内部备注",
+              "zh-TW": "內部備註"
+            }
+          }
+        ]
+      },
+      {
         "ref": "messages",
         "label": {
           "en-US": "Email",
@@ -8598,7 +9259,9 @@
               "invoice-rung-1",
               "invoice-rung-2",
               "invoice-rung-3",
-              "payment-receipt"
+              "payment-receipt",
+              "contract-confirmation",
+              "withdrawal-receipt"
             ],
             "label": {
               "en-US": "Kind",
@@ -8812,6 +9475,26 @@
                     "ar-EG": "الإيصال",
                     "zh-CN": "收据",
                     "zh-TW": "收據"
+                  },
+                  "contract-confirmation": {
+                    "en-US": "Your confirmation",
+                    "de-DE": "Ihre Bestätigung",
+                    "fr-FR": "Votre confirmation",
+                    "da-DK": "Din bekræftelse",
+                    "cs-CZ": "Vaše potvrzení",
+                    "ar-EG": "تأكيدك",
+                    "zh-CN": "您的确认",
+                    "zh-TW": "您的確認"
+                  },
+                  "withdrawal-receipt": {
+                    "en-US": "Cancellation received",
+                    "de-DE": "Widerruf eingegangen",
+                    "fr-FR": "Rétractation reçue",
+                    "da-DK": "Fortrydelse modtaget",
+                    "cs-CZ": "Odstoupení přijato",
+                    "ar-EG": "تم استلام الانسحاب",
+                    "zh-CN": "已收到撤销",
+                    "zh-TW": "已收到撤銷"
                   }
                 }
               }
@@ -9143,6 +9826,28 @@
               "zh-CN": "询价",
               "zh-TW": "詢價"
             },
+            "nullable": true
+          },
+          {
+            "ref": "terms_version_id",
+            "type": "fk",
+            "references": "terms_versions",
+            "label": {
+              "en-US": "Terms version",
+              "de-DE": "Version der Bedingungen",
+              "fr-FR": "Version des conditions",
+              "da-DK": "Version af vilkårene",
+              "cs-CZ": "Verze podmínek",
+              "ar-EG": "إصدار الشروط",
+              "zh-CN": "条款版本",
+              "zh-TW": "條款版本"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "withdrawal_id",
+            "type": "fk",
+            "references": "withdrawals",
             "nullable": true
           },
           {
@@ -11135,6 +11840,10 @@
                 },
                 {
                   "column": "tint"
+                },
+                {
+                  "column": "private_person",
+                  "control": "toggle-row"
                 }
               ]
             },
@@ -11857,6 +12566,104 @@
       }
     },
     {
+      "ref": "clients-cancellations",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.clients.cancellations",
+        "fallback": "Cancellations"
+      },
+      "titles": {
+        "de-DE": "Widerrufe",
+        "fr-FR": "Rétractations",
+        "da-DK": "Fortrydelser",
+        "cs-CZ": "Odstoupení",
+        "ar-EG": "طلبات الانسحاب",
+        "zh-CN": "撤销",
+        "zh-TW": "撤銷"
+      },
+      "nav": {
+        "group": "records",
+        "icon": "file-x",
+        "order": 9
+      },
+      "bindings": {
+        "rows": "withdrawals"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "number",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "received_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "name"
+                },
+                {
+                  "column": "email",
+                  "control": "email"
+                },
+                {
+                  "column": "language"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "fields": [
+                {
+                  "column": "order_ref"
+                },
+                {
+                  "column": "scope",
+                  "control": "segmented"
+                },
+                {
+                  "column": "which",
+                  "control": "text",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "fields": [
+                {
+                  "column": "order_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "checked",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "checked_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "checked_by"
+                },
+                {
+                  "column": "staff_note",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "clients-settings",
       "template": "page-crud",
       "title": {
@@ -11919,6 +12726,38 @@
               "id": "s2",
               "fields": [
                 {
+                  "column": "tagline"
+                },
+                {
+                  "column": "accent"
+                },
+                {
+                  "column": "accent_dark"
+                },
+                {
+                  "column": "look",
+                  "control": "select"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "fields": [
+                {
+                  "column": "address",
+                  "control": "text",
+                  "span": 2
+                },
+                {
+                  "column": "sells_eu",
+                  "control": "toggle-row"
+                }
+              ]
+            },
+            {
+              "id": "s4",
+              "fields": [
+                {
                   "column": "hours_per_day",
                   "control": "stepper"
                 },
@@ -11929,7 +12768,7 @@
               ]
             },
             {
-              "id": "s3",
+              "id": "s5",
               "fields": [
                 {
                   "column": "notify_accepted",
@@ -12596,6 +13435,7 @@
         "table:@invoices:read",
         "table:@invoice_lines:read",
         "table:@payments:read",
+        "table:@withdrawals:read",
         "table:@messages:read",
         "table:@running_costs:read",
         "table:@events:read",
@@ -12639,6 +13479,8 @@
         "table:@invoice_lines:update",
         "table:@payments:create",
         "table:@payments:update",
+        "table:@withdrawals:create",
+        "table:@withdrawals:update",
         "table:@messages:create",
         "table:@messages:update",
         "table:@events:create",
@@ -12654,6 +13496,7 @@
         "page:@clients-invoices:view",
         "page:@clients-payments:view",
         "page:@clients-messages:view",
+        "page:@clients-cancellations:view",
         "page:@clients-people:view",
         "page:@clients-rates:view",
         "page:@clients-brief-questions:view",
@@ -12688,6 +13531,7 @@
         "table:@invoices:read_pii",
         "table:@invoice_lines:read_pii",
         "table:@payments:read_pii",
+        "table:@withdrawals:read_pii",
         "table:@messages:read_pii",
         "table:@running_costs:read_pii",
         "table:@events:read_pii"
@@ -12847,6 +13691,10 @@
         "table:@payments:create",
         "table:@payments:update",
         "table:@payments:delete",
+        "table:@withdrawals:read",
+        "table:@withdrawals:create",
+        "table:@withdrawals:update",
+        "table:@withdrawals:delete",
         "table:@messages:read",
         "table:@messages:create",
         "table:@messages:update",
@@ -12876,6 +13724,8 @@
         "page:@clients-payments:edit",
         "page:@clients-messages:view",
         "page:@clients-messages:edit",
+        "page:@clients-cancellations:view",
+        "page:@clients-cancellations:edit",
         "page:@clients-settings:view",
         "page:@clients-settings:edit",
         "page:@clients-people:view",
@@ -12922,6 +13772,7 @@
         "table:@invoices:read_pii",
         "table:@invoice_lines:read_pii",
         "table:@payments:read_pii",
+        "table:@withdrawals:read_pii",
         "table:@messages:read_pii",
         "table:@running_costs:read_pii",
         "table:@events:read_pii",
@@ -12944,8 +13795,16 @@
         "mark",
         "reply_to",
         "phone",
-        "website"
-      ]
+        "website",
+        "tagline",
+        "accent",
+        "accent_dark",
+        "address",
+        "sells_eu",
+        "eu_on",
+        "look"
+      ],
+      "everySurface": true
     },
     {
       "table": "people",
@@ -13067,11 +13926,14 @@
         "status",
         "signed_name",
         "signed_at",
-        "fingerprint"
+        "fingerprint",
+        "early_start",
+        "early_start_at"
       ],
       "writable": [
         "status",
-        "signed_name"
+        "signed_name",
+        "early_start"
       ],
       "writableValues": {
         "status": [
@@ -13779,6 +14641,49 @@
         "via": "deliverable_id"
       },
       "key": "handover"
+    },
+    {
+      "table": "withdrawals",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "everySurface": true,
+      "select": [
+        "id",
+        "number",
+        "scope",
+        "received_at"
+      ],
+      "writable": [
+        "name",
+        "order_ref",
+        "scope",
+        "which",
+        "email",
+        "language",
+        "client_key"
+      ],
+      "requires": [
+        "name",
+        "order_ref",
+        "scope",
+        "email"
+      ],
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 2
+        },
+        "perIpHour": 3,
+        "perKeyHour": 30,
+        "plainText": [
+          "name"
+        ]
+      },
+      "clientKey": "client_key"
     }
   ],
   "people": [
@@ -13825,6 +14730,16 @@
           "column": "author",
           "holds": "name",
           "via": "client_id"
+        },
+        {
+          "table": "withdrawals",
+          "column": "name",
+          "holds": "name"
+        },
+        {
+          "table": "withdrawals",
+          "column": "email",
+          "holds": "email"
         }
       ]
     }
@@ -13853,7 +14768,9 @@
       "payment": "payment_id",
       "project": "project_id",
       "deliverable": "deliverable_id",
-      "enquiry": "enquiry_id"
+      "enquiry": "enquiry_id",
+      "terms_version": "terms_version_id",
+      "withdrawal": "withdrawal_id"
     },
     "recipient": {
       "via": "client_id",
@@ -13896,7 +14813,9 @@
       "invoice-rung-1": "clients-invoice-rung-1",
       "invoice-rung-2": "clients-invoice-rung-2",
       "invoice-rung-3": "clients-invoice-rung-3",
-      "payment-receipt": "clients-payment-receipt"
+      "payment-receipt": "clients-payment-receipt",
+      "contract-confirmation": "clients-contract-confirmation",
+      "withdrawal-receipt": "clients-withdrawal-receipt"
     },
     "classes": {
       "proposal-sent": "service",
@@ -13918,7 +14837,9 @@
       "invoice-rung-1": "service",
       "invoice-rung-2": "service",
       "invoice-rung-3": "service",
-      "payment-receipt": "service"
+      "payment-receipt": "service",
+      "contract-confirmation": "service",
+      "withdrawal-receipt": "service"
     },
     "producers": [
       {
@@ -14057,6 +14978,34 @@
         "onCreate": {
           "table": "payments"
         }
+      },
+      {
+        "kind": "contract-confirmation",
+        "link": "proposal_id",
+        "onChange": {
+          "table": "proposals",
+          "column": "status",
+          "to": "accepted"
+        },
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "sells_eu"
+          }
+        }
+      },
+      {
+        "kind": "withdrawal-receipt",
+        "link": "withdrawal_id",
+        "onCreate": {
+          "table": "withdrawals"
+        },
+        "recipient": {
+          "column": "email",
+          "name": "name",
+          "language": "language"
+        },
+        "dailyCap": 50
       },
       {
         "kind": "new-work",
@@ -21653,6 +22602,1809 @@
           "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. 直接回覆這封郵件，我們會有人讀到。"
         }
       }
+    },
+    {
+      "key": "clients-contract-confirmation",
+      "name": {
+        "en-US": "Your confirmation",
+        "de-DE": "Ihre Bestätigung",
+        "fr-FR": "Votre confirmation",
+        "da-DK": "Din bekræftelse",
+        "cs-CZ": "Vaše potvrzení",
+        "ar-EG": "تأكيدك",
+        "zh-CN": "您的确认",
+        "zh-TW": "您的確認"
+      },
+      "vars": [
+        "practice.name",
+        "practice.phone",
+        "practice.reply_to",
+        "proposal.early_start_at.date",
+        "proposal.number",
+        "proposal.signed_at.date",
+        "proposal.signed_name",
+        "proposal.title",
+        "proposal.total",
+        "terms_version.version"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "Your confirmation of {{proposal.number}}: please keep this email",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "Hello {{recipient.first_name}},"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Thank you for accepting {{proposal.number}}. This email confirms the contract we made, with the terms you accepted: please keep it."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "Accepted and signed by {{proposal.signed_name}} on {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "The terms you accepted, version {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "This proposal names no terms of its own."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "Withdrawal information"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "Right of withdrawal",
+                  "You have the right to withdraw from this contract within 14 days without giving any reason.",
+                  "The withdrawal period will expire after 14 days from the day of the conclusion of the contract.",
+                  "To exercise the right of withdrawal, you must inform us ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or e-mail). You may use the attached model withdrawal form, but it is not obligatory.",
+                  "To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "Effects of withdrawal",
+                  "If you withdraw from this contract, we shall reimburse to you all payments received from you without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.",
+                  "If you requested to begin the performance of services during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have communicated us your withdrawal from this contract, in comparison with the full coverage of the contract."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "Model withdrawal form"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(Complete and return this form only if you wish to withdraw from the contract.)",
+                  "To {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}:",
+                  "I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*)/for the provision of the following service (*),",
+                  "Ordered on (*)/received on (*),",
+                  "Name of consumer(s),",
+                  "Address of consumer(s),",
+                  "Signature of consumer(s) (only if this form is notified on paper),",
+                  "Date",
+                  "(*) Delete as appropriate."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "You asked us on {{proposal.early_start_at.date}}:",
+                  "“I ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "Open {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Reply to this email and one of us reads it."
+        },
+        "de-DE": {
+          "subject": "Ihre Bestätigung zu {{proposal.number}}: bitte bewahren Sie diese E-Mail auf",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "Hallo {{recipient.first_name}},"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vielen Dank, dass Sie {{proposal.number}} angenommen haben. Diese E-Mail bestätigt den geschlossenen Vertrag mit den Bedingungen, denen Sie zugestimmt haben: Bitte bewahren Sie sie auf."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "Angenommen und unterschrieben von {{proposal.signed_name}} am {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "Die Bedingungen, denen Sie zugestimmt haben, Version {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "Dieses Angebot nennt keine eigenen Bedingungen."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "Widerrufsbelehrung"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "Widerrufsrecht",
+                  "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.",
+                  "Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.",
+                  "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.",
+                  "Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "Folgen des Widerrufs",
+                  "Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.",
+                  "Haben Sie verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "Muster-Widerrufsformular"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)",
+                  "An {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}:",
+                  "Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)",
+                  "Bestellt am (*)/erhalten am (*)",
+                  "Name des/der Verbraucher(s)",
+                  "Anschrift des/der Verbraucher(s)",
+                  "Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)",
+                  "Datum",
+                  "(*) Unzutreffendes streichen."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "Sie haben uns am {{proposal.early_start_at.date}} gebeten:",
+                  "“Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "{{proposal.number}} öffnen",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Antworten Sie einfach auf diese E-Mail – einer von uns liest sie."
+        },
+        "fr-FR": {
+          "subject": "Votre confirmation de {{proposal.number}} : merci de conserver cet e-mail",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "Bonjour {{recipient.first_name}},"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Merci d’avoir accepté {{proposal.number}}. Cet e-mail confirme le contrat conclu, avec les conditions que vous avez acceptées : merci de le conserver."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "Acceptée et signée par {{proposal.signed_name}} le {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "Les conditions que vous avez acceptées, version {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "Cette proposition ne cite pas de conditions propres."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "Informations sur le droit de rétractation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "Droit de rétractation",
+                  "Vous avez le droit de vous rétracter du présent contrat sans donner de motif dans un délai de quatorze jours.",
+                  "Le délai de rétractation expire quatorze jours après le jour de la conclusion du contrat.",
+                  "Pour exercer le droit de rétractation, vous devez nous notifier ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) votre décision de rétractation du présent contrat au moyen d'une déclaration dénuée d'ambiguïté (par exemple, lettre envoyée par la poste ou courrier électronique). Vous pouvez utiliser le modèle de formulaire de rétractation ci-joint, mais ce n'est pas obligatoire.",
+                  "Pour que le délai de rétractation soit respecté, il suffit que vous transmettiez votre communication relative à l'exercice du droit de rétractation avant l'expiration du délai de rétractation."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "Effets de la rétractation",
+                  "En cas de rétractation de votre part du présent contrat, nous vous rembourserons tous les paiements reçus de vous, sans retard excessif et, en tout état de cause, au plus tard quatorze jours à compter du jour où nous sommes informés de votre décision de rétractation du présent contrat. Nous procéderons au remboursement en utilisant le même moyen de paiement que celui que vous aurez utilisé pour la transaction initiale, sauf si vous convenez expressément d'un moyen différent ; en tout état de cause, ce remboursement n'occasionnera pas de frais pour vous.",
+                  "Si vous avez demandé de commencer la prestation de services pendant le délai de rétractation, vous devrez nous payer un montant proportionnel à ce qui vous a été fourni jusqu'au moment où vous nous avez informés de votre rétractation du présent contrat, par rapport à l'ensemble des prestations prévues par le contrat."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "Modèle de formulaire de rétractation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
+                  "À l'attention de {{practice.name}}, {{practice.address|}}, {{practice.reply_to}} :",
+                  "Je/Nous (*) vous notifie/notifions (*) par la présente ma/notre (*) rétractation du contrat portant sur la vente du bien (*)/pour la prestation de services (*) ci-dessous :",
+                  "Commandé le (*)/reçu le (*) :",
+                  "Nom du (des) consommateur(s) :",
+                  "Adresse du (des) consommateur(s) :",
+                  "Signature du (des) consommateur(s) (uniquement en cas de notification du présent formulaire sur papier) :",
+                  "Date :",
+                  "(*) Rayez la mention inutile."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "Vous nous avez demandé le {{proposal.early_start_at.date}} :",
+                  "“Je demande expressément que vous commenciez avant la fin de mon délai de rétractation de 14 jours. Je sais que mon droit de rétractation prend fin une fois le service entièrement exécuté et que, si je me rétracte avant, je paie ce qui a déjà été fourni.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "Ouvrir {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Répondez à cet e-mail : l’un de nous le lira."
+        },
+        "da-DK": {
+          "subject": "Din bekræftelse af {{proposal.number}}: gem venligst denne e-mail",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "Hej {{recipient.first_name}},"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Tak, fordi du accepterede {{proposal.number}}. Denne e-mail bekræfter den aftale, vi har indgået, med de vilkår, du accepterede: gem den venligst."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "Accepteret og underskrevet af {{proposal.signed_name}} den {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "De vilkår, du accepterede, version {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "Dette tilbud nævner ingen egne vilkår."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "Oplysninger om fortrydelsesret"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "Fortrydelsesret",
+                  "Du har ret til at fortryde denne aftale inden for 14 dage uden at angive nogen grund.",
+                  "Fortrydelsesfristen udløber 14 dage efter den dag, hvor aftalen blev indgået.",
+                  "For at udøve fortrydelsesretten skal du give os ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) meddelelse om din beslutning om at fortryde denne aftale i en utvetydig erklæring (f.eks. brev sendt med posten eller e-mail). Du kan anvende vedlagte standardfortrydelsesformular, men det er ikke obligatorisk.",
+                  "Du kan overholde fortrydelsesfristen ved at sende din meddelelse om, at du vil udøve fortrydelsesretten, inden fortrydelsesfristen er udløbet."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "Virkninger af fortrydelse",
+                  "Hvis du fortryder denne aftale, refunderer vi alle betalinger modtaget fra dig uden unødig forsinkelse og senest 14 dage fra den dato, hvor vi har modtaget meddelelse om din beslutning om at fortryde denne aftale. Vi gennemfører en sådan tilbagebetaling med samme betalingsmiddel, som du benyttede ved den oprindelige transaktion, medmindre du udtrykkeligt har indvilget i noget andet; du pålægges under alle omstændigheder ikke nogen gebyrer som følge af tilbagebetalingen.",
+                  "Hvis du har anmodet om at få leveringen af tjenesteydelser påbegyndt i fortrydelsesperioden, skal du betale os et beløb, der står i forhold til, hvad der er blevet leveret, indtil du har meddelt os, at du har gjort brug af fortrydelsesretten, i forhold til den samlede opfyldelse af aftalen."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "Standardfortrydelsesformular"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(Denne formular udfyldes og returneres kun, hvis fortrydelsesretten gøres gældende)",
+                  "Til {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}:",
+                  "Jeg/Vi (*) meddeler herved, at jeg/vi (*) ønsker at gøre fortrydelsesretten gældende i forbindelse med min/vores (*) købsaftale om følgende varer (*)/levering af følgende tjenesteydelser (*)",
+                  "Bestilt den (*) / modtaget den (*)",
+                  "Forbrugerens/forbrugernes navn",
+                  "Forbrugerens/forbrugernes adresse",
+                  "Forbrugerens/forbrugernes underskrift (kun hvis formularens indhold meddeles på papir)",
+                  "Dato",
+                  "(*) Det ikke-relevante udstreges."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "Du bad os den {{proposal.early_start_at.date}}:",
+                  "“Jeg anmoder udtrykkeligt om, at I begynder, før min fortrydelsesfrist på 14 dage udløber. Jeg ved, at min fortrydelsesret ophører, når ydelsen er fuldt leveret, og at jeg betaler for det, der allerede er leveret, hvis jeg fortryder før.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "Åbn {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Svar på denne e-mail, så læser en af os den."
+        },
+        "cs-CZ": {
+          "subject": "Vaše potvrzení k {{proposal.number}}: tento e-mail si prosím uschovejte",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "Dobrý den, {{recipient.first_name}},"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Děkujeme, že jste přijali {{proposal.number}}. Tento e-mail potvrzuje uzavřenou smlouvu s podmínkami, se kterými jste souhlasili: uschovejte si ho prosím."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "Přijal(a) a podepsal(a) {{proposal.signed_name}} dne {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "Podmínky, se kterými jste souhlasili, verze {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "Tato nabídka neuvádí vlastní podmínky."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "Poučení o právu odstoupit od smlouvy"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "Právo odstoupit od smlouvy",
+                  "Máte právo odstoupit od této smlouvy bez udání důvodu ve lhůtě 14 dnů.",
+                  "Lhůta pro odstoupení od smlouvy činí 14 dnů ode dne uzavření smlouvy.",
+                  "Pro účely uplatnění práva na odstoupení od smlouvy musíte o svém odstoupení od této smlouvy informovat nás ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) formou jednostranného právního jednání (například dopisem zaslaným prostřednictvím provozovatele poštovních služeb nebo e-mailem). Můžete použít přiložený vzorový formulář pro odstoupení od smlouvy, není to však vaší povinností.",
+                  "Aby byla dodržena lhůta pro odstoupení od této smlouvy, postačuje odeslat odstoupení od smlouvy před uplynutím příslušné lhůty."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "Důsledky odstoupení od smlouvy",
+                  "Pokud odstoupíte od této smlouvy, vrátíme vám bez zbytečného odkladu, nejpozději do 14 dnů ode dne, kdy nám došlo vaše oznámení o odstoupení od smlouvy, všechny platby, které jsme od vás obdrželi. Pro vrácení plateb použijeme stejný platební prostředek, který jste použil(a) pro provedení počáteční transakce, pokud jste výslovně neurčil(a) jinak. V žádném případě vám tím nevzniknou další náklady.",
+                  "Pokud jste požádal(a), aby poskytování služeb začalo během lhůty pro odstoupení od smlouvy, zaplatíte nám poměrnou část ceny za plnění poskytnuté do okamžiku, kdy jste nám sdělil(a), že odstupujete od této smlouvy, ve srovnání s celkovým rozsahem služeb stanoveným ve smlouvě."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "Vzorový formulář pro odstoupení od smlouvy"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy)",
+                  "Adresát: {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}",
+                  "Oznamuji/oznamujeme (*), že tímto odstupuji/odstupujeme (*) od smlouvy o nákupu tohoto zboží (*)/o poskytnutí těchto služeb (*)",
+                  "Datum objednání (*)/datum obdržení (*)",
+                  "Jméno a příjmení spotřebitele/spotřebitelů",
+                  "Adresa spotřebitele/spotřebitelů",
+                  "Podpis spotřebitele/spotřebitelů (pouze pokud je tento formulář zasílán v listinné podobě)",
+                  "Datum",
+                  "(*) Nehodící se škrtněte nebo údaje doplňte."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "Dne {{proposal.early_start_at.date}} jste nás požádali:",
+                  "“Výslovně žádám, abyste začali před uplynutím mé čtrnáctidenní lhůty pro odstoupení od smlouvy. Vím, že mé právo odstoupit zaniká úplným poskytnutím služby a že při dřívějším odstoupení zaplatím za to, co již bylo poskytnuto.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "Otevřít {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Odpovězte na tento e-mail a jeden z nás si ho přečte."
+        },
+        "ar-EG": {
+          "subject": "تأكيدك لـ {{proposal.number}}: يُرجى الاحتفاظ بهذه الرسالة",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "مرحبًا {{recipient.first_name}}،"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "شكرًا لقبولك {{proposal.number}}. تؤكد هذه الرسالة العقد الذي أبرمناه، مع الشروط التي وافقت عليها: يُرجى الاحتفاظ بها."
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "قبله ووقّعه {{proposal.signed_name}} في {{proposal.signed_at.date}}"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "الشروط التي وافقت عليها، الإصدار {{terms_version.version}}"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "لا يذكر هذا العرض شروطًا خاصة به."
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "معلومات الانسحاب من العقد"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "حق الانسحاب",
+                  "يحق لك الانسحاب من هذا العقد خلال 14 يومًا دون إبداء أي سبب.",
+                  "تنتهي مهلة الانسحاب بعد 14 يومًا من يوم إبرام العقد.",
+                  "لممارسة حق الانسحاب، عليك إبلاغنا ({{practice.name}}, {{practice.address|}}, {{practice.reply_to}}) بقرارك الانسحاب من هذا العقد ببيان واضح لا لبس فيه (مثل رسالة بالبريد أو بريد إلكتروني). يمكنك استخدام نموذج الانسحاب المرفق، لكنه ليس إلزاميًا.",
+                  "يكفي للالتزام بمهلة الانسحاب أن ترسل إبلاغك بممارسة حق الانسحاب قبل انتهاء المهلة."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "آثار الانسحاب",
+                  "إذا انسحبت من هذا العقد، نرد إليك جميع المدفوعات التي تلقيناها منك دون تأخير لا مبرر له، وفي موعد أقصاه 14 يومًا من اليوم الذي نُبلَّغ فيه بقرارك الانسحاب من هذا العقد. ونرد المبلغ بوسيلة الدفع نفسها التي استخدمتها في المعاملة الأصلية، ما لم تتفق معنا صراحةً على غير ذلك؛ ولن تتحمل في أي حال أي رسوم بسبب هذا الرد.",
+                  "إذا طلبت أن تبدأ الخدمات خلال مهلة الانسحاب، تدفع لنا مبلغًا يتناسب مع ما قُدِّم حتى إبلاغك إيانا بالانسحاب من هذا العقد، مقارنةً بكامل ما يشمله العقد.",
+                  "ترجمة لنص الاتحاد الأوروبي النموذجي، للاطلاع فقط."
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "نموذج الانسحاب من العقد"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "(املأ هذا النموذج وأرسله فقط إذا كنت ترغب في الانسحاب من العقد)",
+                  "إلى {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}:",
+                  "أُخطركم/نُخطركم (*) بموجب هذا بأنني/بأننا (*) أنسحب/ننسحب (*) من عقد شراء البضائع التالية (*)/تقديم الخدمة التالية (*)",
+                  "تاريخ الطلب (*)/تاريخ الاستلام (*)",
+                  "اسم المستهلك/المستهلكين",
+                  "عنوان المستهلك/المستهلكين",
+                  "توقيع المستهلك/المستهلكين (فقط إذا أُرسل هذا النموذج ورقيًا)",
+                  "التاريخ",
+                  "(*) احذف ما لا ينطبق.",
+                  "ترجمة لنموذج الاتحاد الأوروبي، للاطلاع فقط."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "طلبت منا في {{proposal.early_start_at.date}}:",
+                  "“أطلب صراحةً أن تبدأوا قبل انتهاء مهلة الانسحاب البالغة 14 يومًا. وأعلم أن حقي في الانسحاب ينتهي بعد تقديم الخدمة كاملةً، وأنني إذا انسحبت قبل ذلك أدفع مقابل ما قُدِّم بالفعل.”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "فتح {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. رُدّ على هذه الرسالة وسيقرؤها أحدنا."
+        },
+        "zh-CN": {
+          "subject": "您对 {{proposal.number}} 的确认：请保留此邮件",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "{{recipient.first_name}}，您好："
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "感谢您接受 {{proposal.number}}。此邮件确认我们订立的合同及您同意的条款：请妥善保留。"
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "由 {{proposal.signed_name}} 于 {{proposal.signed_at.date}} 接受并签署"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "您同意的条款，第 {{terms_version.version}} 版"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "此提案未列出自己的条款。"
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "撤销须知"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "撤销权",
+                  "您有权在14天内无需说明任何理由撤销本合同。",
+                  "撤销期自合同订立之日起14天届满。",
+                  "如需行使撤销权，您须以明确的声明（例如邮寄信件或电子邮件）将撤销本合同的决定告知我们（{{practice.name}}, {{practice.address|}}, {{practice.reply_to}}）。您可以使用所附的示范撤销表格，但这并非强制要求。",
+                  "只要您在撤销期届满前发出行使撤销权的通知，即视为遵守了撤销期限。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "撤销的后果",
+                  "如您撤销本合同，我们将在获悉您撤销决定之日起不迟于14天内，不无故拖延地退还从您处收到的全部款项。我们将使用您原交易所用的同一支付方式退款，除非您明确同意采用其他方式；无论如何，您都不会因此次退款而承担任何费用。",
+                  "如您曾要求在撤销期内开始提供服务，您须向我们支付一笔款项，其金额按截至您通知我们撤销本合同时已提供的服务占合同约定全部服务的比例计算。",
+                  "欧盟示范文本的译文，仅供参考。"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "示范撤销表格"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "（仅在您希望撤销合同时，才填写并寄回此表格）",
+                  "致 {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}：",
+                  "本人/我们（*）特此通知，本人/我们（*）撤销本人/我们（*）关于购买以下商品（*）/提供以下服务（*）的合同",
+                  "订购日期（*）/收货日期（*）",
+                  "消费者姓名",
+                  "消费者地址",
+                  "消费者签名（仅在以纸质方式发送本表格时）",
+                  "日期",
+                  "（*）请删去不适用者。",
+                  "欧盟示范表格的译文，仅供参考。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "您于 {{proposal.early_start_at.date}} 要求我们：",
+                  "“我明确要求在14天撤销期结束前开始提供服务。我知道服务全部完成后我的撤销权即告终止；若我在此之前撤销，需为已提供的部分付费。”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "打开 {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. 直接回复这封邮件，我们中会有人读到。"
+        },
+        "zh-TW": {
+          "subject": "您對 {{proposal.number}} 的確認：請保留此郵件",
+          "blocks": [
+            {
+              "block": "email.text",
+              "id": "greeting",
+              "data": {
+                "paras": [
+                  "{{recipient.first_name}}，您好："
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "感謝您接受 {{proposal.number}}。此郵件確認我們訂立的合約及您同意的條款：請妥善保留。"
+                ]
+              }
+            },
+            {
+              "block": "email.list",
+              "id": "details",
+              "data": {
+                "items": [
+                  "{{proposal.number}} · {{proposal.title}} · {{proposal.total}}",
+                  "由 {{proposal.signed_name}} 於 {{proposal.signed_at.date}} 接受並簽署"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "terms",
+              "data": {
+                "text": "您同意的條款，第 {{terms_version.version}} 版"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "clauses",
+              "data": {
+                "from": {
+                  "link": "terms_version",
+                  "table": "terms_clauses",
+                  "via": "version_id",
+                  "orderBy": "position"
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "note": "{{row.body}}"
+                },
+                "empty": "此提案未列出自己的條款。"
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "withdrawal",
+              "data": {
+                "text": "撤銷須知"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-1",
+              "data": {
+                "paras": [
+                  "撤銷權",
+                  "您有權在14天內無須說明任何理由撤銷本合約。",
+                  "撤銷期自合約訂立之日起14天屆滿。",
+                  "如需行使撤銷權，您須以明確的聲明（例如郵寄信件或電子郵件）將撤銷本合約的決定告知我們（{{practice.name}}, {{practice.address|}}, {{practice.reply_to}}）。您可以使用所附的撤銷表格範本，但這並非強制要求。",
+                  "只要您在撤銷期屆滿前發出行使撤銷權的通知，即視為遵守了撤銷期限。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "withdrawal-2",
+              "data": {
+                "paras": [
+                  "撤銷的後果",
+                  "如您撤銷本合約，我們將在獲悉您撤銷決定之日起不遲於14天內，不無故拖延地退還從您處收到的全部款項。我們將使用您原交易所用的同一付款方式退款，除非您明確同意採用其他方式；無論如何，您都不會因此次退款而負擔任何費用。",
+                  "如您曾要求在撤銷期內開始提供服務，您須向我們支付一筆款項，其金額按截至您通知我們撤銷本合約時已提供的服務占合約約定全部服務的比例計算。",
+                  "歐盟範本的譯文，僅供參考。"
+                ]
+              }
+            },
+            {
+              "block": "email.heading",
+              "id": "model-form",
+              "data": {
+                "text": "撤銷表格範本"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "model-form-text",
+              "data": {
+                "paras": [
+                  "（僅在您希望撤銷合約時，才填寫並寄回此表格）",
+                  "致 {{practice.name}}, {{practice.address|}}, {{practice.reply_to}}：",
+                  "本人/我們（*）特此通知，本人/我們（*）撤銷本人/我們（*）關於購買以下商品（*）/提供以下服務（*）的合約",
+                  "訂購日期（*）/收貨日期（*）",
+                  "消費者姓名",
+                  "消費者地址",
+                  "消費者簽名（僅在以紙本方式寄送本表格時）",
+                  "日期",
+                  "（*）請刪去不適用者。",
+                  "歐盟表格範本的譯文，僅供參考。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-start",
+              "data": {
+                "paras": [
+                  "您於 {{proposal.early_start_at.date}} 要求我們：",
+                  "“我明確要求在14天撤銷期結束前開始提供服務。我知道服務全部完成後我的撤銷權即告終止；若我在此之前撤銷，需為已提供的部分付費。”"
+                ],
+                "onlyWith": "proposal.early_start_at"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "open",
+              "data": {
+                "label": "開啟 {{proposal.number}}",
+                "url": "{{signInLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "sign-off",
+              "data": {
+                "paras": [
+                  "{{practice.sign_off}}"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. 直接回覆這封郵件，我們會有人讀到。"
+        }
+      }
+    },
+    {
+      "key": "clients-withdrawal-receipt",
+      "name": {
+        "en-US": "Cancellation received",
+        "de-DE": "Widerruf eingegangen",
+        "fr-FR": "Rétractation reçue",
+        "da-DK": "Fortrydelse modtaget",
+        "cs-CZ": "Odstoupení přijato",
+        "ar-EG": "تم استلام الانسحاب",
+        "zh-CN": "已收到撤销",
+        "zh-TW": "已收到撤銷"
+      },
+      "vars": [
+        "practice.name",
+        "practice.phone",
+        "practice.reply_to",
+        "recipient.name",
+        "withdrawal.number",
+        "withdrawal.order_ref",
+        "withdrawal.received_at",
+        "withdrawal.scope.label",
+        "withdrawal.which"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "We received your cancellation {{withdrawal.number}}",
+          "preheader": "Received {{withdrawal.received_at}}. This is your receipt.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "We received your cancellation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This is your receipt. It repeats what you sent us, as you typed it."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Reference",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Order number",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Cancelling",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Received",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} checks it against the order and replies."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "You’re getting this e-mail because this address was given when a contract with {{practice.name}} was cancelled."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Reply to this email and one of us reads it."
+        },
+        "de-DE": {
+          "subject": "Ihr Widerruf {{withdrawal.number}} ist bei uns eingegangen",
+          "preheader": "Eingegangen am {{withdrawal.received_at}}. Dies ist Ihre Eingangsbestätigung.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihr Widerruf ist bei uns eingegangen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dies ist Ihre Eingangsbestätigung. Sie wiederholt, was Sie uns geschickt haben, so wie Sie es eingegeben haben."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Referenz",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Ihr Name",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Bestellnummer",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Widerrufen wird",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Eingegangen",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} prüft ihn anhand der Bestellung und antwortet Ihnen."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Sie erhalten diese E-Mail, weil diese Adresse bei einem Widerruf eines Vertrags mit {{practice.name}} angegeben wurde."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Antworten Sie einfach auf diese E-Mail – einer von uns liest sie."
+        },
+        "fr-FR": {
+          "subject": "Nous avons reçu votre rétractation {{withdrawal.number}}",
+          "preheader": "Reçue le {{withdrawal.received_at}}. Voici votre accusé de réception.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Nous avons reçu votre rétractation"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Voici votre accusé de réception. Il reprend ce que vous nous avez envoyé, tel que vous l’avez saisi."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Référence",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Nom",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Numéro de commande",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Rétractation de",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Reçue",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} la vérifie au regard de la commande et vous répond."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Vous recevez cet e-mail parce que cette adresse a été indiquée lors d’une rétractation d’un contrat avec {{practice.name}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Répondez à cet e-mail : l’un de nous le lira."
+        },
+        "da-DK": {
+          "subject": "Vi har modtaget din fortrydelse {{withdrawal.number}}",
+          "preheader": "Modtaget {{withdrawal.received_at}}. Dette er din kvittering.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Vi har modtaget din fortrydelse"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dette er din kvittering. Den gentager, hvad du sendte os, sådan som du skrev det."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Referencenummer",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Navn",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Ordrenummer",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Fortrydelse af",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Modtaget",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} tjekker den mod bestillingen og svarer dig."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Du får denne e-mail, fordi denne adresse blev oplyst, da en aftale med {{practice.name}} blev fortrudt."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Svar på denne e-mail, så læser en af os den."
+        },
+        "cs-CZ": {
+          "subject": "Přijali jsme vaše odstoupení {{withdrawal.number}}",
+          "preheader": "Přijato {{withdrawal.received_at}}. Toto je vaše potvrzení o přijetí.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Přijali jsme vaše odstoupení"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Toto je vaše potvrzení o přijetí. Opakuje, co jste nám poslali, tak jak jste to napsali."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Číslo",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "Jméno",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "Číslo objednávky",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "Odstoupení od",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "Přijato",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} ho porovná s objednávkou a odpoví vám."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "Tento e-mail dostáváte, protože tato adresa byla uvedena při odstoupení od smlouvy s {{practice.name}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. Odpovězte na tento e-mail a jeden z nás si ho přečte."
+        },
+        "ar-EG": {
+          "subject": "استلمنا طلب الانسحاب {{withdrawal.number}}",
+          "preheader": "استُلم في {{withdrawal.received_at}}. هذا إيصالك.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "استلمنا طلب الانسحاب الخاص بك"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "هذا إيصالك. يكرر ما أرسلته إلينا كما كتبته."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "المرجع",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "الاسم",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "رقم الطلب",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "الانسحاب من",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "تاريخ الاستلام",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "يراجعه {{practice.name}} مقابل الطلب ويرد عليك."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "تصلك هذه الرسالة لأن هذا العنوان ذُكر عند الانسحاب من عقد مع {{practice.name}}."
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. رُدّ على هذه الرسالة وسيقرؤها أحدنا."
+        },
+        "zh-CN": {
+          "subject": "我们已收到您的撤销 {{withdrawal.number}}",
+          "preheader": "收到时间 {{withdrawal.received_at}}。这是您的回执。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我们已收到您的撤销"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "这是您的回执。它按您填写的原样重复您发给我们的内容。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "编号",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "订单号",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "撤销内容",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "收到时间",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} 会对照订单核对后回复您。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此邮件，是因为在撤销与 {{practice.name}} 的合同时填写了此地址。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. 直接回复这封邮件，我们中会有人读到。"
+        },
+        "zh-TW": {
+          "subject": "我們已收到您的撤銷 {{withdrawal.number}}",
+          "preheader": "收到時間 {{withdrawal.received_at}}。這是您的回執。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "我們已收到您的撤銷"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "這是您的回執。它依您填寫的原樣重述您寄給我們的內容。"
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "declared",
+              "data": {
+                "lines": [
+                  {
+                    "label": "編號",
+                    "amount": "{{withdrawal.number}}"
+                  },
+                  {
+                    "label": "姓名",
+                    "amount": "{{recipient.name}}"
+                  },
+                  {
+                    "label": "訂單編號",
+                    "amount": "{{withdrawal.order_ref}}"
+                  },
+                  {
+                    "label": "撤銷內容",
+                    "amount": "{{withdrawal.scope.label}}"
+                  },
+                  {
+                    "label": "收到時間",
+                    "amount": "{{withdrawal.received_at}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.quote",
+              "id": "which",
+              "data": {
+                "text": "{{withdrawal.which}}",
+                "onlyWith": "withdrawal.which"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "after",
+              "data": {
+                "paras": [
+                  "{{practice.name}} 會對照訂單核對後回覆您。"
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "why",
+              "data": {
+                "paras": [
+                  "您收到此郵件，是因為在撤銷與 {{practice.name}} 的合約時填寫了此地址。"
+                ]
+              }
+            }
+          ],
+          "footer": "{{practice.name}} · {{practice.reply_to}} · {{practice.phone}}. 直接回覆這封郵件，我們會有人讀到。"
+        }
+      }
     }
   ],
   "payments": {
@@ -21664,6 +24416,24 @@
         "receipt": "app"
       }
     ]
+  },
+  "legal": {
+    "kinds": [
+      "legal_notice",
+      "privacy"
+    ],
+    "eu": {
+      "table": "settings",
+      "column": "eu_on"
+    },
+    "identity": {
+      "table": "settings",
+      "name": "name",
+      "address": [
+        "address"
+      ],
+      "email": "reply_to"
+    }
   },
   "sampleData": {
     "file": "seeds/clients.sample.json"

@@ -145,16 +145,16 @@ export interface Rules {
  */
 // ── written by `npm run sample` from manifest.json; do not edit by hand ──
 export const COLUMNS: Record<string, Record<string, Fill>> = {
-  settings: { singleton: "studio", name: null, mark: null, reply_to: null, phone: null, website: null, sign_off: null, hours_per_day: 6, days_per_week: 4, notify_accepted: true, notify_declined: true, notify_files: true, notify_paid: true, notify_brief: true, notify_new_price: true, notify_notes: true, notify_enquiry: true },
+  settings: { singleton: "studio", name: null, mark: null, reply_to: null, phone: null, website: null, sign_off: null, tagline: null, accent: null, accent_dark: null, look: null, address: null, sells_eu: false, eu_on: null, hours_per_day: 6, days_per_week: 4, notify_accepted: true, notify_declined: true, notify_files: true, notify_paid: true, notify_brief: true, notify_new_price: true, notify_notes: true, notify_enquiry: true },
   people: { name: REQUIRED, role_label: null, initials: null, email: null, user_id: null, shown_to_clients: true, position: 0, days_per_week: null },
   rates: { label: REQUIRED, amount: REQUIRED, hours_per_unit: null, position: 0, active: true },
   terms_versions: { version: null, status: "draft", in_force_from: null, note: null, client_key: null },
   terms_clauses: { version_id: REQUIRED, position: 0, title: REQUIRED, body: null, change: "same", change_note: null, client_key: null },
   brief_questions: { key: REQUIRED, question: REQUIRED, hint: null, kind: "area", position: 0, active: true },
-  clients: { company: REQUIRED, trade: null, contact_name: REQUIRED, email: REQUIRED, phone: null, address: null, tax_number: null, terms: null, tax_rate: null, language: null, tint: null, created_at: NOW, client_key: null },
+  clients: { company: REQUIRED, trade: null, contact_name: REQUIRED, email: REQUIRED, phone: null, address: null, tax_number: null, terms: null, tax_rate: null, language: null, tint: null, private_person: false, created_at: NOW, client_key: null },
   client_notes: { client_id: REQUIRED, body: REQUIRED, by: null, at: null },
   enquiries: { number_seq: null, number: null, business: null, name: REQUIRED, email: null, trade: null, budget: null, start_when: null, source: null, fit: null, body: null, status: "new", parked_until: null, client_id: null, proposal_id: null, received_at: null, client_key: null },
-  proposals: { number_seq: null, number: null, status: "draft", valid_until: null, currency: null, tax_name: null, tax_rate: null, subtotal: null, tax: null, total: null, sent_at: null, decided_at: null, withdraw_reason: null, client_id: REQUIRED, title: REQUIRED, scope: null, split: "5050", terms_version_id: null, revision_of: null, signed_name: null, signed_email: null, signed_at: null, fingerprint: null, accepted_how: null, decline_note: null, new_price_asked: false, new_price_asked_at: null, client_key: null },
+  proposals: { number_seq: null, number: null, status: "draft", valid_until: null, currency: null, tax_name: null, tax_rate: null, subtotal: null, tax: null, total: null, sent_at: null, decided_at: null, withdraw_reason: null, client_id: REQUIRED, title: REQUIRED, scope: null, split: "5050", terms_version_id: null, revision_of: null, signed_name: null, signed_email: null, signed_at: null, fingerprint: null, accepted_how: null, decline_note: null, early_start: false, early_start_at: null, new_price_asked: false, new_price_asked_at: null, client_key: null },
   proposal_lines: { document_id: REQUIRED, position: 0, description: null, qty: 1, rate: null, discount_kind: "amount", discount: null, currency: null, amount: null, client_id: null, client_key: null },
   projects: { number_seq: null, number: null, client_id: REQUIRED, proposal_id: null, name: REQUIRED, status: "active", pause_note: null, started_on: null, done_on: null, share_token: null, share_expires_on: null, share_stopped: false, share_stopped_at: null, handover_notes: null, handover_sent: false, handover_sent_at: null, client_key: null },
   project_fonts: { project_id: REQUIRED, client_id: null, name: REQUIRED, licence: null, position: 0, client_key: null },
@@ -171,7 +171,8 @@ export const COLUMNS: Record<string, Record<string, Fill>> = {
   invoices: { number_seq: null, number: null, status: "draft", issued_on: null, terms: null, due_on: null, currency: null, tax_name: null, tax_rate: null, subtotal: null, tax: null, total: null, paid: null, balance: null, ladder: null, sent_at: null, void_reason: null, voided_at: null, voided_by: null, from_quote_id: null, share_pct: null, client_id: REQUIRED, project_id: null, proposal_id: null, stage: null, title: null, client_paid_note: null, client_paid_amount: null, client_paid_on: null, client_paid: null, client_paid_at: null, client_key: null },
   invoice_lines: { document_id: REQUIRED, position: 0, description: null, qty: 1, rate: null, discount_kind: "amount", discount: null, currency: null, quote_id: null, share_pct: null, amount: null, client_id: null, time_entry_id: null, expense_id: null, client_key: null },
   payments: { document_id: REQUIRED, number_seq: null, number: null, amount: REQUIRED, refunded_amount: 0, net_amount: null, currency: null, method: "bank-transfer", method_note: null, payment_ref: null, provider: null, approval_code: null, card_last4: null, paid_on: REQUIRED, recorded_by: null, recorded_at: null, voided: false, void_reason: null, voided_by: null, voided_at: null, client_id: null, client_key: null },
-  messages: { kind: REQUIRED, status: "queued", created_at: null, skip_reason: null, to: null, language: null, client_id: null, proposal_id: null, invoice_id: null, payment_id: null, project_id: null, deliverable_id: null, enquiry_id: null, subject_override: null, body_override: null, approved_by: null, due: null, sent_at: null, error: null, effect_at: null, effect_error: null, client_key: null },
+  withdrawals: { number_seq: null, number: null, name: REQUIRED, order_ref: REQUIRED, scope: "all", which: null, email: REQUIRED, language: null, surface: null, client_key: null, received_at: null, order_id: null, checked: false, checked_at: null, checked_by: null, staff_note: null },
+  messages: { kind: REQUIRED, status: "queued", created_at: null, skip_reason: null, to: null, language: null, client_id: null, proposal_id: null, invoice_id: null, payment_id: null, project_id: null, deliverable_id: null, enquiry_id: null, terms_version_id: null, withdrawal_id: null, subject_override: null, body_override: null, approved_by: null, due: null, sent_at: null, error: null, effect_at: null, effect_error: null, client_key: null },
   running_costs: { label: REQUIRED, monthly_amount: REQUIRED, position: 0, client_key: null },
   events: { date: REQUIRED, to_date: null, title: REQUIRED, kind: "call", person_id: null, client_key: null },
 };
@@ -209,6 +210,7 @@ export const RULES: Rules = {
     { table: "invoices", column: "ladder", from: "invoices.default_ladder" },
   ],
   formulas: [
+    { table: "settings", column: "eu_on", scale: 2, expr: {"if":[{"or":[{"eq":["sells_eu",true]},{"isNull":"sells_eu"}]},1,{"div":[0,0]}]} },
     { table: "proposals", column: "tax", scale: "currency", expr: {"round":{"div":[{"mul":["subtotal",{"coalesce":["tax_rate",0]}]},100]}} },
     { table: "proposals", column: "total", scale: "currency", expr: {"add":[{"coalesce":["subtotal",0]},{"coalesce":["tax",0]}]} },
     { table: "proposal_lines", column: "amount", scale: "currency", expr: {"max":[0,{"if":[{"eq":["discount_kind","percent"]},{"mul":["qty","rate",{"sub":[1,{"div":[{"coalesce":["discount",0]},100]}]}]},{"sub":[{"mul":["qty","rate"]},{"coalesce":["discount",0]}]}]}]} },
@@ -233,6 +235,7 @@ export const RULES: Rules = {
     { table: "expenses", column: "number_seq", scope: null },
     { table: "invoices", column: "number_seq", scope: null },
     { table: "payments", column: "number_seq", scope: null },
+    { table: "withdrawals", column: "number_seq", scope: null },
   ],
   formats: [
     { table: "enquiries", column: "number", from: "number_seq", prefix: "ENQ-", prefixSetting: null, pad: 3 },
@@ -242,6 +245,7 @@ export const RULES: Rules = {
     { table: "expenses", column: "number", from: "number_seq", prefix: "EX-", prefixSetting: null, pad: 3 },
     { table: "invoices", column: "number", from: "number_seq", prefix: null, prefixSetting: "invoices.prefix_invoice", pad: 4 },
     { table: "payments", column: "number", from: "number_seq", prefix: null, prefixSetting: "invoices.prefix_receipt", pad: 4 },
+    { table: "withdrawals", column: "number", from: "number_seq", prefix: "WD-", prefixSetting: null, pad: 0 },
   ],
   codes: [
     { table: "projects", column: "share_token" },

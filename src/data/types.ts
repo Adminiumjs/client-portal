@@ -50,6 +50,7 @@ export const TABLE_REFS = [
   "invoices",
   "invoice_lines",
   "payments",
+  "withdrawals",
   "messages",
   "running_costs",
   "events",
@@ -57,6 +58,7 @@ export const TABLE_REFS = [
 
 export type TableRef = (typeof TABLE_REFS)[number];
 
+export type SettingsLook = "outline" | "editorial" | "atelier";
 /** A row of `settings`. */
 export interface Settings {
   id: Id;
@@ -67,6 +69,13 @@ export interface Settings {
   phone: string | null;
   website: string | null;
   sign_off: string | null;
+  tagline: string | null;
+  accent: string | null;
+  accent_dark: string | null;
+  look: SettingsLook | null;
+  address: string | null;
+  sells_eu: boolean | null;
+  eu_on: number | null;
   hours_per_day: number;
   days_per_week: number;
   notify_accepted: boolean;
@@ -153,6 +162,7 @@ export interface Client {
   tax_rate: Decimal | null;
   language: string | null;
   tint: string | null;
+  private_person: boolean;
   created_at: Instant;
   client_key: string | null;
 }
@@ -221,6 +231,8 @@ export interface Proposal {
   fingerprint: string | null;
   accepted_how: ProposalAcceptedHow | null;
   decline_note: string | null;
+  early_start: boolean;
+  early_start_at: Instant | null;
   new_price_asked: boolean;
   new_price_asked_at: Instant | null;
   client_key: string | null;
@@ -518,7 +530,29 @@ export interface Payment {
   client_key: string | null;
 }
 
-export type MessageKind = "proposal-sent" | "proposal-reminder" | "new-work" | "handover" | "enquiry-reply" | "ask-to-sign" | "accepted-and-signed" | "declined" | "changes-requested" | "approved" | "client-says-paid" | "brief-sent" | "asked-for-a-new-price" | "new-note" | "new-enquiry" | "invoice-sent" | "invoice-rung-1" | "invoice-rung-2" | "invoice-rung-3" | "payment-receipt";
+export type WithdrawalScope = "all" | "some";
+/** A row of `withdrawals`. */
+export interface Withdrawal {
+  id: Id;
+  number_seq: number | null;
+  number: string | null;
+  name: string;
+  order_ref: string;
+  scope: WithdrawalScope;
+  which: string | null;
+  email: string;
+  language: string | null;
+  surface: string | null;
+  client_key: string | null;
+  received_at: Instant | null;
+  order_id: Id | null;
+  checked: boolean;
+  checked_at: Instant | null;
+  checked_by: string | null;
+  staff_note: string | null;
+}
+
+export type MessageKind = "proposal-sent" | "proposal-reminder" | "new-work" | "handover" | "enquiry-reply" | "ask-to-sign" | "accepted-and-signed" | "declined" | "changes-requested" | "approved" | "client-says-paid" | "brief-sent" | "asked-for-a-new-price" | "new-note" | "new-enquiry" | "invoice-sent" | "invoice-rung-1" | "invoice-rung-2" | "invoice-rung-3" | "payment-receipt" | "contract-confirmation" | "withdrawal-receipt";
 export type MessageStatus = "held" | "queued" | "sent" | "failed" | "skipped";
 export type MessageSkipReason = "overtaken" | "paid" | "void" | "no-longer-needed" | "by-hand";
 /** A row of `messages`. */
@@ -537,6 +571,8 @@ export interface Message {
   project_id: Id | null;
   deliverable_id: Id | null;
   enquiry_id: Id | null;
+  terms_version_id: Id | null;
+  withdrawal_id: Id | null;
   subject_override: string | null;
   body_override: string | null;
   approved_by: string | null;
@@ -597,6 +633,7 @@ export interface Tables {
   invoices: Invoice;
   invoice_lines: InvoiceLine;
   payments: Payment;
+  withdrawals: Withdrawal;
   messages: Message;
   running_costs: RunningCost;
   events: StudioEvent;
@@ -604,16 +641,16 @@ export interface Tables {
 
 /** Every column that is not plain text, per table: what `rows.ts` normalises. */
 export const COLUMN_KINDS = {
-  settings: { id: "int", hours_per_day: "int", days_per_week: "int", notify_accepted: "bool", notify_declined: "bool", notify_files: "bool", notify_paid: "bool", notify_brief: "bool", notify_new_price: "bool", notify_notes: "bool", notify_enquiry: "bool" },
+  settings: { id: "int", sells_eu: "bool", eu_on: "int", hours_per_day: "int", days_per_week: "int", notify_accepted: "bool", notify_declined: "bool", notify_files: "bool", notify_paid: "bool", notify_brief: "bool", notify_new_price: "bool", notify_notes: "bool", notify_enquiry: "bool" },
   people: { id: "int", shown_to_clients: "bool", position: "int", days_per_week: "int" },
   rates: { id: "int", amount: "decimal", hours_per_unit: "decimal", position: "int", active: "bool" },
   terms_versions: { id: "int", version: "int", in_force_from: "day" },
   terms_clauses: { id: "int", version_id: "int", position: "int" },
   brief_questions: { id: "int", position: "int", active: "bool" },
-  clients: { id: "int", tax_rate: "decimal", created_at: "instant" },
+  clients: { id: "int", tax_rate: "decimal", private_person: "bool", created_at: "instant" },
   client_notes: { id: "int", client_id: "int", at: "instant" },
   enquiries: { id: "int", number_seq: "int", parked_until: "day", client_id: "int", proposal_id: "int", received_at: "instant" },
-  proposals: { id: "int", number_seq: "int", valid_until: "day", tax_rate: "decimal", subtotal: "decimal", tax: "decimal", total: "decimal", sent_at: "instant", decided_at: "instant", client_id: "int", terms_version_id: "int", revision_of: "int", signed_at: "instant", new_price_asked: "bool", new_price_asked_at: "instant" },
+  proposals: { id: "int", number_seq: "int", valid_until: "day", tax_rate: "decimal", subtotal: "decimal", tax: "decimal", total: "decimal", sent_at: "instant", decided_at: "instant", client_id: "int", terms_version_id: "int", revision_of: "int", signed_at: "instant", early_start: "bool", early_start_at: "instant", new_price_asked: "bool", new_price_asked_at: "instant" },
   proposal_lines: { id: "int", document_id: "int", position: "int", qty: "decimal", rate: "decimal", discount: "decimal", amount: "decimal", client_id: "int" },
   projects: { id: "int", number_seq: "int", client_id: "int", proposal_id: "int", started_on: "day", done_on: "day", share_expires_on: "day", share_stopped: "bool", share_stopped_at: "instant", handover_sent: "bool", handover_sent_at: "instant" },
   project_fonts: { id: "int", project_id: "int", client_id: "int", position: "int" },
@@ -630,14 +667,15 @@ export const COLUMN_KINDS = {
   invoices: { id: "int", number_seq: "int", issued_on: "day", due_on: "day", tax_rate: "decimal", subtotal: "decimal", tax: "decimal", total: "decimal", paid: "decimal", balance: "decimal", sent_at: "instant", voided_at: "instant", from_quote_id: "int", share_pct: "decimal", client_id: "int", project_id: "int", proposal_id: "int", client_paid_amount: "decimal", client_paid_on: "day", client_paid: "bool", client_paid_at: "instant" },
   invoice_lines: { id: "int", document_id: "int", position: "int", qty: "decimal", rate: "decimal", discount: "decimal", quote_id: "int", share_pct: "decimal", amount: "decimal", client_id: "int", time_entry_id: "int", expense_id: "int" },
   payments: { id: "int", document_id: "int", number_seq: "int", amount: "decimal", refunded_amount: "decimal", net_amount: "decimal", paid_on: "day", recorded_at: "instant", voided: "bool", voided_at: "instant", client_id: "int" },
-  messages: { id: "int", created_at: "instant", client_id: "int", proposal_id: "int", invoice_id: "int", payment_id: "int", project_id: "int", deliverable_id: "int", enquiry_id: "int", due: "instant", sent_at: "instant", effect_at: "instant" },
+  withdrawals: { id: "int", number_seq: "int", received_at: "instant", order_id: "int", checked: "bool", checked_at: "instant" },
+  messages: { id: "int", created_at: "instant", client_id: "int", proposal_id: "int", invoice_id: "int", payment_id: "int", project_id: "int", deliverable_id: "int", enquiry_id: "int", terms_version_id: "int", withdrawal_id: "int", due: "instant", sent_at: "instant", effect_at: "instant" },
   running_costs: { id: "int", monthly_amount: "decimal", position: "int" },
   events: { id: "int", date: "day", to_date: "day", person_id: "int" },
 } as const satisfies Record<TableRef, Record<string, "int" | "decimal" | "bool" | "day" | "instant">>;
 
 /** The columns a row may leave empty, per table. */
 export const NULLABLE: Readonly<Record<TableRef, readonly string[]>> = {
-  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off"],
+  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off", "tagline", "accent", "accent_dark", "look", "address", "sells_eu", "eu_on"],
   people: ["role_label", "initials", "email", "user_id", "days_per_week"],
   rates: ["hours_per_unit"],
   terms_versions: ["version", "in_force_from", "note", "client_key"],
@@ -646,7 +684,7 @@ export const NULLABLE: Readonly<Record<TableRef, readonly string[]>> = {
   clients: ["trade", "phone", "address", "tax_number", "terms", "tax_rate", "language", "tint", "client_key"],
   client_notes: ["by", "at"],
   enquiries: ["number_seq", "number", "business", "email", "trade", "budget", "start_when", "source", "fit", "body", "parked_until", "client_id", "proposal_id", "received_at", "client_key"],
-  proposals: ["number_seq", "number", "valid_until", "currency", "tax_name", "tax_rate", "subtotal", "tax", "total", "sent_at", "decided_at", "withdraw_reason", "scope", "terms_version_id", "revision_of", "signed_name", "signed_email", "signed_at", "fingerprint", "accepted_how", "decline_note", "new_price_asked_at", "client_key"],
+  proposals: ["number_seq", "number", "valid_until", "currency", "tax_name", "tax_rate", "subtotal", "tax", "total", "sent_at", "decided_at", "withdraw_reason", "scope", "terms_version_id", "revision_of", "signed_name", "signed_email", "signed_at", "fingerprint", "accepted_how", "decline_note", "early_start_at", "new_price_asked_at", "client_key"],
   proposal_lines: ["description", "rate", "discount", "currency", "amount", "client_id", "client_key"],
   projects: ["number_seq", "number", "proposal_id", "pause_note", "started_on", "done_on", "share_token", "share_expires_on", "share_stopped_at", "handover_notes", "handover_sent_at", "client_key"],
   project_fonts: ["client_id", "licence", "client_key"],
@@ -663,7 +701,8 @@ export const NULLABLE: Readonly<Record<TableRef, readonly string[]>> = {
   invoices: ["number_seq", "number", "issued_on", "terms", "due_on", "currency", "tax_name", "tax_rate", "subtotal", "tax", "total", "paid", "balance", "ladder", "sent_at", "void_reason", "voided_at", "voided_by", "from_quote_id", "share_pct", "project_id", "proposal_id", "stage", "title", "client_paid_note", "client_paid_amount", "client_paid_on", "client_paid", "client_paid_at", "client_key"],
   invoice_lines: ["description", "rate", "discount", "currency", "quote_id", "share_pct", "amount", "client_id", "time_entry_id", "expense_id", "client_key"],
   payments: ["number_seq", "number", "net_amount", "currency", "method_note", "payment_ref", "provider", "approval_code", "card_last4", "recorded_by", "recorded_at", "void_reason", "voided_by", "voided_at", "client_id", "client_key"],
-  messages: ["created_at", "skip_reason", "to", "language", "client_id", "proposal_id", "invoice_id", "payment_id", "project_id", "deliverable_id", "enquiry_id", "subject_override", "body_override", "approved_by", "due", "sent_at", "error", "effect_at", "effect_error", "client_key"],
+  withdrawals: ["number_seq", "number", "which", "language", "surface", "client_key", "received_at", "order_id", "checked_at", "checked_by", "staff_note"],
+  messages: ["created_at", "skip_reason", "to", "language", "client_id", "proposal_id", "invoice_id", "payment_id", "project_id", "deliverable_id", "enquiry_id", "terms_version_id", "withdrawal_id", "subject_override", "body_override", "approved_by", "due", "sent_at", "error", "effect_at", "effect_error", "client_key"],
   running_costs: ["client_key"],
   events: ["to_date", "person_id", "client_key"],
 };

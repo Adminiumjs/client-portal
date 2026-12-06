@@ -8,6 +8,7 @@
  * terms their proposals name), so the client pages read nothing themselves
  * while previewing.
  */
+import { NO_LEGAL } from "../data/legal.ts";
 import type { Id } from "../data/types.ts";
 import type { ClientView, DeskView } from "../app/routes.ts";
 import { loadClient, loadWhere, rowsOf, useDesk } from "./desk.ts";
@@ -41,6 +42,6 @@ export async function previewClient(clientId: Id, back: DeskView, view: ClientVi
   const settings = Object.values(rows.settings)[0] ?? null;
   const people = Object.values(rows.people).filter((p) => p.shown_to_clients);
   const questions = Object.values(rows.brief_questions).filter((q) => q.active);
-  previewFromDesk(rows, clientId, { settings, people, briefQuestions: questions });
+  previewFromDesk(rows, clientId, { settings, people, briefQuestions: questions, legal: NO_LEGAL });
   startPreview(clientId, back, view);
 }

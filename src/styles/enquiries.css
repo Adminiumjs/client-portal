@@ -4,7 +4,7 @@
   container: enq / inline-size;
 }
 .enq-title {
-  font-size: var(--text-hero);
+  font-size: var(--text-3xl);
 }
 .enq-lead {
   margin-block-start: 8px;
@@ -198,7 +198,7 @@
   }
 }
 .enq-fact dt {
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -218,7 +218,7 @@
 }
 .enq-body {
   margin: 0;
-  font-size: var(--text-body);
+  font-size: var(--text-base);
   line-height: 1.7;
   font-weight: 500;
   color: var(--fg-muted);

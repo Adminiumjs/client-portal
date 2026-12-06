@@ -7,7 +7,7 @@
   container: chscreen / inline-size;
 }
 .ch-title {
-  font-size: var(--text-hero);
+  font-size: var(--text-3xl);
 }
 .ch-lead {
   max-width: 66ch;
@@ -246,7 +246,7 @@
   background: var(--surface-2);
 }
 .ch-ladder-k {
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -284,7 +284,7 @@
 }
 .ch-seg-days {
   font-family: var(--font-mono);
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--fg-subtle);
 }
@@ -413,7 +413,7 @@
 }
 .ch-rung-day {
   font-family: var(--font-mono);
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;

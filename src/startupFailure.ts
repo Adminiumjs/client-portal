@@ -18,7 +18,7 @@ import { dirFor, type LocaleTag } from "./i18n/locales.ts";
 const PRODUCT = "Client Portal";
 
 /** This app's own explanations, by key. */
-export type StartupDetailKey = "startup.noConfig" | "startup.noBookingKey" | "startup.noServer" | "startup.deskUnread";
+export type StartupDetailKey = "startup.noConfig" | "startup.noBookingKey" | "startup.noServer" | "startup.deskUnread" | "startup.surfaceClosed";
 
 /** What went wrong: one of this app's sentences, or the server's own words. */
 export type StartupDetail = { key: StartupDetailKey } | { text: string };

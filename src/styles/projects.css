@@ -324,7 +324,7 @@
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 15px;
-  box-shadow: var(--shadow-pop);
+  box-shadow: var(--shadow-lg);
   padding: 16px;
   display: flex;
   flex-direction: column;

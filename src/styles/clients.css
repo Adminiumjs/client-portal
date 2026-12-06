@@ -11,7 +11,7 @@
   container: crscreen / inline-size;
 }
 .cl-screen .screen-title {
-  font-size: var(--text-hero);
+  font-size: var(--text-3xl);
 }
 .cl-screen .screen-lead,
 .ch-lead {
@@ -201,7 +201,7 @@
 }
 .cr-name {
   margin: 0;
-  font-size: var(--text-title);
+  font-size: var(--text-2xl);
   font-weight: 800;
   letter-spacing: -0.035em;
 }
@@ -250,7 +250,7 @@
   margin: 0;
 }
 .cr-stat-k {
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -493,7 +493,7 @@
 }
 .cr-trail-when {
   font-family: var(--font-mono);
-  font-size: var(--text-kicker);
+  font-size: var(--text-2xs);
   font-weight: 500;
   color: var(--fg-subtle);
 }

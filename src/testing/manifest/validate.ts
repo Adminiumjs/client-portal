@@ -21,6 +21,7 @@
 
 import {
   FIRST_PARTY_PUBLISHER_ID,
+  LOCAL_KEY_PREFIX,
   LOCAL_PUBLISHER_ID,
   RESERVED_KEYS,
   addOnIssues,
@@ -57,8 +58,8 @@ export interface ValidateManifestOptions {
   /**
    * Allow the publisher `local`: an app made on this install and installed
    * from a file. Narrower than the option above on purpose — it lets exactly
-   * one id through, and never for an add-on, whose server half would run in
-   * the host process.
+   * one id through. An add-on may always carry it, with a `local-` key and no
+   * server part; the doors keep it to uploads.
    */
   allowLocalPublisher?: boolean;
   /** Installed app keys, so an add-on's `attaches` can be checked. */
@@ -249,6 +250,36 @@ export function pictureSizeWarnings(
 }
 
 /**
+ * The two refusals of a public entry added after documents were already stored: an entry that sends values and leaves a
+ * browser nothing to set, and one that lets a browser write a row's key. Each is said at the entry's `writable`.
+ */
+const LATE_ENTRY_REFUSALS = ['so list the columns a browser may set in writable', 'cannot be written publicly: the database gives a row its key'] as const;
+
+/**
+ * Read a document this installation already holds.
+ *
+ * A check added in a later release must not take a stored app away from what reads it (its forms, the record of a
+ * consent box, an add-on's settling). The two refusals above name entries no endpoint was ever made for: making one
+ * failed for the same reason. So a stored document they alone refuse is read with those entries left out, which is
+ * what it has always meant. Anything else it fails on is returned as it is, and the app's next apply or update is
+ * still held to every rule ({@link validateManifest}).
+ */
+export function validateStoredManifest(input: unknown, opts: ValidateManifestOptions = {}): ValidateManifestResult {
+  const first = validateManifest(input, opts);
+  if (first.ok) return first;
+  const entries = (input as { publicAccess?: unknown } | null)?.publicAccess;
+  if (!Array.isArray(entries)) return first;
+  const left = new Set<number>();
+  for (const issue of first.issues) {
+    const at = /^publicAccess\.(\d+)\.writable$/.exec(issue.path);
+    if (at === null || !LATE_ENTRY_REFUSALS.some((part) => issue.message.includes(part))) return first;
+    left.add(Number(at[1]));
+  }
+  const second = validateManifest({ ...(input as Record<string, unknown>), publicAccess: entries.filter((_, index) => !left.has(index)) }, opts);
+  return second.ok ? second : first;
+}
+
+/**
  * Validate an untrusted manifest document. Returns the typed manifest on
  * success, or every issue found (schema + policy) on failure — never throws.
  */
@@ -273,12 +304,34 @@ export function validateManifest(
   const issues: ManifestIssue[] = [];
 
   const publisher = manifest.publisher.id;
+  /*
+   * THE PUBLISHER `local` ON AN ADD-ON: one made here and uploaded as a file.
+   * Its key starts `local-`, so it can never take a catalogue add-on's key,
+   * and it carries no server part: nothing of it runs inside Adminium. Which
+   * door it came by (an upload, never a catalogue) is the door's to check.
+   */
+  const localKey = manifest.key.startsWith(LOCAL_KEY_PREFIX);
+  if (localKey && publisher !== LOCAL_PUBLISHER_ID) {
+    issues.push({
+      path: 'key',
+      message: `a key that starts "${LOCAL_KEY_PREFIX}" belongs to a package made on this install: its publisher must be "${LOCAL_PUBLISHER_ID}"`,
+    });
+  }
   if (publisher === LOCAL_PUBLISHER_ID && manifest.kind === 'add-on') {
     // Before the third-party option, which would otherwise let it through.
-    issues.push({
-      path: 'publisher.id',
-      message: `an add-on cannot carry the publisher "${LOCAL_PUBLISHER_ID}"`,
-    });
+    if (!localKey) {
+      issues.push({
+        path: 'key',
+        message: `an add-on with the publisher "${LOCAL_PUBLISHER_ID}" needs a key that starts "${LOCAL_KEY_PREFIX}"`,
+      });
+    }
+    const block = manifest.addOn as { provides?: readonly unknown[]; events?: readonly { server?: unknown }[] };
+    if ((block.provides ?? []).length > 0 || (block.events ?? []).some((event) => event.server !== undefined)) {
+      issues.push({
+        path: 'addOn',
+        message: `an add-on with the publisher "${LOCAL_PUBLISHER_ID}" runs nothing inside Adminium: it may not provide a contract or an event's server half`,
+      });
+    }
   } else if (publisher === LOCAL_PUBLISHER_ID && !(opts.allowThirdPartyPublishers ?? false)) {
     if (!(opts.allowLocalPublisher ?? false)) {
       issues.push({
@@ -291,6 +344,14 @@ export function validateManifest(
       path: 'publisher.id',
       message: `third-party publishers are not accepted in v1 (expected "${FIRST_PARTY_PUBLISHER_ID}")`,
     });
+  }
+
+  // A skin package is data its app draws: no tables, settings, pages, widgets or capabilities of its own.
+  if (manifest.kind === 'add-on' && (manifest.addOn as { skin?: unknown }).skin !== undefined) {
+    const m = manifest as unknown as Record<string, unknown>;
+    for (const block of ['requiredSchema', 'settings', 'pages', 'widgets', 'capabilities']) {
+      if (m[block] !== undefined) issues.push({ path: block, message: `a skin package carries no ${block}` });
+    }
   }
 
   // Apps and add-ons share one key namespace, and these keys shadow a

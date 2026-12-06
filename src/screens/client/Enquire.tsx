@@ -13,13 +13,14 @@
  * Every answer that is not a yes is said in words, and what was typed stays
  * on the page to send again.
  */
+import { pageName, written } from "./legal.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { EnquiryReceipt } from "../../data/ports.ts";
 import { useI18n, type MessageKey } from "../../i18n/index.tsx";
 import { sendEnquiry } from "../../state/publicEnquiry.ts";
 import { usePortal } from "../../state/portal.ts";
-import { go } from "../../state/ui.ts";
+import { go, openLegal } from "../../state/ui.ts";
 import { tenantCurrency } from "../../i18n/ambient.ts";
 import { EMPTY, budgetWords, formProblems, payloadOf, refusalWords, shortMoney, type Budget, type EnquireField, type EnquireInput, type Refused } from "./enquire/model.ts";
 import { FormView, SentView } from "./enquire/view.tsx";
@@ -43,6 +44,7 @@ export default function ClientEnquire() {
   const amount = useMemo(() => shortMoney(locale, tenantCurrency()), [locale]);
   const band = (budget: Budget) => budgetWords(budget, t, amount);
   const studioName = settings?.name ?? "";
+  const legal = usePortal((s) => s.studio?.legal);
   const replyTo = settings?.reply_to ?? null;
 
   const focus = (field: EnquireField) => setTimeout(() => fields.current[field]?.focus(), 0);
@@ -100,6 +102,7 @@ export default function ClientEnquire() {
       studioName={studioName}
       replyTo={replyTo}
       band={band}
+      privacy={legal !== undefined && written(legal, "privacy") ? { label: pageName("privacy"), href: "legal/privacy", open: () => openLegal("privacy") } : null}
       onFind={() => go("find")}
       onSubmit={() => void submit()}
       bind={(field) => (element) => {

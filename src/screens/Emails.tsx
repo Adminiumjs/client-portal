@@ -14,35 +14,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import {
-  ArrowUpRight,
-  Bell,
-  BellRing,
-  CircleCheck,
-  CircleX,
-  ClipboardList,
-  ExternalLink,
-  Eye,
-  HandCoins,
-  Inbox,
-  KeyRound,
-  ListChecks,
-  Mail,
-  MailCheck,
-  MessageSquare,
-  PackageCheck,
-  PanelsTopLeft,
-  Pause,
-  PencilLine,
-  PenLine,
-  Receipt,
-  ReceiptText,
-  Send,
-  Smartphone,
-  Tag,
-  Timer,
-  Type,
-} from "lucide-react";
+import { ArrowUpRight, Bell, BellRing, CircleCheck, CircleX, ClipboardList, ExternalLink, Eye, FileCheck, HandCoins, Inbox, KeyRound, ListChecks, Mail, MailCheck, MessageSquare, PackageCheck, PanelsTopLeft, Pause, PenLine, PencilLine, Receipt, ReceiptText, Send, Smartphone, Tag, Timer, Type } from "lucide-react";
 
 import { Alert, Button } from "../components/ui.tsx";
 import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag, type MessageKey } from "../i18n/index.tsx";
@@ -68,6 +40,7 @@ const ICONS: Readonly<Record<EmailKind, LucideIcon>> = {
   "enquiry-reply": Inbox,
   "ask-to-sign": PenLine,
   "accepted-and-signed": PenLine,
+  "contract-confirmation": FileCheck,
   declined: CircleX,
   "asked-for-a-new-price": Tag,
   "changes-requested": PencilLine,

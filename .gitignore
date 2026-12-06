@@ -14,3 +14,9 @@ dist-surface
 
 # The browser pass: screenshots, traces and reports
 e2e-results
+
+# The visual run: only the Linux baselines are committed
+/test-results
+/playwright-report
+e2e/visual/__screenshots__/darwin/
+e2e/visual/__screenshots__/win32/

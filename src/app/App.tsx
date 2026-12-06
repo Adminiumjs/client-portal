@@ -20,6 +20,11 @@ import { usePortal } from "../state/portal.ts";
 import { useUi } from "../state/ui.ts";
 import { isSwitchedOff } from "./switchedOff.ts";
 
+import ClientCancel from "../screens/client/Cancel.tsx";
+import ClientGated from "../screens/client/Gated.tsx";
+import { shownView, useGate } from "./gate.ts";
+import type { ClientView } from "./routes.ts";
+import ClientLegalPage from "../screens/client/LegalPage.tsx";
 import ClientFrame from "../components/ClientFrame.tsx";
 import ClientSheetHost from "../components/ClientSheetHost.tsx";
 import DeskFrame from "../components/DeskFrame.tsx";
@@ -114,6 +119,9 @@ const CLIENT_SCREENS = {
   notavailable: ClientNotAvailable,
   enquire: ClientEnquire,
   notfound: ClientNotFound,
+  legal: ClientLegalPage,
+  cancel: ClientCancel,
+  gated: ClientGated,
 } satisfies Record<CustomerView, ComponentType>;
 
 
@@ -134,7 +142,10 @@ function Desk() {
 function ClientSide() {
   const view = useUi((s) => s.view);
   const off = usePortal((s) => isSwitchedOff(s.loadError));
-  const Screen = off ? ClientNotAvailable : ((CLIENT_SCREENS as Partial<Record<string, ComponentType>>)[view] ?? ClientNotFound);
+  // Behind the surface's gate (closed, signed-in only, or a list the client is not on): the gate's screen; the legal
+  // pages and "Cancel a contract" stay open.
+  const gate = useGate();
+  const Screen = off ? ClientNotAvailable : ((CLIENT_SCREENS as Partial<Record<string, ComponentType>>)[shownView(view as ClientView, gate)] ?? ClientNotFound);
   return (
     <>
       <ClientFrame>

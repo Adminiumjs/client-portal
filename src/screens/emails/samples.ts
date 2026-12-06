@@ -75,6 +75,7 @@ export function pick(kind: EmailKind, held: Held, today: Day): Picked {
       return proposalCase(newest(inDate, (p) => p.sent_at) ?? newest(sent, (p) => p.sent_at) ?? newest(proposals, (p) => p.sent_at));
     case "ask-to-sign":
       return proposalCase(proposals.find((p) => p.status === "accepted" && (p.signed_name ?? "").trim() === "" && p.accepted_how !== "portal") ?? proposals.find((p) => p.status === "accepted") ?? newest(sent, (p) => p.sent_at));
+    case "contract-confirmation":
     case "accepted-and-signed":
       return proposalCase(newest(proposals.filter((p) => p.status === "accepted" && (p.signed_name ?? "") !== ""), (p) => p.decided_at) ?? proposals.find((p) => p.status === "accepted"));
     case "declined":

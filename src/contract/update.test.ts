@@ -110,17 +110,27 @@ const AMARA = { email: "amara@hearthandloaf.example" };
 const FERN = { email: "fern@studio-update.net", company: "Dalby Print", name: "Fern Dalby" };
 
 /** What 0.2.1 adds to 0.2.0's tables, from the manifest: the update's plan must be exactly this. */
-const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_entries"];
+const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_entries", "withdrawals"];
 /**
  * What the update adds to tables that were there: the hours and purchases a
  * line bills, and — the invoices on the invoice shape's second version — what
  * an online payment fills (written by Adminium alone) and the way it is paid.
  */
 const NEW_COLUMNS: Record<string, string[]> = {
+  // plan 84: the studio's brand, its address and "Sells to consumers in the EU"; a client's private-person mark; a
+  // proposal's early-start request; the outbox's links to a terms version and a cancellation
+  settings: ["accent", "accent_dark", "address", "eu_on", "look", "sells_eu", "tagline"],
+  clients: ["private_person"],
+  proposals: ["early_start", "early_start_at"],
+  messages: ["terms_version_id", "withdrawal_id"],
   invoice_lines: ["expense_id", "time_entry_id"],
   payments: ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"],
 };
-const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry"] }, payments: { method: ["online"] } };
+/** A number, or a yes/no as each engine spells it (Postgres `false`/`f`, MySQL and SQLite 0 and 1) as 0 or 1. */
+const yesNo = (v: unknown): number => (v === true || v === "true" || v === "t" ? 1 : v === false || v === "false" || v === "f" ? 0 : Number(v));
+/** The yes/no columns plan 84 adds: a row that was there reads no (their default). */
+const FILLED_NO = ["private_person", "early_start", "sells_eu"];
+const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry", "contract-confirmation", "withdrawal-receipt"] }, payments: { method: ["online"] } };
 /**
  * A payment that was there was refunded nothing and keeps all it paid: the
  * two columns of the new ones that are worked out for it, and what each holds.
@@ -129,7 +139,7 @@ const FILLED_ON_PAYMENTS: Record<string, (row: Record<string, string | null>) =>
   refunded_amount: () => 0,
   net_amount: (row) => Number(row["amount"]),
 };
-const NEW_PAGES = ["clients-expenses", "clients-running-costs", "clients-studio-dates", "clients-suppliers", "clients-time"];
+const NEW_PAGES = ["clients-cancellations", "clients-expenses", "clients-running-costs", "clients-studio-dates", "clients-suppliers", "clients-time"];
 
 /** The yes/no columns of a table, as the manifest being installed declares them. */
 const yesNoColumns = (ref: string): string[] => {
@@ -513,11 +523,12 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           expect([name, now!.rows.length]).toEqual([name, was.rows.length]);
           const kept = now!.rows.map((row) => Object.fromEntries(Object.keys(was.columns).map((c) => [c, row[c]])));
           expect(kept, `the rows of ${name}`).toEqual(was.rows);
-          // A column the update adds holds nothing on a row that was there — but what a payment kept and was refunded, worked out for it.
+          // A column the update adds holds nothing on a row that was there — but what a payment kept and was refunded,
+          // worked out for it, and a yes/no plan 84 adds, which every row takes as no (its default).
           for (const column of added[name]!) {
-            const filled = name === `${prefix}payments` ? FILLED_ON_PAYMENTS[column] : undefined;
+            const filled = name === `${prefix}payments` ? FILLED_ON_PAYMENTS[column] : FILLED_NO.includes(column) ? () => 0 : undefined;
             if (filled === undefined) expect([name, column, now!.rows.filter((row) => row[column] !== null).length]).toEqual([name, column, 0]);
-            else for (const row of now!.rows) expect([name, column, row["id"], Number(row[column])]).toEqual([name, column, row["id"], filled(row)]);
+            else for (const row of now!.rows) expect([name, column, row["id"], yesNo(row[column])]).toEqual([name, column, row["id"], filled(row)]);
           }
         }
         console.info(`[redeclared, ${engine}] ${JSON.stringify(redeclared)}`);
@@ -543,7 +554,11 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
             const beyond = came.filter((c) => !gone.some((g) => JSON.stringify([...valuesOf(g), ...widenedBy!]) === JSON.stringify(valuesOf(c))));
             expect([name, beyond.length > 0, beyond.every((c) => c.includes("payment_ref"))]).toEqual([name, true, true]);
           }
-          else expect([name, came.length - gone.length]).toEqual([name, name === `${prefix}invoice_lines` ? came.length : 0]);
+          // The outbox gains its two plan 84 links (a terms version, a cancellation): their keys and indexes, nothing else.
+          else if (name === `${prefix}messages`) {
+            const beyond = came.filter((c) => !gone.some((g) => g.toLowerCase() === c.toLowerCase() || JSON.stringify([...valuesOf(g), ...widenedBy!]) === JSON.stringify(valuesOf(c))));
+            expect([name, beyond.every((c) => /terms_version_id|withdrawal_id/.test(c))]).toEqual([name, true]);
+          } else expect([name, came.length - gone.length]).toEqual([name, name === `${prefix}invoice_lines` ? came.length : 0]);
         }
         // Only the columns the plan said.
         expect(Object.fromEntries(Object.entries(added).filter(([, list]) => list.length > 0))).toEqual(Object.fromEntries(Object.entries(NEW_COLUMNS).map(([ref, list]) => [`${prefix}${ref}`, list])));
@@ -637,7 +652,8 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
          * enquiry with it.
          */
         expect((updated.app["publicAccess"] as { endpoints: string[] }).endpoints).toContain(real["enquiries"]);
-        expect((updated.app["publicAccess"] as { granted?: Record<string, string[]> }).granted).toEqual({ customer: [real["enquiries"]] });
+        // …and "Cancel a contract" (plan 84), granted the same way.
+        expect((updated.app["publicAccess"] as { granted?: Record<string, string[]> }).granted).toEqual({ customer: [real["enquiries"], real["withdrawals"]] });
         const guest = await guestOf();
         const refs = await refsOf(guest);
         const [door, entry] = Object.entries(refs).find(([ref, r]) => ref.startsWith(real["enquiries"]!) && r.writable.includes("body"))!;

@@ -17,6 +17,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import "@adminiumjs/skin-kit/contract.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/frame.css";
@@ -45,13 +46,15 @@ import "./styles/money.css";
 import "./styles/archive.css";
 import "./styles/emails.css";
 import "./styles/enquire.css";
+import "./styles/looks.css";
 
 import { I18nProvider, initialLocale, setHostLocale } from "./i18n/index.tsx";
 import { appName, setTenantCurrency, setTimezoneClaim } from "./i18n/ambient.ts";
 import { DEMO, HOSTED, SURFACE_SIDE } from "./surface.ts";
 import { DEMO_ZONE, demoClock, setClockSource, setZone } from "./lib/clock.ts";
 import { setServerZone } from "./data/venueTime.ts";
-import { go, open, useUi } from "./state/ui.ts";
+import { go, open, openLegal, useUi } from "./state/ui.ts";
+import type { View } from "./app/routes.ts";
 import { showStartupFailure as drawStartupFailure, type StartupDetail } from "./startupFailure.ts";
 
 const container = document.getElementById("root");
@@ -102,11 +105,17 @@ async function wireHost(side: "staff" | "customer"): Promise<void> {
   ]);
   const bootPath = pathUnderBase(window.location.pathname, surfaceBase(window.location.pathname, import.meta.env.BASE_URL));
   let bridge: { navigated: (path: string) => void } | null = null;
-  const sync = attachUrlSync({
-    nav: SURFACE_NAV,
+  // The studio's legal pages live at `legal/<page>`: one screen, a page each, kept in the address as the router's own.
+  const { LEGAL_PAGES, legalPath } = await import("./screens/client/legal.ts");
+  const LEGAL_NAV = LEGAL_PAGES.map((page) => ({ id: `legal-${page}`, path: legalPath(page), view: `legal:${page}`, side: "customer" as const }));
+  const sync = attachUrlSync<string>({
+    nav: [...SURFACE_NAV, ...LEGAL_NAV],
     side,
-    go: (view) => go(view),
-    current: () => useUi.getState().view,
+    go: (view) => (view.startsWith("legal:") ? openLegal(view.slice("legal:".length) as (typeof LEGAL_PAGES)[number]) : go(view as View)),
+    current: () => {
+      const s = useUi.getState();
+      return s.view === "legal" && s.legalPage !== null ? `legal:${s.legalPage}` : s.view;
+    },
     onPath: (path) => bridge?.navigated(path),
   });
   const detail = detailFromPath(side, bootPath);
@@ -131,14 +140,21 @@ async function bootClients(): Promise<void> {
   const { resolveSurfaceConfig } = await import("./publicConfig.ts");
   const config = await resolveSurfaceConfig();
   if (config === null) {
-    showStartupFailure({ key: "startup.noBookingKey" }, "NO_BACKEND");
+    // A surface Adminium closed with nothing to serve (its key taken back) says so; anything else is a missing key.
+    const { surfaceClosed } = await import("./publicConfig.ts");
+    if (surfaceClosed()) showStartupFailure({ key: "startup.surfaceClosed" }, "SURFACE_CLOSED");
+    else showStartupFailure({ key: "startup.noBookingKey" }, "NO_BACKEND");
     return;
   }
+  // Behind the gate the served surface asks for (closed while the owner has it switched off), moved by every refusal
+  // the public client hears for the surface's own reason.
+  const { GATE, gateFromSurface } = await import("./app/gate.ts");
+  gateFromSurface(config.surface);
   const { createPublicClient } = await import("@adminiumjs/public-client");
   // Signing in by link asks for the human check first rather than being refused once.
   // A rehearsal's writes (someone who manages payments, trying the pay step) carry their staff session's token.
   const rehearsal = config.rehearsalCsrfToken;
-  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: true, ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) } as never);
+  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: true, onSurfaceRefused: GATE.refused, ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) } as never);
   if (client === null) {
     showStartupFailure({ key: "startup.noServer" }, "NO_BACKEND");
     return;
@@ -167,6 +183,16 @@ async function bootClients(): Promise<void> {
     return;
   }
   setClockSource(() => Date.now());
+  // A manager's unsaved look, when the desk's Look card opened this tab as its preview (nothing at all otherwise):
+  // values taken only from the window that opened it, only from this page's origin or the Adminium it talks to.
+  const { startLookPreview } = await import("./app/lookPreview.ts");
+  startLookPreview([window.location.origin, new URL(config.baseUrl, window.location.origin).origin]);
+  // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
+  // An open tab asks the config again when it is shown: a skin taken away drops at once.
+  if (config.skin !== undefined) {
+    const { bootSkin } = await import("./skin/kit.tsx");
+    await bootSkin(config.skin, async () => (await resolveSurfaceConfig())?.skin ?? null);
+  }
   /*
    * A sign-in or share link carries its token — and where a sign-in link
    * should land (`&to=invoices/12`) — in the fragment: both are read once,
@@ -324,14 +350,26 @@ async function bootDemo(): Promise<void> {
   if (theme === "light" || theme === "dark") useUi.setState({ theme });
   const lang = asked.get("lang");
   if (lang !== null) setHostLocale(lang);
+  // One of the studio's legal pages: `?view=legal&page=privacy`.
+  const legalPage = asked.get("page");
+  if (view === "legal") useUi.setState({ legalPage: legalPage === "privacy" || legalPage === "withdrawal" ? legalPage : "legal-notice" });
+  // The studio selling to consumers in the EU (`?eu=on`): its consumer parts show, as a live install's would once switched on.
+  if (asked.get("eu") === "on") world.setSellsEu(true);
+  // The clients' pages behind a surface's gate, asked for by the address (`?gate=closed`), as Adminium would put them.
+  const askedGate = asked.get("gate");
+  if (askedGate === "closed" || askedGate === "sign-in" || askedGate === "not-member") (await import("./app/gate.ts")).GATE.set(askedGate);
+  // One of the studio's built-in looks (`?look=atelier`): as if the studio had picked it.
+  const askedLook = asked.get("look");
+  if (askedLook === "editorial" || askedLook === "atelier") world.setLook(askedLook);
   await Promise.all([desk.loadDesk(), desk.loadAddOnSettings("invoices"), portal.loadStudio(), portal.loadPortal()]);
   // The world announces its changes as the live stream would: the desk follows the clients' side, and back.
   world.subscribe((frame) => {
     live.applyFrame(frame);
     void portal.refreshOpen();
   });
-  const { startDemoBridge } = await import("./demoBridge.ts");
+  const { startDemoBridge, demoHandles } = await import("./demoBridge.ts");
   startDemoBridge();
+  (window as unknown as { __portal?: unknown }).__portal = demoHandles();
   const { default: App } = await import("./app/App.tsx");
   render(App);
 }

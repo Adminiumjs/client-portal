@@ -26,13 +26,14 @@ import { DEMO_LINK_TOKEN, DEMO_PAY_PROVIDER, demoWorld, type DemoWorld } from ".
 import type { LiveFrame } from "./data/live.ts";
 import { demoText } from "./demo/strings.ts";
 import { setHostLocale } from "./i18n/index.tsx";
-import { locale as currentLocale, onLocaleApplied } from "./i18n/ambient.ts";
+import { locale as currentLocale, onLocaleApplied, t as ambientT } from "./i18n/ambient.ts";
 import { formatMoney } from "./lib/money.ts";
 import { DEMO_ZONE } from "./lib/clock.ts";
 import type { Persona, View } from "./app/routes.ts";
 import { loadDesk } from "./state/desk.ts";
 import { sendDemoSignal } from "./state/demoSignal.ts";
 import { loadPortal, loadStudio, resetPortal, setPortalPort } from "./state/portal.ts";
+import { useClientPay } from "./state/clientPay.ts";
 import { useSheets } from "./state/sheets.ts";
 import { go, open, setPersona, toast, useUi, type Selected } from "./state/ui.ts";
 
@@ -379,5 +380,37 @@ export function startDemoBridge(): () => void {
     window.removeEventListener("message", onMessage);
     offReload();
     for (const off of unsubscribe) off();
+  };
+}
+
+// ── the visual run's handles ────────────────────────────────────────────────
+
+/**
+ * What the visual run (`e2e/visual/`) drives the demo through, put on the
+ * window by the demo boot: the card's own moves (`go` and `play` run the code
+ * a card message runs), the page's words in its language, and the stores a
+ * state is read from. Only the demo build contains it.
+ */
+export function demoHandles() {
+  return {
+    card: { go: goToScreen, play: (id: string) => runShortcut(id) },
+    t: (key: string, vars?: Record<string, string | number>) => ambientT(key as never, vars as never),
+    ui: useUi,
+    sheets: useSheets,
+    pay: useClientPay,
+    /** A sample row opened on the clients' side as its own client (a proposal, project or invoice by number; a project's first file waiting on review). */
+    openRow: async (view: "proposal" | "project" | "invoice" | "review", key: string) => {
+      if (view === "review") {
+        const project = byNumber("projects", key);
+        const file = world().rows.deliverables.find((d) => String(d["project_id"]) === String(project?.id) && d["status"] === "pending");
+        if (file === undefined) return;
+        await signInAs(file["client_id"] as Id);
+        if (useUi.getState().persona !== "client") setPersona("client");
+        open("review", file.id);
+        return;
+      }
+      const row = byNumber(view === "proposal" ? "proposals" : view === "project" ? "projects" : "invoices", key);
+      if (row !== undefined) await asClient(row["client_id"], view, row.id);
+    },
   };
 }

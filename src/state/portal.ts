@@ -47,6 +47,10 @@ let port: PortalPort | null = null;
 export function setPortalPort(next: PortalPort): void {
   port = next;
 }
+/** The clients' port, or null before boot sets it (a page drawn outside the clients' side, a test). */
+export function heldPortalPort(): PortalPort | null {
+  return port;
+}
 export function portalPort(): PortalPort {
   if (port === null) throw new Error("the clients' port is not set: boot sets it before any page mounts");
   return port;

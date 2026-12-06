@@ -33,6 +33,8 @@
  * other enquiry, and not even its own number.
  */
 
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 const verified = { level: "verified" } as const;
 const mine = { claimedBy: { table: "clients", column: "client_id" }, ...verified } as const;
 const under = (table: string, via: string) => ({ visibleWith: { table, via }, ...verified });
@@ -102,7 +104,7 @@ export const ENQUIRY_WRITABLE = ["name", "email", "business", "trade", "budget",
 
 export const PUBLIC_ACCESS = [
   // ── the studio, to anyone ─────────────────────────────────────────────────
-  { table: "settings", methods: ["GET"], select: ["name", "mark", "reply_to", "phone", "website"] },
+  { table: "settings", methods: ["GET"], select: ["name", "mark", "reply_to", "phone", "website", "tagline", "accent", "accent_dark", "address", "sells_eu", "eu_on", "look"], everySurface: true },
   {
     table: "people",
     methods: ["GET"],
@@ -140,8 +142,9 @@ export const PUBLIC_ACCESS = [
     // Accept and sign in one step: the typed name is the signature.
     table: "proposals",
     methods: ["PATCH"],
-    select: ["id", "status", "signed_name", "signed_at", "fingerprint"],
-    writable: ["status", "signed_name"],
+    select: ["id", "status", "signed_name", "signed_at", "fingerprint", "early_start", "early_start_at"],
+    // The client's express request to start inside the withdrawal period, asked only while the studio sells to consumers.
+    writable: ["status", "signed_name", "early_start"],
     writableValues: { status: ["accepted"] },
     writableWhen: { status: ["sent"], valid_until: "from-today" },
     requires: ["signed_name"],
@@ -321,4 +324,6 @@ export const PUBLIC_ACCESS = [
     visibleWith: { table: "deliverables", via: "deliverable_id" },
     key: "handover",
   },
+  // "Cancel a contract" (the legal kit's): open to anyone on every customer surface, behind the human check.
+  withdrawEntry(),
 ];

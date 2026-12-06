@@ -173,6 +173,18 @@ export function appBundle(options: { built?: boolean } = {}): Bundle & { key: st
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
+/**
+ * A skin package from a folder of this repo (`skins/fernlight`), every file as it is, `change` applied first: as an
+ * owner uploads one.
+ */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle & { key: string } {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  const manifest = JSON.parse((files["manifest.json"] ?? Buffer.from("{}")).toString("utf8")) as { key: string };
+  return { ...bundle(files), key: manifest.key };
+}
+
 // ── the server ──────────────────────────────────────────────────────────────
 
 export interface Server {
@@ -229,6 +241,9 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     // a document-render provider loads only from a package Adminium vouches for, so the harness names it as a
     // developer's own (ignored when NODE_ENV is production), keeping any keys the caller already set.
     ADMINIUM_ADD_ON_DEV_TRUST: [process.env["ADMINIUM_ADD_ON_DEV_TRUST"], "invoices"].filter((k) => k !== undefined && k !== "").join(","),
+    // The list is read only under NODE_ENV test or development (Adminium 0.3.67): vitest's own, said here so a run
+    // that strips it still boots.
+    NODE_ENV: process.env["NODE_ENV"] === "development" ? "development" : "test",
     // Its own database, so a contract never meets another run's rows (`CONTRACT_DB_SUFFIX` keeps two checkouts' runs apart).
     E2E_DATABASE: options.database ?? `cp_contract_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`,
     CONTRACT_NOW: String(now),

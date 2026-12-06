@@ -36,7 +36,7 @@ import { TABLES } from "./tables.ts";
  * 0.2.8 moves the invoices onto the invoice shape's second version: the
  * payments gain the columns an online payment fills (the rows already there
  * keep every value), and a client may pay an invoice online once the studio's
- * Adminium takes payments. It asks for Adminium 0.3.61 and Invoices &
+ * Adminium takes payments. It asks for Adminium 0.3.91 and Invoices &
  * Receipts 1.0.13.
  */
 export const VERSION = "0.2.8";
@@ -65,8 +65,33 @@ export const VERSION = "0.2.8";
  * 0.3.61 is the first that tells a client's page how an invoice's payment
  * stands (the bank confirming it, didn't finish, the time on the pay page ran
  * out), and keeps the clients' access through an update.
+ * 0.3.91 is the first that gives the clients' side a look of the studio's
+ * own: the skin a frontend names, its slots and hosts (0.3.82), the legal
+ * texts an install keeps and a contract placed under them (0.3.86, 0.3.89),
+ * and the customer side's gate and its served surface (0.3.91).
  */
-export const MIN_ADMINIUM = "0.3.61";
+export const MIN_ADMINIUM = "0.3.91";
+
+/**
+ * The skin contract the clients' side speaks (`public/skin-contract.json`,
+ * served beside its `index.html`): a studio's own skin package written for it
+ * draws the announcement, the header and the footer (tier B).
+ */
+export const SKIN_CONTRACT = "1.1";
+
+/**
+ * The legal texts the clients' pages show, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
+ * legal notice and a privacy notice, needed wherever the studio is. The studio's terms stay its own versioned clauses
+ * (`terms_versions`, locked once sent, the version each proposal accepted on it), and the withdrawal information
+ * is the law's own text for a service (`../legal/texts.ts`), shown while the studio sells to consumers in the EU
+ * (`eu_on`, off until it says so). The business is the studio's own settings while the owner has named none in
+ * Studio, never another install's. 0.2.7 kept no legal text, so there is nothing to import.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "name", address: ["address"], email: "reply_to" },
+};
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -105,6 +130,7 @@ export const CUSTOMER_ROUTES = {
   brief: "/brief",
   handover: "/h",
   enquire: "/enquire",
+  cancel: "/cancel",
 };
 
 /**
@@ -147,7 +173,7 @@ export function buildManifest(opts: { laterPages?: boolean } = {}): Record<strin
     capabilities: ["email-delivery", "file-storage", "realtime"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", instances: true, routes: STAFF_ROUTES },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: CUSTOMER_ROUTES },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: CUSTOMER_ROUTES, skin: { contract: SKIN_CONTRACT } },
     ],
     addOns: ADD_ONS,
     documents: DOCUMENTS,
@@ -161,6 +187,7 @@ export function buildManifest(opts: { laterPages?: boolean } = {}): Record<strin
     outbox: OUTBOX,
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    legal: LEGAL,
     sampleData: { file: "seeds/clients.sample.json" },
   };
 }

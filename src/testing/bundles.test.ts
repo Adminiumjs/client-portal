@@ -191,6 +191,8 @@ describe("the release sweep finds nothing in what ships", () => {
     expect(planted(`const a = "a rule ${tag("D6", "Q6")} and a task ${tag("T01-48")}";`)).toEqual(["private citation"]);
     expect(planted('const a = "/Users/someone/app/src/x.ts";')).toEqual(["local path"]);
     expect(planted('{"version":3,"sources":["../src/a.ts"],"sourcesContent":["// see plan 58"]}', "assets/a.js.map")).toEqual(["private citation"]);
+    // …but a package's own source text (the legal kit citing the law) is the package's, not the app's.
+    expect(planted('{"version":3,"sources":["../node_modules/@adminiumjs/legal-kit/dist/lines.js"],"sourcesContent":["// § 312j BGB"]}', "assets/a.js.map")).toEqual([]);
     // …and leaves a name, a key, a document's number and a legitimate word alone.
     expect(planted('const explanation = "freeze"; const k = "nav.plans"; const n = "PRO-1142"; const f = "Liste des tarifs"; const c = "Nabídka pro kterou"; const s = "split(M1)"; const h = "DHT (0xC4)"; const t = "MP3 (ID3)";')).toEqual([]);
   });
@@ -199,5 +201,22 @@ describe("the release sweep finds nothing in what ships", () => {
     const files = shipped();
     const found = Object.fromEntries(Object.entries(files).map(([build, list]) => [build, sweep(list).map((f) => `${f.rule}: ${f.what} in ${f.file} — ${f.in}`)]));
     expect(found).toEqual({ demo: [], staff: [], customer: [], manifest: [] });
+  });
+});
+
+describe("the faces' licences ship beside them", () => {
+  // Manrope and JetBrains Mono are under the SIL Open Font License, which asks for its text to go with the fonts:
+  // each build carries `fonts/OFL-<Family>.txt` for every face it ships, word for word as its authors wrote it.
+  const FAMILY: Record<string, string> = { manrope: "OFL-Manrope.txt", "jetbrains-mono": "OFL-JetBrainsMono.txt" };
+  it("every build carries the licence of every face it ships, and no face without one", () => {
+    for (const out of outs) {
+      const fonts = readdirSync(join(out, "fonts"));
+      const faces = fonts.filter((f) => f.endsWith(".woff2"));
+      expect(faces.length, out).toBeGreaterThan(0);
+      const owed = [...new Set(faces.map((f) => Object.keys(FAMILY).find((k) => f.startsWith(`${k}-`)) ?? `no licence named for ${f}`))];
+      expect(owed.filter((k) => !(k in FAMILY))).toEqual([]);
+      expect(owed.map((k) => FAMILY[k]).filter((t) => !fonts.includes(t!))).toEqual([]);
+      for (const text of Object.values(FAMILY)) expect(readFileSync(join(out, "fonts", text), "utf8")).toContain("SIL Open Font License, Version 1.1");
+    }
   });
 });

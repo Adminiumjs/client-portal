@@ -10,7 +10,7 @@
 /* ── the heading ────────────────────────────────────────────────────────── */
 .scope-title {
   margin: 0;
-  font-size: var(--text-hero);
+  font-size: var(--text-3xl);
   font-weight: 800;
   letter-spacing: -0.035em;
 }

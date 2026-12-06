@@ -28,6 +28,8 @@ const LATIN4 = ["de-DE", "fr-FR", "da-DK", "cs-CZ"] as const;
 export const SAME_AS_ENGLISH: readonly SameAsEnglish[] = [
   // ── The same word in that language ─────────────────────────────────────────
   { text: "Budget", locales: ["de-DE", "fr-FR", "da-DK"], why: "the ordinary word for a budget in German, French and Danish" },
+  { text: "Atelier", locales: ["de-DE", "fr-FR", "da-DK"], why: "a built-in look's name, and the ordinary word for a studio workshop in German, French and Danish" },
+  { text: "Editorial", locales: ["de-DE"], why: "a built-in look's name, used as is in German design talk" },
   { text: "Client", locales: ["fr-FR"], why: "French for a client" },
   { text: "Clients", locales: ["fr-FR"], why: "French for clients" },
   { text: "Code", locales: ["de-DE", "fr-FR"], why: "a sign-in code is a Code in German and a code in French" },

@@ -21,6 +21,8 @@
  * and Adminium checks them against the installed add-on when the app installs.
  */
 import SHAPES from "./vendored/invoices-shapes.json" with { type: "json" };
+import { euSettingsColumns, receiptLinkColumn, withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { l, type Labels } from "./labels.ts";
 
 type Tone = "pos" | "warn" | "danger" | "info" | "neutral" | "accent";
@@ -382,6 +384,18 @@ export const TABLES: Table[] = [
       text("phone", 40, "Phone", { ...opt, rules: { personal: false } }),
       text("website", 200, "Website", { ...opt, rules: { validation: { format: "url" } } }),
       text("sign_off", 500, "How we sign off", opt),
+      // The studio's brand on the clients' pages: a line under its name, its accent per theme (held to AA on every
+      // ground by the page: a colour that would not read is moved until it does).
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The look the clients' pages wear (tokens only): the studio's own (empty), Editorial or Atelier.
+      choice("look", "Look", { outline: "The studio’s own", editorial: "Editorial", atelier: "Atelier" }, opt),
+      // The studio's postal address: the legal notice's, the withdrawal information's and its model form's (a business's).
+      text("address", 300, "Studio address", { ...opt, rules: { personal: false } }),
+      // "Sells to consumers in the EU" and `eu_on`, the legal kit's: the consumer parts show only while it is yes, and
+      // it is NO until the studio says yes (a studio's clients are businesses by the app's model).
+      ...(euSettingsColumns({ switch: "sells_eu", country: null }) as Column[]).map((c) => (c.ref === "sells_eu" ? { ...c, default: false } : c)),
       int("hours_per_day", "Hours in a working day", { default: 6 }),
       int("days_per_week", "Days in a working week", { default: 4 }),
       ...NOTIFY.map(([ref, label]) => bool(ref, label, true)),
@@ -492,6 +506,8 @@ export const TABLES: Table[] = [
       decimal("tax_rate", "Tax rate", 3, opt),
       text("language", 16, "Language", opt),
       text("tint", 16, "Colour", opt),
+      // A private person, not a business: the desk warns before a proposal goes to one while the studio sells to no consumer.
+      bool("private_person", "A private person", false),
       at("created_at", "Created", { role: "created_at", default: "now" }),
       clientKey,
     ],
@@ -579,6 +595,10 @@ export const TABLES: Table[] = [
       }),
       choice("accepted_how", "Accepted by", { portal: "The portal", email: "Email", call: "A call", meeting: "A meeting" }, { ...opt, rules: stamp({ byOrigin: { public: "portal" } }, when("status", "accepted")) }),
       text("decline_note", 1000, "Why they declined", opt),
+      // The client's express request to start inside the 14 days the law gives a consumer to withdraw, asked at the
+      // accept step while the studio sells to consumers in the EU, and when Adminium received it.
+      { ...bool("early_start", "Asked to start before the withdrawal period ends", false), rules: { personal: false } },
+      at("early_start_at", "Early start asked", { ...opt, rules: stamp("now", when("early_start", true)) }),
       bool("new_price_asked", "Asked for a new price", false),
       at("new_price_asked_at", "New price asked", { ...opt, rules: stamp("now", when("new_price_asked", true)) }),
       clientKey,
@@ -934,6 +954,14 @@ export const TABLES: Table[] = [
     ...builtOn("invoice@2", "payments"),
     columns: [...withWords(partColumns("invoice@2", "payments", BUILT, PAYMENT_WORDS), { method: METHOD }), clientOf("document_id"), clientKey],
   },
+  // "Cancel a contract" (the legal kit's): what a client sent, as typed, and when it came in; the desk links the proposal.
+  withdrawalsTable({
+    orders: "proposals",
+    labels: {
+      orderRef: l("Proposal number, as typed"),
+      order: l("Proposal"),
+    },
+  }) as Table,
   {
     ref: "messages",
     label: l("Email"),
@@ -964,6 +992,8 @@ export const TABLES: Table[] = [
           "invoice-rung-2": "Second reminder",
           "invoice-rung-3": "Third reminder",
           "payment-receipt": "Receipt",
+          "contract-confirmation": "Your confirmation",
+          "withdrawal-receipt": "Cancellation received",
         },
       ),
       choice(
@@ -988,6 +1018,9 @@ export const TABLES: Table[] = [
       fk("project_id", "projects", "Project", true),
       fk("deliverable_id", "deliverables", "Deliverable", true),
       fk("enquiry_id", "enquiries", "Enquiry", true),
+      // The terms version a confirmation carries (filled from its proposal), and a cancellation's receipt's declaration.
+      fk("terms_version_id", "terms_versions", "Terms version", true),
+      receiptLinkColumn() as Column,
       text("subject_override", 200, "Subject as approved", opt),
       text("body_override", null, "Words as approved", opt),
       // Adminium's outbox writes who approved a held message (it names this column, `outbox.ts`); a

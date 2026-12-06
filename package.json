@@ -20,10 +20,14 @@
     "lexicon": "node scripts/sync-lexicon.mjs",
     "lexicon:check": "node scripts/sync-lexicon.mjs --check",
     "row-types": "vite-node scripts/write-row-types.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "visual": "playwright test -c e2e/visual/playwright.config.ts",
+    "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots=all"
   },
   "dependencies": {
-    "@adminiumjs/public-client": "^0.3.61",
+    "@adminiumjs/legal-kit": "^0.3.91",
+    "@adminiumjs/public-client": "^0.3.91",
+    "@adminiumjs/skin-kit": "^0.3.91",
     "lucide-react": "^0.462.0",
     "pdfjs-dist": "6.3.289",
     "react": "^19.0.0",
@@ -37,6 +41,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "happy-dom": "^18.0.1",
     "playwright-core": "1.62.1",
     "typescript": "^5.7.2",
     "vite": "^7.0.0",

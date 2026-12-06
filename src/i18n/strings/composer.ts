@@ -85,6 +85,7 @@ const EN = {
   "composer.sheet.toLine": "{contact} at {company} · {email}",
   "composer.sheet.due": "Due",
   "composer.sheet.pastValid": "Its valid-until day has passed. Pick a later one in the composer before sending.",
+  "composer.sheet.privatePerson": "This client is a private person, and the studio does not say it sells to consumers in the EU. Turn that on in Settings first, so they get the withdrawal information and their confirmation.",
 } as const;
 
 type Messages = typeof EN;
@@ -168,6 +169,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{contact} bei {company} · {email}",
     "composer.sheet.due": "Fällig",
     "composer.sheet.pastValid": "Das Gültigkeitsdatum ist vorbei. Wählen Sie vor dem Senden im Editor ein späteres.",
+    "composer.sheet.privatePerson": "Dieser Kunde ist eine Privatperson, und das Studio gibt nicht an, an Verbraucher in der EU zu verkaufen. Schalten Sie das zuerst in den Einstellungen ein, damit er die Widerrufsbelehrung und seine Bestätigung erhält.",
   },
   "fr-FR": {
     "composer.backProposals": "Toutes les propositions",
@@ -246,6 +248,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{contact} chez {company} · {email}",
     "composer.sheet.due": "Échéance",
     "composer.sheet.pastValid": "Sa date de validité est passée. Choisissez-en une plus tardive dans l’éditeur avant d’envoyer.",
+    "composer.sheet.privatePerson": "Ce client est un particulier, et le studio n’indique pas vendre à des consommateurs dans l’UE. Activez d’abord cette option dans les Réglages, pour qu’il reçoive les informations sur la rétractation et sa confirmation.",
   },
   "da-DK": {
     "composer.backProposals": "Alle tilbud",
@@ -324,6 +327,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{contact} hos {company} · {email}",
     "composer.sheet.due": "Forfald",
     "composer.sheet.pastValid": "Gyldighedsdatoen er passeret. Vælg en senere i editoren, før du sender.",
+    "composer.sheet.privatePerson": "Denne kunde er en privatperson, og studiet angiver ikke, at det sælger til forbrugere i EU. Slå det til under Indstillinger først, så kunden får fortrydelsesoplysningerne og sin bekræftelse.",
   },
   "cs-CZ": {
     "composer.backProposals": "Všechny nabídky",
@@ -402,6 +406,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{contact}, {company} · {email}",
     "composer.sheet.due": "Splatnost",
     "composer.sheet.pastValid": "Datum platnosti už uplynulo. Před odesláním v editoru vyberte pozdější.",
+    "composer.sheet.privatePerson": "Tento klient je soukromá osoba a studio neuvádí, že prodává spotřebitelům v EU. Nejprve to zapněte v Nastavení, aby klient dostal poučení o odstoupení a své potvrzení.",
   },
   "ar-EG": {
     "composer.backProposals": "كل العروض",
@@ -480,6 +485,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{contact} في {company} · {email}",
     "composer.sheet.due": "الاستحقاق",
     "composer.sheet.pastValid": "انقضى تاريخ الصلاحية. اختر تاريخًا لاحقًا في المحرر قبل الإرسال.",
+    "composer.sheet.privatePerson": "هذا العميل شخص عادي، ولا يذكر الاستوديو أنه يبيع للمستهلكين في الاتحاد الأوروبي. فعّل ذلك أولًا من الإعدادات ليتلقى معلومات الانسحاب وتأكيده.",
   },
   "zh-CN": {
     "composer.backProposals": "全部提案",
@@ -558,6 +564,7 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{company} 的 {contact} · {email}",
     "composer.sheet.due": "到期",
     "composer.sheet.pastValid": "有效期已过。发送前请在编辑器中选择更晚的日期。",
+    "composer.sheet.privatePerson": "此客户是个人，而工作室未表明向欧盟消费者销售。请先在设置中开启，让客户收到撤销须知和确认邮件。",
   },
   "zh-TW": {
     "composer.backProposals": "所有提案",
@@ -636,5 +643,6 @@ export const composer: { "en-US": Messages } & Record<Exclude<LocaleTag, "en-US"
     "composer.sheet.toLine": "{company} 的 {contact} · {email}",
     "composer.sheet.due": "到期",
     "composer.sheet.pastValid": "有效期已過。寄出前請在編輯器中選擇較晚的日期。",
+    "composer.sheet.privatePerson": "此客戶是個人，而工作室未表明向歐盟消費者銷售。請先在設定中開啟，讓客戶收到撤銷須知和確認郵件。",
   },
 };

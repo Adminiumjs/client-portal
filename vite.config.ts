@@ -135,14 +135,16 @@ export default defineConfig({
     rollupOptions: {
       output: {
         /*
-         * Two vendor chunks. React barely changes between releases and the
+         * Three vendor chunks. React barely changes between releases and the
          * icon set is the biggest dependency, so splitting them keeps the app
          * chunk under Rollup's 500 kB warning and lets a browser reuse both
-         * across deploys.
+         * across deploys. Adminium's kits (the skin kit, the legal kit) are
+         * Adminium's code and words, not the app's: their own chunk.
          */
         manualChunks: {
           react: ["react", "react-dom", "react-dom/client"],
           icons: ["lucide-react"],
+          kits: ["@adminiumjs/skin-kit", "@adminiumjs/skin-kit/react", "@adminiumjs/skin-kit/boot", "@adminiumjs/legal-kit"],
         },
       },
     },

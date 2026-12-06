@@ -81,7 +81,7 @@ const SPECS: PageSpec[] = [
     table: "clients",
     config: form(
       [title("company"), f("trade"), f("contact_name"), f("email", { control: "email" }), f("phone", { control: "phone" }), wide("address", "text")],
-      [f("tax_number"), f("terms", { control: "select" }), f("tax_rate", { control: "number" }), f("language"), f("tint")],
+      [f("tax_number"), f("terms", { control: "select" }), f("tax_rate", { control: "number" }), f("language"), f("tint"), toggle("private_person")],
       [{ relation: "client_notes", control: "child-rows", span: 2, columns: [{ column: "body", width: "3fr" }, { column: "by", width: "1fr" }, { column: "at", width: "1fr" }] }],
     ),
   },
@@ -194,6 +194,22 @@ const SPECS: PageSpec[] = [
     ]),
   },
 
+  {
+    // "Cancel a contract": what a client sent, as typed, and when it came in; the desk links the proposal and checks it.
+    ref: "clients-cancellations",
+    template: "page-crud",
+    title: "Cancellations",
+    group: "records",
+    icon: "file-x",
+    order: 9,
+    table: "withdrawals",
+    config: form(
+      [title("number"), f("received_at", { control: "datetime" }), f("name"), f("email", { control: "email" }), f("language")],
+      [f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text")],
+      [f("order_id", { control: "reference" }), toggle("checked"), f("checked_at", { control: "datetime" }), f("checked_by"), wide("staff_note")],
+    ),
+  },
+
   // ── manage ─────────────────────────────────────────────────────────────────
   {
     ref: "clients-settings",
@@ -205,6 +221,9 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("name"), f("mark", { control: "image" }), f("reply_to", { control: "email" }), f("phone", { control: "phone" }), f("website", { control: "url" }), wide("sign_off")],
+      [f("tagline"), f("accent"), f("accent_dark"), f("look", { control: "select" })],
+      // The law's side: where the studio is, and whether it sells to consumers in the EU (off until it says so).
+      [wide("address", "text"), toggle("sells_eu")],
       [f("hours_per_day", { control: "stepper" }), f("days_per_week", { control: "stepper" })],
       [
         toggle("notify_accepted"),

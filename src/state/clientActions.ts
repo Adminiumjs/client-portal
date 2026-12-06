@@ -78,8 +78,8 @@ export function signOut(): Promise<Outcome<void>> {
 // ── proposals ───────────────────────────────────────────────────────────────
 
 /** Accept and sign: the typed name; Adminium stamps the rest (while sent and in date). */
-export function acceptAndSign(proposalId: Id, signedName: string): Promise<Outcome<void>> {
-  return clientAttempt(async () => upsertPortal("proposals", [await portalPort().accept(proposalId, signedName)]));
+export function acceptAndSign(proposalId: Id, signedName: string, earlyStart = false): Promise<Outcome<void>> {
+  return clientAttempt(async () => upsertPortal("proposals", [await portalPort().accept(proposalId, signedName, earlyStart)]));
 }
 
 /** Sign a proposal already accepted by email, a call or in a meeting. */

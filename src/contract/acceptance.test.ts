@@ -1052,7 +1052,8 @@ describe.skipIf(why !== null)(`the Client Portal's acceptance checks against a b
         console.info(`[isolation, ${engine}] swept: ${swept.join("; ")}`);
         // Every entry the manifest opens to a client was walked.
         const walked = new Set([...CLIENT_ENTRIES.filter((e) => e.methods.includes("GET")), ...writes.map(([e]) => e), noteEntry, answerEntry]);
-        expect(CLIENT_ENTRIES.filter((e) => !walked.has(e) && !(e.methods.length === 1 && e.methods[0] === "POST" && e.table === "enquiries"))).toEqual([]);
+        // The anonymous doors a guest uses (the enquiry, "Cancel a contract") read no client's rows: nothing to walk here.
+        expect(CLIENT_ENTRIES.filter((e) => !walked.has(e) && !(e.methods.length === 1 && e.methods[0] === "POST" && (e.table === "enquiries" || e.table === "withdrawals")))).toEqual([]);
       }, 600_000);
 
       // ── 7. held reminders ─────────────────────────────────────────────────

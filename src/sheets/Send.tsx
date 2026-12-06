@@ -17,7 +17,7 @@ import { dayLabel } from "../lib/dates.ts";
 import { isPositive } from "../lib/money.ts";
 import { storedProposalDraft, TERM_DAYS } from "../screens/composer/draft.ts";
 import { sendProposal, sendSavedInvoice, type Outcome } from "../state/actions.ts";
-import { loadInvoice, loadProposal, useDesk, useRow, useRows } from "../state/desk.ts";
+import { loadInvoice, loadProposal, useDesk, useRow, useRows, useSettings } from "../state/desk.ts";
 import { refusalKey } from "../state/outcome.ts";
 import { closeSheet, saveFromSheet, setDraft, useSheets, type DeskSheet } from "../state/sheets.ts";
 import { open, openComposer, toast } from "../state/ui.ts";
@@ -29,6 +29,7 @@ export default function Send({ sheet, onClose }: { sheet: Extract<DeskSheet, { k
   const invoice = useRow("invoices", isInvoice ? sheet.id : null);
   const doc: Proposal | Invoice | undefined = isInvoice ? invoice : proposal;
   const client = useRow("clients", doc?.client_id);
+  const settings = useSettings();
   const proposalLines = useRows("proposal_lines");
   const invoiceLines = useRows("invoice_lines");
   const today = useDesk((s) => s.today);
@@ -95,6 +96,8 @@ export default function Send({ sheet, onClose }: { sheet: Extract<DeskSheet, { k
       </dl>
       {empty && <Alert tone="warn">{t("composer.footNoLine")}</Alert>}
       {!empty && pastValid && <Alert tone="warn">{t("composer.sheet.pastValid")}</Alert>}
+      {/* a proposal to a private person while the studio sells to no consumer in the EU: said before it goes. */}
+      {!isInvoice && client?.private_person === true && settings?.sells_eu !== true && <Alert tone="warn">{t("composer.sheet.privatePerson")}</Alert>}
       {unfinished !== null && <UnfinishedLine unfinished={unfinished} busy={busy} onFinish={() => void saveFromSheet(() => unfinished.resume() as Promise<Outcome<Proposal>>).then(landed)} />}
       {refused !== null && unfinished === null && <Alert>{refused}</Alert>}
       <Button kind="primary" size="wide" icon={SendIcon} busy={busy} disabled={blocked || unfinished !== null} aria-describedby="cmp-send-foot" onClick={() => void submit()}>

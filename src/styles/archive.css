@@ -4,7 +4,7 @@
   container: archive / inline-size;
 }
 .archive-title {
-  font-size: var(--text-hero);
+  font-size: var(--text-3xl);
 }
 .archive-lead {
   margin: 8px 0 0;

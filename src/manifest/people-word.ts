@@ -30,6 +30,8 @@
  * The proposals are a contract the law keeps (`keep` on their table): an
  * erasure leaves them, the copies on them included, as they are.
  */
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
+
 export const PEOPLE = [
   {
     table: "clients",
@@ -45,6 +47,8 @@ export const PEOPLE = [
       { table: "proposals", column: "signed_email", holds: "email", via: "client_id" },
       { table: "deliverables", column: "approved_by", holds: "name", via: "client_id" },
       { table: "deliverable_notes", column: "author", holds: "name", via: "client_id" },
+      // "Cancel a contract": the name and address typed, found by the address (a declaration names no account).
+      ...withdrawalPeopleCopies(),
     ],
   },
 ];

@@ -40,6 +40,13 @@ export const CLIENT_EMAILS: readonly EmailKind[] = [
   "ask-to-sign",
 ];
 
+/**
+ * Sent and not listed: the client's confirmation of a contract carries the accepted terms version's clauses and the
+ * law's withdrawal texts (sent only while the studio sells to consumers in the EU); its words are edited in Adminium's
+ * template editor, where its blocks are, not previewed here.
+ */
+export const UNLISTED_EMAILS: readonly EmailKind[] = ["contract-confirmation"];
+
 /** To the studio (its reply-to address), in the order the screen lists them. */
 export const STUDIO_EMAILS: readonly EmailKind[] = [
   "accepted-and-signed",
