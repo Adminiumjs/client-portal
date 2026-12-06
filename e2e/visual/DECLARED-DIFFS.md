@@ -59,3 +59,14 @@ after the footer on every clients' screen: every shot whose page reaches its foo
 existing shots); the enquiry form gained its privacy line ("What we do with what you send: Privacy"). New shots:
 legal-notice (full; dark, 390-ar), privacy (full), withdrawal (full; 390-de, 390-ar), cancel (390, 390-de),
 cancel-errors, cancel-check (390-ar), home-eu (the band with the consumer pages). 102 shots, axe clean.
+
+## Looks: Editorial and Atelier (tokens only)
+
+New shots for each look (`?look=` in the demo): find (1280, dark, 390-ar), home (full; 1280, dark, 390), proposal-sign
+(1280, dark, 390-de), invoice (full; 1280, dark), withdrawal (1280). The clients' headings and the studio's name read
+`--font-heading` (the studio's own: the same Manrope): three phone shots moved only at the studio's name in the header
+(home 390, home dark-390, invoice 390-ar), the font read through a `var()` (Clinic's A1 trap).
+
+## F4: the surface's gate (the engine's gate module)
+
+New shots: gated-closed (1280, 390-ar), gated-invited (1280, "Sign in with another address"). 129 shots, axe clean.
