@@ -126,6 +126,8 @@ const NEW_COLUMNS: Record<string, string[]> = {
   invoice_lines: ["expense_id", "time_entry_id"],
   payments: ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"],
 };
+/** A number, or a yes/no as each engine spells it (Postgres `false`/`f`, MySQL and SQLite 0 and 1) as 0 or 1. */
+const yesNo = (v: unknown): number => (v === true || v === "true" || v === "t" ? 1 : v === false || v === "false" || v === "f" ? 0 : Number(v));
 /** The yes/no columns plan 84 adds: a row that was there reads no (their default). */
 const FILLED_NO = ["private_person", "early_start", "sells_eu"];
 const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry", "contract-confirmation", "withdrawal-receipt"] }, payments: { method: ["online"] } };
@@ -526,7 +528,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           for (const column of added[name]!) {
             const filled = name === `${prefix}payments` ? FILLED_ON_PAYMENTS[column] : FILLED_NO.includes(column) ? () => 0 : undefined;
             if (filled === undefined) expect([name, column, now!.rows.filter((row) => row[column] !== null).length]).toEqual([name, column, 0]);
-            else for (const row of now!.rows) expect([name, column, row["id"], Number(row[column])]).toEqual([name, column, row["id"], filled(row)]);
+            else for (const row of now!.rows) expect([name, column, row["id"], yesNo(row[column])]).toEqual([name, column, row["id"], filled(row)]);
           }
         }
         console.info(`[redeclared, ${engine}] ${JSON.stringify(redeclared)}`);
@@ -552,7 +554,11 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
             const beyond = came.filter((c) => !gone.some((g) => JSON.stringify([...valuesOf(g), ...widenedBy!]) === JSON.stringify(valuesOf(c))));
             expect([name, beyond.length > 0, beyond.every((c) => c.includes("payment_ref"))]).toEqual([name, true, true]);
           }
-          else expect([name, came.length - gone.length]).toEqual([name, name === `${prefix}invoice_lines` ? came.length : 0]);
+          // The outbox gains its two plan 84 links (a terms version, a cancellation): their keys and indexes, nothing else.
+          else if (name === `${prefix}messages`) {
+            const beyond = came.filter((c) => !gone.some((g) => g.toLowerCase() === c.toLowerCase() || JSON.stringify([...valuesOf(g), ...widenedBy!]) === JSON.stringify(valuesOf(c))));
+            expect([name, beyond.every((c) => /terms_version_id|withdrawal_id/.test(c))]).toEqual([name, true]);
+          } else expect([name, came.length - gone.length]).toEqual([name, name === `${prefix}invoice_lines` ? came.length : 0]);
         }
         // Only the columns the plan said.
         expect(Object.fromEntries(Object.entries(added).filter(([, list]) => list.length > 0))).toEqual(Object.fromEntries(Object.entries(NEW_COLUMNS).map(([ref, list]) => [`${prefix}${ref}`, list])));
