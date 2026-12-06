@@ -13803,7 +13803,8 @@
         "sells_eu",
         "eu_on",
         "look"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "people",

@@ -316,6 +316,10 @@ const STATES: State[] = [
   { name: "home-eu", view: "home", at: "bottom", extra: { eu: "on" } },
   { name: "proposal-sign-eu", view: "home", at: "here", looks: [PHONE_DE], extra: { eu: "on" }, reach: async (p) => { await signStep(p, true); await p.locator('[data-legal="early-start"] input').check(); } },
 
+  // F4: behind the surface's gate (the engine's gate module): closed, or for invited clients only.
+  { name: "gated-closed", view: "home", looks: [PHONE_AR], extra: { gate: "closed" } },
+  { name: "gated-invited", view: "home", extra: { gate: "not-member" } },
+
   // The two built-in looks (tokens only): Editorial (the family's) and Atelier (the portal's own).
   ...(["editorial", "atelier"] as const).flatMap((lk): State[] => [
     { name: `${lk}-find`, view: "find", looks: [DARK, PHONE_AR], extra: { look: lk } },

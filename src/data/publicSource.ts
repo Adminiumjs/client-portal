@@ -30,6 +30,7 @@
  * online (`payments`), which reads as not open, so the page shows the other
  * ways to pay exactly as before.
  */
+import { leaveForHome } from "@adminiumjs/public-client/gate";
 import { readLegal } from "./legal.ts";
 import { listInBrowser } from "./listInBrowser.ts";
 import { normalise, normaliseAll } from "./rows.ts";
@@ -292,13 +293,30 @@ export async function publicPortalPort(client: PortalClient, opts: PublicPortalO
     verifyLink: (token) =>
       guard(async () => {
         if (client.openLink === undefined) throw TOO_OLD();
-        if (!(await client.openLink(token))) throw new PortError("LINK_EXPIRED", "this link was used or has expired", 410);
+        let opened: unknown;
+        try {
+          opened = await client.openLink(token);
+        } catch (error) {
+          // A link for another surface of this install, used here and spent nothing: the same link, on its own address.
+          const home = (error as { elsewhere?: { home?: string } | null }).elsewhere?.home;
+          if (home !== undefined) leaveForHome(home, `c#${token}`);
+          throw error;
+        }
+        if (!opened) throw new PortError("LINK_EXPIRED", "this link was used or has expired", 410);
       }),
 
     verifyCode: (email, code) =>
       guard(async (): Promise<CodeResult> => {
         if (client.verifyLinkCode === undefined) throw TOO_OLD();
-        const result = await client.verifyLinkCode({ email: email.trim(), code: code.trim() });
+        let result: Awaited<ReturnType<NonNullable<typeof client.verifyLinkCode>>>;
+        try {
+          result = await client.verifyLinkCode({ email: email.trim(), code: code.trim() });
+        } catch (error) {
+          // The code from a link for another surface: typed there instead, nothing spent here.
+          const home = (error as { elsewhere?: { home?: string } | null }).elsewhere?.home;
+          if (home !== undefined) leaveForHome(home);
+          throw error;
+        }
         return result.ok ? { ok: true } : { ok: false, triesLeft: result.triesLeft };
       }),
 

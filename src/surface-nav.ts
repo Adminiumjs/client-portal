@@ -70,7 +70,7 @@ export const SURFACE_NAV = [
  */
 export const SURFACE_EXTRAS = {
   staff: ["proposal", "composer", "project", "review", "handover", "client", "invoice", "print", "notfound", "scoping", "emails"],
-  customer: ["review", "expired", "notavailable", "notfound", "legal"],
+  customer: ["review", "expired", "notavailable", "notfound", "legal", "gated"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 export type StaffView =

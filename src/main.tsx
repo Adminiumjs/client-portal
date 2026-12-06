@@ -140,14 +140,21 @@ async function bootClients(): Promise<void> {
   const { resolveSurfaceConfig } = await import("./publicConfig.ts");
   const config = await resolveSurfaceConfig();
   if (config === null) {
-    showStartupFailure({ key: "startup.noBookingKey" }, "NO_BACKEND");
+    // A surface Adminium closed with nothing to serve (its key taken back) says so; anything else is a missing key.
+    const { surfaceClosed } = await import("./publicConfig.ts");
+    if (surfaceClosed()) showStartupFailure({ key: "startup.surfaceClosed" }, "SURFACE_CLOSED");
+    else showStartupFailure({ key: "startup.noBookingKey" }, "NO_BACKEND");
     return;
   }
+  // Behind the gate the served surface asks for (closed while the owner has it switched off), moved by every refusal
+  // the public client hears for the surface's own reason.
+  const { GATE, gateFromSurface } = await import("./app/gate.ts");
+  gateFromSurface(config.surface);
   const { createPublicClient } = await import("@adminiumjs/public-client");
   // Signing in by link asks for the human check first rather than being refused once.
   // A rehearsal's writes (someone who manages payments, trying the pay step) carry their staff session's token.
   const rehearsal = config.rehearsalCsrfToken;
-  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: true, ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) } as never);
+  const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: true, onSurfaceRefused: GATE.refused, ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) } as never);
   if (client === null) {
     showStartupFailure({ key: "startup.noServer" }, "NO_BACKEND");
     return;
@@ -348,6 +355,9 @@ async function bootDemo(): Promise<void> {
   if (view === "legal") useUi.setState({ legalPage: legalPage === "privacy" || legalPage === "withdrawal" ? legalPage : "legal-notice" });
   // The studio selling to consumers in the EU (`?eu=on`): its consumer parts show, as a live install's would once switched on.
   if (asked.get("eu") === "on") world.setSellsEu(true);
+  // The clients' pages behind a surface's gate, asked for by the address (`?gate=closed`), as Adminium would put them.
+  const askedGate = asked.get("gate");
+  if (askedGate === "closed" || askedGate === "sign-in" || askedGate === "not-member") (await import("./app/gate.ts")).GATE.set(askedGate);
   // One of the studio's built-in looks (`?look=atelier`): as if the studio had picked it.
   const askedLook = asked.get("look");
   if (askedLook === "editorial" || askedLook === "atelier") world.setLook(askedLook);
