@@ -46,6 +46,7 @@ import "./styles/money.css";
 import "./styles/archive.css";
 import "./styles/emails.css";
 import "./styles/enquire.css";
+import "./styles/looks.css";
 
 import { I18nProvider, initialLocale, setHostLocale } from "./i18n/index.tsx";
 import { appName, setTenantCurrency, setTimezoneClaim } from "./i18n/ambient.ts";
@@ -343,6 +344,9 @@ async function bootDemo(): Promise<void> {
   if (view === "legal") useUi.setState({ legalPage: legalPage === "privacy" || legalPage === "withdrawal" ? legalPage : "legal-notice" });
   // The studio selling to consumers in the EU (`?eu=on`): its consumer parts show, as a live install's would once switched on.
   if (asked.get("eu") === "on") world.setSellsEu(true);
+  // One of the studio's built-in looks (`?look=atelier`): as if the studio had picked it.
+  const askedLook = asked.get("look");
+  if (askedLook === "editorial" || askedLook === "atelier") world.setLook(askedLook);
   await Promise.all([desk.loadDesk(), desk.loadAddOnSettings("invoices"), portal.loadStudio(), portal.loadPortal()]);
   // The world announces its changes as the live stream would: the desk follows the clients' side, and back.
   world.subscribe((frame) => {

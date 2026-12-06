@@ -13,6 +13,8 @@
  */
 import { holdOwnerTheme, type HeldTheme, type HoldLook } from "@adminiumjs/skin-kit";
 
+import { isLook, LOOKS } from "./looks.ts";
+
 /** The studio's own colours, light and dark, as `tokens.css` sets them (`brand.test.ts` holds the two together). */
 export const STUDIO_LOOK: HoldLook = {
   tokens: {
@@ -62,7 +64,9 @@ export interface OwnerBrand {
 type Pair = { accent: string; fg: string };
 
 /** The owner's accent as held, with the words drawn on it, per theme; null when the owner typed none that holds. */
-export function heldAccent(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOOK): { light: Pair; dark: Pair } | null {
+export function heldAccent(owner: OwnerBrand | null, lookOrId: HoldLook | string | null = STUDIO_LOOK): { light: Pair; dark: Pair } | null {
+  // Held to the grounds of the look worn: the studio's own, or one of its built-in looks.
+  const look = typeof lookOrId === "string" ? (isLook(lookOrId) ? LOOKS[lookOrId] : STUDIO_LOOK) : (lookOrId ?? STUDIO_LOOK);
   const held: HeldTheme = holdOwnerTheme(look, { accent: owner?.accent ?? null, accentDark: owner?.accent_dark ?? null });
   if (held.accentPair === null) return null;
   const fg = (theme: "light" | "dark") => held.tokens[theme]["--accent-fg"] ?? look.tokens[theme]["--accent-fg"]!;
@@ -70,7 +74,7 @@ export function heldAccent(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOO
 }
 
 /** The sheet that writes the held accent over the studio's own, on the clients' side; null when there is none. */
-export function brandCss(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOOK): string | null {
+export function brandCss(owner: OwnerBrand | null, look: HoldLook | string | null = STUDIO_LOOK): string | null {
   const pair = heldAccent(owner, look);
   if (pair === null) return null;
   // Its tint follows it (`--accent-soft` is a share of `--accent` in tokens.css).
@@ -80,7 +84,7 @@ export function brandCss(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOOK)
 }
 
 /** Write the brand's sheet into the page; the returned function takes it out again. */
-export function applyBrand(owner: OwnerBrand | null, look: HoldLook = STUDIO_LOOK): () => void {
+export function applyBrand(owner: OwnerBrand | null, look: HoldLook | string | null = STUDIO_LOOK): () => void {
   if (typeof document === "undefined") return () => {};
   const css = brandCss(owner, look);
   if (css === null) return () => {};

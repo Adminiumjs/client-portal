@@ -389,6 +389,8 @@ export const TABLES: Table[] = [
       text("tagline", 60, "Tagline", opt),
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The look the clients' pages wear (tokens only): the studio's own (empty), Editorial or Atelier.
+      choice("look", "Look", { outline: "The studio’s own", editorial: "Editorial", atelier: "Atelier" }, opt),
       // The studio's postal address: the legal notice's, the withdrawal information's and its model form's (a business's).
       text("address", 300, "Studio address", { ...opt, rules: { personal: false } }),
       // "Sells to consumers in the EU" and `eu_on`, the legal kit's: the consumer parts show only while it is yes, and

@@ -316,6 +316,15 @@ const STATES: State[] = [
   { name: "home-eu", view: "home", at: "bottom", extra: { eu: "on" } },
   { name: "proposal-sign-eu", view: "home", at: "here", looks: [PHONE_DE], extra: { eu: "on" }, reach: async (p) => { await signStep(p, true); await p.locator('[data-legal="early-start"] input').check(); } },
 
+  // The two built-in looks (tokens only): Editorial (the family's) and Atelier (the portal's own).
+  ...(["editorial", "atelier"] as const).flatMap((lk): State[] => [
+    { name: `${lk}-find`, view: "find", looks: [DARK, PHONE_AR], extra: { look: lk } },
+    { name: `${lk}-home`, view: "home", full: true, looks: [DARK, PHONE], extra: { look: lk } },
+    { name: `${lk}-proposal-sign`, view: "home", at: "here", looks: [DARK, PHONE_DE], extra: { look: lk }, reach: async (p) => signStep(p, true) },
+    { name: `${lk}-invoice`, view: "home", full: true, looks: [DARK], extra: { look: lk }, reach: async (p) => go(p, "cinvoice") },
+    { name: `${lk}-withdrawal`, view: "legal", extra: { look: lk, page: "withdrawal", eu: "on" } },
+  ]),
+
   // Statement and brief
   { name: "statement", view: "statement", full: true, looks: [DARK, PHONE_AR] },
   { name: "brief", view: "brief", looks: [PHONE] },

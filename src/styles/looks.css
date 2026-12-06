@@ -1,0 +1,312 @@
+/*
+ * THE CLIENTS' PAGES' TWO BUILT-IN LOOKS, TOKENS ONLY: a studio picks one on its settings (`look`), and nothing but
+ * token values changes: colours, shadows, corners and faces. No look reaches a part's shape, the contract button's
+ * face and words, the figures' mono or the desk (worn only while the clients' side is drawn: `html[data-look]`, set by
+ * `ClientFrame`). A studio's own skin package, when one is worn, is the look instead.
+ *
+ *   - Editorial: the family's, as Maker Shop shipped it and Hotel, Events and Clinic wear it: paper and ink, an oxblood
+ *     accent, square corners, Fraunces over Libre Franklin (Markazi Text for Arabic).
+ *   - Atelier: the portal's own (comp `TierBPortal`, `data-skin="atelier"`): cool paper, a cobalt accent with a coral
+ *     second one, 10 px corners, Schibsted Grotesk over Public Sans (Vazirmatn for Arabic).
+ *
+ * Light on `:root[data-look]`, dark twice (the device's preference and the client's own choice), each dark block one
+ * step more specific than the light one. The owner's held accent (`app/brand.ts`) still wins over a look's.
+ * `looks.test.ts` measures every pair in both themes and holds `app/looks.ts` (the values the accent is held to) equal.
+ */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Markazi Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("/fonts/editorial/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/atelier/schibsted-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url("/fonts/atelier/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/atelier/public-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/atelier/public-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/atelier/vazirmatn-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+:root[data-look="editorial"] {
+  color-scheme: light;
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+  --accent: #8a1d14;
+  --accent-fg: #ffffff;
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --on-tone: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --surface-header: var(--surface);
+  --shadow-color: rgba(23, 21, 15, 0.35);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 30%, transparent);
+  --shadow-md: 0 1px 0 color-mix(in srgb, var(--shadow-color) 60%, transparent);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --font-display: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-look="editorial"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12110e;
+    --surface: #1a1915;
+    --surface-2: #211f1a;
+    --surface-3: #2b2822;
+    --border: #35322b;
+    --border-strong: #48443a;
+    --border-control: #8d8676;
+    --fg: #f2eee4;
+    --fg-muted: #c8c1b2;
+    --fg-subtle: #ada596;
+    --accent: #f2a091;
+    --accent-fg: #17150f;
+    --accent-2: #a9c2e3;
+    --accent-2-fg: #12110e;
+    --pos: #3ecf8e;
+    --warn: #e0a458;
+    --danger: #ff6b6b;
+    --info: #6ea8ff;
+    --on-tone: #0f0f14;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+    --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+    --surface-header: var(--surface);
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+    --shadow-md: 0 1px 0 var(--shadow-color);
+    --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+  }
+}
+
+:root[data-look="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent: #f2a091;
+  --accent-fg: #17150f;
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --on-tone: #0f0f14;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --pos-soft: color-mix(in srgb, var(--pos) 14%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 14%, var(--surface));
+  --surface-header: var(--surface);
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-md: 0 1px 0 var(--shadow-color);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+}
+
+:root[data-look="atelier"] {
+  color-scheme: light;
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --surface-3: #e9edf4;
+  --border: #e0e5ee;
+  --border-strong: #c8d0dd;
+  --border-control: #6e798b;
+  --fg: #141a26;
+  --fg-muted: #424b5b;
+  --fg-subtle: #535d6f;
+  --accent: #1f46c4;
+  --accent-fg: #ffffff;
+  --accent-2: #ff7a5c;
+  --accent-2-fg: #141a26;
+  --pos: #0b7553;
+  --warn: #985100;
+  --danger: #c22537;
+  --info: #1d5fbd;
+  --on-tone: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --surface-header: var(--surface);
+  --shadow-color: rgba(20, 20, 35, 0.2);
+  --shadow: 0 1px 2px rgba(20, 26, 38, 0.05), 0 12px 32px -14px rgba(20, 26, 38, 0.22);
+  --shadow-md: 0 1px 2px rgba(20, 26, 38, 0.05), 0 12px 32px -14px rgba(20, 26, 38, 0.22);
+  --shadow-lg: 0 1px 2px rgba(20, 26, 38, 0.05), 0 12px 32px -14px rgba(20, 26, 38, 0.22);
+  --radius-card: 10px;
+  --radius-control: 10px;
+  --radius-chip: 10px;
+  --radius-pill: 999px;
+  --font-display: "Schibsted Grotesk", "Vazirmatn", system-ui, sans-serif;
+  --font-heading: "Schibsted Grotesk", "Vazirmatn", system-ui, sans-serif;
+  --font-text: "Public Sans", "Vazirmatn", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-look="atelier"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1017;
+    --surface: #151a24;
+    --surface-2: #1b212d;
+    --surface-3: #252c3a;
+    --border: #2a3242;
+    --border-strong: #3d4759;
+    --border-control: #8591a6;
+    --fg: #eef1f7;
+    --fg-muted: #bcc4d3;
+    --fg-subtle: #a3acbd;
+    --accent: #91acff;
+    --accent-fg: #0d1017;
+    --accent-2: #ff9b80;
+    --accent-2-fg: #0d1017;
+    --pos: #4fd19b;
+    --warn: #e8ad62;
+    --danger: #ff7d7d;
+    --info: #7fb0ff;
+    --on-tone: #0f0f14;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+    --surface-header: var(--surface);
+    --shadow-color: rgba(0, 0, 0, 0.6);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+    --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+    --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  }
+}
+
+:root[data-look="atelier"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1017;
+  --surface: #151a24;
+  --surface-2: #1b212d;
+  --surface-3: #252c3a;
+  --border: #2a3242;
+  --border-strong: #3d4759;
+  --border-control: #8591a6;
+  --fg: #eef1f7;
+  --fg-muted: #bcc4d3;
+  --fg-subtle: #a3acbd;
+  --accent: #91acff;
+  --accent-fg: #0d1017;
+  --accent-2: #ff9b80;
+  --accent-2-fg: #0d1017;
+  --pos: #4fd19b;
+  --warn: #e8ad62;
+  --danger: #ff7d7d;
+  --info: #7fb0ff;
+  --on-tone: #0f0f14;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --surface-header: var(--surface);
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+}

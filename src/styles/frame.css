@@ -688,3 +688,9 @@
   color: var(--fg);
   text-decoration: none;
 }
+
+/* A look's heading face on the clients' headings and the studio's name (the studio's own: the text face). */
+.portal :is(h1, h2, h3),
+.portal .brand-name {
+  font-family: var(--font-heading);
+}

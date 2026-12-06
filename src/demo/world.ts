@@ -62,6 +62,8 @@ export interface DemoWorld {
   expireLink(): void;
   /** The studio says it sells to consumers in the EU (`?eu=on`): its clients' pages show the consumer parts. */
   setSellsEu(on: boolean): void;
+  /** The studio picks one of its built-in looks (`?look=`). */
+  setLook(look: string): void;
   /** Told when the whole world changed at once (a reset, a relabel, a clock move): screens read again. */
   onReload(listener: () => void): () => void;
   /** The add-on's settings the rules read. */
@@ -608,6 +610,10 @@ export function createWorld(source: Seed | SampleSource, base: () => number, zon
     },
     expireLink() {
       linkLive = false;
+    },
+    setLook(look) {
+      const row = engine.rows.settings[0];
+      if (row !== undefined) engine.update("settings", row.id, { look }, desk);
     },
     setSellsEu(on) {
       const row = engine.rows.settings[0];

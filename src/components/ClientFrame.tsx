@@ -27,6 +27,7 @@ import { SKIN, StudioSkin } from "../skin/kit.tsx";
 import { screenName } from "../skin/props.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { applyBrand } from "../app/brand.ts";
+import { isLook } from "../app/looks.ts";
 
 function PreviewBar() {
   const { t } = useI18n();
@@ -57,8 +58,19 @@ export default function ClientFrame({ children }: { children: ReactNode }) {
   const announcement = useAnnouncement();
   const accent = usePortal((s) => s.studio?.settings?.accent ?? null);
   const accentDark = usePortal((s) => s.studio?.settings?.accent_dark ?? null);
-  // The owner's accent, held to AA, while the clients' pages are drawn.
-  useEffect(() => applyBrand({ accent, accent_dark: accentDark }), [accent, accentDark]);
+  const chosen = usePortal((s) => s.studio?.settings?.look ?? null);
+  // A studio's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
+  const look = isLook(chosen) && SKIN.getState().skin === null ? chosen : null;
+  // The look the studio picked (tokens only), worn on the root while the clients' pages are drawn.
+  useEffect(() => {
+    if (look === null) return;
+    document.documentElement.dataset["look"] = look;
+    return () => {
+      delete document.documentElement.dataset["look"];
+    };
+  }, [look]);
+  // The owner's accent, held to AA over the look worn, while the clients' pages are drawn.
+  useEffect(() => applyBrand({ accent, accent_dark: accentDark }, look), [accent, accentDark, look]);
   return (
     <StudioSkin view={view} language={locale}>
       <div className="portal">

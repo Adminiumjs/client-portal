@@ -572,6 +572,62 @@
             "nullable": true
           },
           {
+            "ref": "look",
+            "type": "enum",
+            "enum": [
+              "outline",
+              "editorial",
+              "atelier"
+            ],
+            "label": {
+              "en-US": "Look",
+              "de-DE": "Erscheinungsbild",
+              "fr-FR": "Apparence",
+              "da-DK": "Udseende",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "outline": {
+                    "en-US": "The studio’s own",
+                    "de-DE": "Das eigene des Studios",
+                    "fr-FR": "Celle du studio",
+                    "da-DK": "Studiets eget",
+                    "cs-CZ": "Vlastní vzhled studia",
+                    "ar-EG": "مظهر الاستوديو الخاص",
+                    "zh-CN": "工作室自己的",
+                    "zh-TW": "工作室自己的"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "编辑风",
+                    "zh-TW": "編輯風"
+                  },
+                  "atelier": {
+                    "en-US": "Atelier",
+                    "de-DE": "Atelier",
+                    "fr-FR": "Atelier",
+                    "da-DK": "Atelier",
+                    "cs-CZ": "Ateliér",
+                    "ar-EG": "أتيليه",
+                    "zh-CN": "工作坊",
+                    "zh-TW": "工作坊"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "address",
             "type": "text",
             "maxLength": 300,
@@ -12677,6 +12733,10 @@
                 },
                 {
                   "column": "accent_dark"
+                },
+                {
+                  "column": "look",
+                  "control": "select"
                 }
               ]
             },
@@ -13741,7 +13801,8 @@
         "accent_dark",
         "address",
         "sells_eu",
-        "eu_on"
+        "eu_on",
+        "look"
       ]
     },
     {

@@ -221,7 +221,7 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("name"), f("mark", { control: "image" }), f("reply_to", { control: "email" }), f("phone", { control: "phone" }), f("website", { control: "url" }), wide("sign_off")],
-      [f("tagline"), f("accent"), f("accent_dark")],
+      [f("tagline"), f("accent"), f("accent_dark"), f("look", { control: "select" })],
       // The law's side: where the studio is, and whether it sells to consumers in the EU (off until it says so).
       [wide("address", "text"), toggle("sells_eu")],
       [f("hours_per_day", { control: "stepper" }), f("days_per_week", { control: "stepper" })],

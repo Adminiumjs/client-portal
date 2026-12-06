@@ -244,7 +244,7 @@ export class PortError extends Error {
 
 /** What anyone may read about the studio, before signing in. */
 export interface PublicStudio {
-  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark" | "address" | "sells_eu" | "eu_on"> | null;
+  settings: Pick<Settings, "name" | "mark" | "reply_to" | "phone" | "website" | "tagline" | "accent" | "accent_dark" | "address" | "sells_eu" | "eu_on" | "look"> | null;
   people: Pick<Person, "name" | "role_label" | "initials" | "position">[];
   briefQuestions: Pick<BriefQuestion, "key" | "question" | "hint" | "kind" | "position">[];
   /** The studio's legal texts, kept by Adminium for this install; none on an install that keeps none. */

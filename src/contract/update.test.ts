@@ -119,7 +119,7 @@ const NEW_TABLES = ["events", "expenses", "running_costs", "suppliers", "time_en
 const NEW_COLUMNS: Record<string, string[]> = {
   // plan 84: the studio's brand, its address and "Sells to consumers in the EU"; a client's private-person mark; a
   // proposal's early-start request; the outbox's links to a terms version and a cancellation
-  settings: ["accent", "accent_dark", "address", "eu_on", "sells_eu", "tagline"],
+  settings: ["accent", "accent_dark", "address", "eu_on", "look", "sells_eu", "tagline"],
   clients: ["private_person"],
   proposals: ["early_start", "early_start_at"],
   messages: ["terms_version_id", "withdrawal_id"],

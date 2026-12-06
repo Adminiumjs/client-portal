@@ -58,6 +58,7 @@ export const TABLE_REFS = [
 
 export type TableRef = (typeof TABLE_REFS)[number];
 
+export type SettingsLook = "outline" | "editorial" | "atelier";
 /** A row of `settings`. */
 export interface Settings {
   id: Id;
@@ -71,6 +72,7 @@ export interface Settings {
   tagline: string | null;
   accent: string | null;
   accent_dark: string | null;
+  look: SettingsLook | null;
   address: string | null;
   sells_eu: boolean | null;
   eu_on: number | null;
@@ -673,7 +675,7 @@ export const COLUMN_KINDS = {
 
 /** The columns a row may leave empty, per table. */
 export const NULLABLE: Readonly<Record<TableRef, readonly string[]>> = {
-  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off", "tagline", "accent", "accent_dark", "address", "sells_eu", "eu_on"],
+  settings: ["name", "mark", "reply_to", "phone", "website", "sign_off", "tagline", "accent", "accent_dark", "look", "address", "sells_eu", "eu_on"],
   people: ["role_label", "initials", "email", "user_id", "days_per_week"],
   rates: ["hours_per_unit"],
   terms_versions: ["version", "in_force_from", "note", "client_key"],

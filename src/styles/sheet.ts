@@ -7,7 +7,10 @@ import { join } from "node:path";
 
 import { rgbToHex } from "@adminiumjs/skin-kit";
 
-const SOURCE = readFileSync(join(process.cwd(), "src/styles/tokens.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const SOURCE = read("src/styles/tokens.css");
+/** The built-in looks (`looks.css`), each a block over the studio's own. */
+const LOOKS_SOURCE = read("src/styles/looks.css");
 
 function declarationsIn(block: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -15,13 +18,20 @@ function declarationsIn(block: string): Map<string, string> {
   return out;
 }
 
-const blocks = (selector: RegExp) => [...SOURCE.matchAll(new RegExp(`(^|\\n)${selector.source}\\s*\\{([^}]*)\\}`, "g"))].map((m) => declarationsIn(m[2]!));
+const blocks = (selector: RegExp, source = SOURCE) => [...source.matchAll(new RegExp(`(^|\\n)${selector.source}\\s*\\{([^}]*)\\}`, "g"))].map((m) => declarationsIn(m[2]!));
 
-/** Light: the `:root` block. Dark: that, then the `:root[data-theme="dark"]` block, as the cascade resolves them. */
-export function tokensFor(theme: "light" | "dark"): Map<string, string> {
+/**
+ * Light: the `:root` block. Dark: that, then the `:root[data-theme="dark"]` block, as the cascade resolves them. With a
+ * look (`looks.css`): its light block over those, and in dark its `[data-theme="dark"]` block over that.
+ */
+export function tokensFor(theme: "light" | "dark", look: string | null = null): Map<string, string> {
   const table = new Map<string, string>();
   for (const b of blocks(/:root/)) for (const [k, v] of b) table.set(k, v);
   if (theme === "dark") for (const b of blocks(/:root\[data-theme="dark"\]/)) for (const [k, v] of b) table.set(k, v);
+  if (look !== null) {
+    for (const b of blocks(new RegExp(`:root\\[data-look="${look}"\\]`), LOOKS_SOURCE)) for (const [k, v] of b) table.set(k, v);
+    if (theme === "dark") for (const b of blocks(new RegExp(`:root\\[data-look="${look}"\\]\\[data-theme="dark"\\]`), LOOKS_SOURCE)) for (const [k, v] of b) table.set(k, v);
+  }
   return table;
 }
 

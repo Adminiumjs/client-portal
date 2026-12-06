@@ -104,7 +104,7 @@ const ONLINE_METHOD = { method: ["online"] };
  */
 const ADDED: Record<string, string[]> = {
   payments: ONLINE_COLUMNS,
-  settings: ["accent", "accent_dark", "address", "eu_on", "sells_eu", "tagline"],
+  settings: ["accent", "accent_dark", "address", "eu_on", "look", "sells_eu", "tagline"],
   clients: ["private_person"],
   proposals: ["early_start", "early_start_at"],
   messages: ["terms_version_id", "withdrawal_id"],
