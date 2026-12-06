@@ -411,7 +411,9 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           if (name === `${prefix}messages`) {
             // The kinds' check may be spelled again to take the two new kinds; every other index and key stays.
             const gone = was.constraints.filter((c) => !now.constraints.includes(c));
-            for (const c of gone) expect([name, c, c.toLowerCase().includes("kind")]).toEqual([name, c, true]);
+            // (A rebuild on SQLite spells every check again: each is still there, the same words but its spacing and quotes.)
+            const plain = (c: string) => c.toLowerCase().replace(/["'`\s]/g, "");
+            for (const c of gone) expect([name, c, c.toLowerCase().includes("kind") || now.constraints.some((d) => plain(d) === plain(c))]).toEqual([name, c, true]);
             continue;
           }
           if (name !== payments) {

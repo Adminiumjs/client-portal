@@ -126,6 +126,8 @@ const NEW_COLUMNS: Record<string, string[]> = {
   invoice_lines: ["expense_id", "time_entry_id"],
   payments: ["approval_code", "card_last4", "net_amount", "payment_ref", "provider", "refunded_amount"],
 };
+/** The yes/no columns plan 84 adds: a row that was there reads no (their default). */
+const FILLED_NO = ["private_person", "early_start", "sells_eu"];
 const NEW_ENUM_VALUES: Record<string, Record<string, string[]>> = { messages: { kind: ["new-enquiry", "contract-confirmation", "withdrawal-receipt"] }, payments: { method: ["online"] } };
 /**
  * A payment that was there was refunded nothing and keeps all it paid: the
@@ -519,9 +521,10 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
           expect([name, now!.rows.length]).toEqual([name, was.rows.length]);
           const kept = now!.rows.map((row) => Object.fromEntries(Object.keys(was.columns).map((c) => [c, row[c]])));
           expect(kept, `the rows of ${name}`).toEqual(was.rows);
-          // A column the update adds holds nothing on a row that was there — but what a payment kept and was refunded, worked out for it.
+          // A column the update adds holds nothing on a row that was there — but what a payment kept and was refunded,
+          // worked out for it, and a yes/no plan 84 adds, which every row takes as no (its default).
           for (const column of added[name]!) {
-            const filled = name === `${prefix}payments` ? FILLED_ON_PAYMENTS[column] : undefined;
+            const filled = name === `${prefix}payments` ? FILLED_ON_PAYMENTS[column] : FILLED_NO.includes(column) ? () => 0 : undefined;
             if (filled === undefined) expect([name, column, now!.rows.filter((row) => row[column] !== null).length]).toEqual([name, column, 0]);
             else for (const row of now!.rows) expect([name, column, row["id"], Number(row[column])]).toEqual([name, column, row["id"], filled(row)]);
           }
@@ -643,7 +646,8 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} install to ${TO}${wh
          * enquiry with it.
          */
         expect((updated.app["publicAccess"] as { endpoints: string[] }).endpoints).toContain(real["enquiries"]);
-        expect((updated.app["publicAccess"] as { granted?: Record<string, string[]> }).granted).toEqual({ customer: [real["enquiries"]] });
+        // …and "Cancel a contract" (plan 84), granted the same way.
+        expect((updated.app["publicAccess"] as { granted?: Record<string, string[]> }).granted).toEqual({ customer: [real["enquiries"], real["withdrawals"]] });
         const guest = await guestOf();
         const refs = await refsOf(guest);
         const [door, entry] = Object.entries(refs).find(([ref, r]) => ref.startsWith(real["enquiries"]!) && r.writable.includes("body"))!;
