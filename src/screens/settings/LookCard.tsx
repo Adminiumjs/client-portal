@@ -9,17 +9,23 @@
  *     saves as Save does (`app/lookPreview.ts`, the kit's handshake).
  *
  * Only a manager may change it (Adminium refuses anyone else's write); everyone else reads it as it is.
+ *
+ * When the clients' pages wear a skin package of the studio's own (their served `surface-config.json`), the card says
+ * so over the look picked: worn (chosen in Studio › Skins), or chosen by the server's admin for every portal. The
+ * link to Studio › Skins shows only to someone Adminium's bootstrap says manages Studio (`manifests.manage`).
  */
-import { Eye, Palette, Scale } from "lucide-react";
+import { ArrowUpRight, Eye, Package, Palette, Scale } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { heldAccent } from "../../app/brand.ts";
 import { isLook } from "../../app/looks.ts";
 import { clientsAddress, lookHost, type LookValues } from "../../app/lookPreview.ts";
 import { Button } from "../../components/ui.tsx";
+import type { SkinPackage } from "../../data/ports.ts";
 import type { Settings } from "../../data/types.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { saveStudioSettings } from "../../state/actions.ts";
+import { deskWrites, loadSystemActions, useHoldsSystemAction } from "../../state/desk.ts";
 import { toast } from "../../state/ui.ts";
 import { DEMO } from "../../surface.ts";
 
@@ -29,12 +35,55 @@ const LOOKS = [
   { id: "atelier", key: "settings.look.atelier" },
 ] as const;
 
+/** Studio's Skins, in the Adminium this desk runs in (a new tab, as the desk's other Adminium links). */
+export const STUDIO_SKINS = "/studio/add-ons#skins";
+
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const blank = (v: string): string | null => (v.trim() === "" ? null : v.trim());
 const valuesOf = (s: Settings | null): LookValues => ({ tagline: s?.tagline ?? null, accent: s?.accent ?? null, accent_dark: s?.accent_dark ?? null, look: s?.look ?? null });
 
 function Swatch({ colour }: { colour: string }): ReactNode {
   return <span className="set-swatch" aria-hidden="true" style={{ background: colour }} />;
+}
+
+/**
+ * The studio's own skin package over the look, when the clients' pages wear one: whose choice it is, and (for
+ * someone who manages Studio) the way to Studio's Skins. Nothing while none is worn, or where nothing says (the demo).
+ */
+export function PackageNote({ look }: { look: Settings["look"] | null | undefined }): ReactNode {
+  const { t } = useI18n();
+  const [pkg, setPkg] = useState<SkinPackage | null>(null);
+  const studio = useHoldsSystemAction("manifests.manage");
+  useEffect(() => {
+    const read = deskWrites().skinPackage;
+    if (typeof read !== "function" || typeof window === "undefined") return;
+    let on = true;
+    void read
+      .call(deskWrites(), clientsAddress(window.location.pathname, window.location.origin))
+      .then((found) => {
+        if (!on) return;
+        setPkg(found);
+        if (found !== null) void loadSystemActions();
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, []);
+  if (pkg === null) return null;
+  const skin = look === "editorial" ? t("settings.look.editorial") : look === "atelier" ? t("settings.look.atelier") : t("settings.look.package.ownLook");
+  return (
+    <div className="set-look-package" role="note">
+      <Package size={16} aria-hidden="true" />
+      <p>{t(pkg.server ? "settings.look.package.server" : "settings.look.package.worn", { name: pkg.name, skin })}</p>
+      {studio === true && (
+        <a className="btn btn--small ol-gi set-look-package-link" href={STUDIO_SKINS} target="_blank" rel="noopener">
+          <ArrowUpRight size={15} aria-hidden="true" />
+          {t("settings.look.package.open")}
+        </a>
+      )}
+    </div>
+  );
 }
 
 export function LookCard({ settings, manager, card }: { settings: Settings | null; manager: boolean; card: (props: { icon: typeof Palette; title: string; sub: string; children: ReactNode }) => ReactNode }) {
@@ -86,6 +135,7 @@ export function LookCard({ settings, manager, card }: { settings: Settings | nul
     sub: t("settings.look.lead"),
     children: (
       <div className="set-look">
+        <PackageNote look={settings?.look} />
         <div className="set-look-choices" role="radiogroup" aria-label={t("settings.look.look")}>
           {LOOKS.map((l) => (
             <label key={l.id} className="set-look-choice">

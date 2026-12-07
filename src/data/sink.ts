@@ -323,6 +323,23 @@ export function sessionSink(transport: SessionTransport, tableOf: Readonly<Recor
       return Array.isArray(held) ? held.filter((a): a is string => typeof a === "string") : [];
     },
     /*
+     * The skin package the clients' pages wear: their own served config
+     * (`<clients>/surface-config.json`, public, the same file their start
+     * reads), its `skin` entry's name (else its key) and `set: "server"`.
+     * Anything unread is no package: the banner only says what it knows.
+     */
+    async skinPackage(clientsBase) {
+      try {
+        const res = await doFetch(`${clientsBase.endsWith("/") ? clientsBase : `${clientsBase}/`}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+        if (!res.ok) return null;
+        const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown; set?: unknown } | null }).skin;
+        const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+        return typeof name === "string" && name !== "" ? { name, server: skin?.set === "server" } : null;
+      } catch {
+        return null;
+      }
+    },
+    /*
      * An invoice's pay link, as Adminium's payment panel makes it: the one a
      * client already holds while it works (`POST /payments/links/current`),
      * else a new one (`POST /payments/links`). Each asks the invoice's update

@@ -200,12 +200,27 @@ export interface DeskWrites {
    */
   systemActions?(): Promise<string[]>;
   /**
+   * The studio's own skin package the clients' pages wear, as their served
+   * `surface-config.json` hands it (read at `clientsBase`, the clients' mount
+   * beside this desk): its name, and whether the server's admin chose it for
+   * every install (`set: "server"`, Studio's every-install switch). Null when
+   * none is worn or the config can't be read. Absent where no Adminium serves
+   * one (the demo).
+   */
+  skinPackage?(clientsBase: string): Promise<SkinPackage | null>;
+  /**
    * An invoice's pay link, to copy: the one a client already holds while it
    * works (never retired by copying it again), else a new one. Making one
    * needs the invoice's update grant, as on Adminium's own payment panel.
    * Absent where no Adminium makes pay links (the demo).
    */
   payLink?(invoiceId: Id): Promise<{ url: string; expiresAt: number }>;
+}
+
+/** A skin package worn over the clients' pages: its name, and whether the server's admin chose it for every portal. */
+export interface SkinPackage {
+  name: string;
+  server: boolean;
 }
 
 /** An email as Adminium's templates keep it: a subject, a preheader, its blocks and a footer. */

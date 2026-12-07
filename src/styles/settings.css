@@ -500,6 +500,32 @@
   gap: 14px;
   padding: 14px 18px 4px;
 }
+/* The studio's own skin package over the look: whose choice it is, and the way to Studio's Skins. */
+.set-look-package {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  color: var(--fg-muted);
+}
+.set-look-package > svg {
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+.set-look-package p {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.set-look-package-link {
+  margin-inline-start: 26px;
+}
 .set-look-choices {
   display: flex;
   flex-wrap: wrap;

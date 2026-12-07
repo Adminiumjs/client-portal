@@ -143,6 +143,25 @@ describe("what the person holds in Adminium", () => {
   });
 });
 
+describe("the skin package the clients' pages wear", () => {
+  it("reads the clients' own served config: the skin's name (else its key), and whether the server's admin chose it", async () => {
+    const served = (body: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
+    const read = async (fetchImpl: ReturnType<typeof served>) => sessionSink(transport(vi.fn() as never), TABLE_OF_REF, { csrfToken: () => "tok", fetchImpl: fetchImpl as never }).skinPackage?.("/apps/clients/customer/");
+
+    const worn = served({ skin: { key: "kiln-street", name: "Kiln Street", version: "1.0.0" } });
+    expect(await read(worn)).toEqual({ name: "Kiln Street", server: false });
+    const [url, init] = worn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/apps/clients/customer/surface-config.json");
+    expect(init).toMatchObject({ credentials: "same-origin", cache: "no-store" });
+
+    expect(await read(served({ skin: { key: "fernlight", set: "server" } }))).toEqual({ name: "fernlight", server: true });
+    expect(await read(served({ skin: null }))).toBeNull();
+    expect(await read(served({}))).toBeNull();
+    expect(await read(served({ skin: { key: "x" } }, 404))).toBeNull();
+    expect(await read(vi.fn(async () => Promise.reject(new Error("offline"))) as never)).toBeNull();
+  });
+});
+
 describe("action keys", () => {
   it("give every step its own 36-character key, the same on every retry", () => {
     const key = actionKey();
