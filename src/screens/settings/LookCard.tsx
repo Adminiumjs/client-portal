@@ -55,11 +55,17 @@ export function PackageNote({ look }: { look: Settings["look"] | null | undefine
   const [pkg, setPkg] = useState<SkinPackage | null>(null);
   const studio = useHoldsSystemAction("manifests.manage");
   useEffect(() => {
-    const read = deskWrites().skinPackage;
+    let writes: ReturnType<typeof deskWrites>;
+    try {
+      writes = deskWrites();
+    } catch {
+      return;
+    }
+    const read = writes.skinPackage;
     if (typeof read !== "function" || typeof window === "undefined") return;
     let on = true;
     void read
-      .call(deskWrites(), clientsAddress(window.location.pathname, window.location.origin))
+      .call(writes, clientsAddress(window.location.pathname, window.location.origin))
       .then((found) => {
         if (!on) return;
         setPkg(found);

@@ -15,13 +15,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { DeskWrites, SkinPackage } from "../../data/ports.ts";
 import type { Settings } from "../../data/types.ts";
 import { I18nProvider } from "../../i18n/index.tsx";
-import { deskWrites, setDeskWrites, useDesk } from "../../state/desk.ts";
+import { setDeskWrites, useDesk } from "../../state/desk.ts";
 import { PackageNote, STUDIO_SKINS } from "./LookCard.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: ReactRoot | null = null;
-const before = deskWrites();
+/** A desk that writes nothing: the note only reads. */
+const before = {} as DeskWrites;
 
 afterEach(() => {
   act(() => root?.unmount());
