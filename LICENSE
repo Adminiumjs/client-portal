@@ -1,3 +1,21 @@
+Client Portal is free software under the GNU Affero General Public License, version 3
+only (the text follows below).
+
+Additional permission under GNU AGPL version 3 section 7
+
+A skin is a package of data (a skin.json and the token, face, word, style,
+font and picture files it names) that this program reads at run time
+through its published skin contract: the skin-contract.json it serves and
+the files in its skin-contracts/ folder. As a special exception, you may
+make, copy and convey a skin that uses only that published contract under
+terms of your choice, without the conditions of this License, provided the
+skin contains no part of this program's code. The token, face-list and word
+files of this program's built-in skins carry "SPDX-License-Identifier: MIT"
+and may be copied into such a skin under the MIT licence. The code that
+draws the built-in skins stays under this License.
+
+------------------------------------------------------------------------
+
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 
