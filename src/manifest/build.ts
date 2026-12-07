@@ -70,7 +70,7 @@ export const VERSION = "0.2.8";
  * texts an install keeps and a contract placed under them (0.3.86, 0.3.89),
  * and the customer side's gate and its served surface (0.3.91).
  */
-export const MIN_ADMINIUM = "0.3.91";
+export const MIN_ADMINIUM = "0.3.93";
 
 /**
  * The skin contract the clients' side speaks (`public/skin-contract.json`,

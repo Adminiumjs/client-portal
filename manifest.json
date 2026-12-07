@@ -19,7 +19,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.3.91",
+    "minAdminiumVersion": "0.3.93",
     "engines": [
       "sqlite",
       "postgres",
@@ -9848,7 +9848,17 @@
             "ref": "withdrawal_id",
             "type": "fk",
             "references": "withdrawals",
-            "nullable": true
+            "nullable": true,
+            "label": {
+              "en-US": "Cancellation",
+              "de-DE": "Widerruf",
+              "fr-FR": "Rétractation",
+              "da-DK": "Fortrydelse",
+              "cs-CZ": "Odstoupení",
+              "ar-EG": "انسحاب",
+              "zh-CN": "撤销",
+              "zh-TW": "撤銷"
+            }
           },
           {
             "ref": "subject_override",

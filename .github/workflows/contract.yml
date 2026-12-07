@@ -93,13 +93,13 @@ jobs:
       - name: The Adminium pin is the manifest's floor
         run: |
           floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
-          test "$floor" = "0.3.91" || { echo "manifest.json floors on $floor, the contract pins v0.3.91" >&2; exit 1; }
+          test "$floor" = "0.3.93" || { echo "manifest.json floors on $floor, the contract pins v0.3.93-rc.0" >&2; exit 1; }
 
       - name: Check out Adminium
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
-          ref: v0.3.91
+          ref: v0.3.93-rc.0
           path: .adminium-product
 
       # Adminium 0.3.4 refuses to install 0.2.0 (its emails ask a date for a time's
