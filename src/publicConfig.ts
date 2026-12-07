@@ -29,6 +29,7 @@
  */
 
 import { isClosedAnswer, surfaceOf, type ServedSurface } from "@adminiumjs/public-client/gate";
+import { isOfferedLook, type OfferedLook } from "./app/looks.ts";
 import { setAppName } from "./i18n/ambient.ts";
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
 // The mount-path math lives with the staff resolver because that is the one
@@ -63,6 +64,12 @@ export interface SurfaceConfig {
    * server.
    */
   skin?: unknown;
+  /**
+   * One of the clients' pages' built-in looks, by its id as the studio stores it, as a preview or throwaway server
+   * names it (`look`, plan 86 K2): worn for this page load over the studio's choice, stored nowhere. An unknown id, a
+   * non-string or "" is none. A skin package still draws over it.
+   */
+  look?: OfferedLook;
   /**
    * The customer surface the page was served for (`surface`, Adminium 0.3.83+): its audience and whether it is open.
    * Absent for one surface open to all (a baked build, an older server).
@@ -143,6 +150,7 @@ export async function resolveSurfaceConfig(
     const rehearsalCsrfToken = typeof rehearsal?.csrfToken === "string" && rehearsal.csrfToken !== "" ? rehearsal.csrfToken : null;
     const skin = (doc as { skin?: unknown }).skin;
     const surface = surfaceOf((doc as { surface?: unknown }).surface);
+    const look = (doc as { look?: unknown }).look;
     return {
       baseUrl,
       publishableKey: key,
@@ -150,6 +158,7 @@ export async function resolveSurfaceConfig(
       ...(publicKeys === null ? {} : { publicKeys }),
       ...(rehearsalCsrfToken === null ? {} : { rehearsalCsrfToken }),
       ...(skin === undefined || skin === null ? {} : { skin }),
+      ...(isOfferedLook(look) ? { look } : {}),
       ...(surface === null ? {} : { surface }),
     };
   } catch {

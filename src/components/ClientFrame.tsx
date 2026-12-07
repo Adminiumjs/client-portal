@@ -28,7 +28,8 @@ import { screenName } from "../skin/props.ts";
 import { LegalBand } from "./LegalBand.tsx";
 import { PreviewBand as LookPreviewBand } from "./PreviewBand.tsx";
 import { applyBrand } from "../app/brand.ts";
-import { isLook } from "../app/looks.ts";
+import { previewsLook } from "../app/lookPreview.ts";
+import { wornLook } from "../app/looks.ts";
 
 function PreviewBar() {
   const { t } = useI18n();
@@ -60,8 +61,10 @@ export default function ClientFrame({ children }: { children: ReactNode }) {
   const accent = usePortal((s) => s.studio?.settings?.accent ?? null);
   const accentDark = usePortal((s) => s.studio?.settings?.accent_dark ?? null);
   const chosen = usePortal((s) => s.studio?.settings?.look ?? null);
-  // A studio's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
-  const look = isLook(chosen) && SKIN.getState().skin === null ? chosen : null;
+  // A preview tab's unsaved look, else the look a preview or throwaway server's config names for this load, else the
+  // studio's saved choice. A studio's own skin package, when one is worn, is the look instead (the kit's start-up wears it).
+  const worn = wornLook(chosen, previewsLook());
+  const look = SKIN.getState().skin === null ? worn : null;
   // The look the studio picked (tokens only), worn on the root while the clients' pages are drawn.
   useEffect(() => {
     if (look === null) return;

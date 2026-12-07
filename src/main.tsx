@@ -187,6 +187,9 @@ async function bootClients(): Promise<void> {
   // values taken only from the window that opened it, only from this page's origin or the Adminium it talks to.
   const { startLookPreview } = await import("./app/lookPreview.ts");
   startLookPreview([window.location.origin, new URL(config.baseUrl, window.location.origin).origin]);
+  // A preview or throwaway server's built-in look, worn for this page load only (stored nowhere); a package draws over it.
+  const { takeServedLook } = await import("./app/looks.ts");
+  takeServedLook(config.look);
   // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
   // An open tab asks the config again when it is shown: a skin taken away drops at once.
   if (config.skin !== undefined) {

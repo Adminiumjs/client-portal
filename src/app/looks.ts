@@ -10,6 +10,35 @@ export type LookId = (typeof LOOK_IDS)[number];
 
 export const isLook = (value: unknown): value is LookId => typeof value === "string" && (LOOK_IDS as readonly string[]).includes(value);
 
+/** Every look the clients' pages offer, by its id as the studio stores it, in the order the Look card lists them. */
+export const OFFERED_LOOKS = ["outline", ...LOOK_IDS] as const;
+export type OfferedLook = (typeof OFFERED_LOOKS)[number];
+
+export const isOfferedLook = (value: unknown): value is OfferedLook => typeof value === "string" && (OFFERED_LOOKS as readonly string[]).includes(value);
+
+/**
+ * The look a preview or throwaway server names in the clients' served config (`look`, plan 86 K2), for this page load
+ * only: held here and nowhere else (no setting, no storage), so the next load wears the studio's choice again.
+ */
+let served: OfferedLook | null = null;
+
+/** Take the served config's `look`: one of the offered ids, or nothing (an unknown id, a non-string or "" is ignored). */
+export function takeServedLook(value: unknown): void {
+  served = isOfferedLook(value) ? value : null;
+}
+
+/** The served config's look for this page load, or null. */
+export const servedLook = (): OfferedLook | null => served;
+
+/**
+ * The built-in look the clients' pages wear (null: the studio's own, no `data-look`). A preview tab's unsaved look
+ * (`previewed`, already in `chosen`) wins; else the served config's look for this load; else the studio's saved choice.
+ */
+export function wornLook(chosen: unknown, previewed: boolean, served: OfferedLook | null = servedLook()): LookId | null {
+  const look = previewed || served === null ? chosen : served;
+  return isLook(look) ? look : null;
+}
+
 export const LOOKS: Record<LookId, HoldLook> = {
   "editorial": {
     "tokens": {

@@ -64,6 +64,10 @@ let local: { makeLive: () => Promise<boolean>; close: () => void } | null = null
 /** The saved settings, to draw again when a demo preview closes. */
 let saved: NonNullable<PublicStudio["settings"]> | null = null;
 
+/** Whether the preview worn in this tab carries a look: the manager's unsaved look wins over the served config's. */
+let lookPreviewed = false;
+export const previewsLook = (): boolean => lookPreviewed;
+
 /** Draw a preview's checked values over the saved row, in this tab only (once the studio's row has loaded). */
 function wear(values: Readonly<Record<string, string | boolean | null>>): void {
   const look = checkedLook(values);
@@ -78,6 +82,7 @@ function wear(values: Readonly<Record<string, string | boolean | null>>): void {
   usePortal.setState((s) => {
     if (s.studio === null || s.studio.settings === null) return {};
     saved ??= s.studio.settings;
+    lookPreviewed = "look" in look;
     return { studio: { ...s.studio, settings: { ...saved, ...look } as Settings } };
   });
 }
@@ -144,6 +149,7 @@ export function stopPreview(): void {
   tab?.stop();
   tab = null;
   local = null;
+  lookPreviewed = false;
   if (saved !== null) {
     const back = saved;
     usePortal.setState((s) => (s.studio === null ? {} : { studio: { ...s.studio, settings: back } }));
