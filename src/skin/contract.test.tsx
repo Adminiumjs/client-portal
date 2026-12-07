@@ -74,7 +74,7 @@ describe("the clients' side's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["clients", "1.1", "1.1", "portal"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["clients", "1.2", "1.2", "portal"]);
   });
 
   it("names what the page's own code draws (the kit's conformance check)", () => {
@@ -158,11 +158,21 @@ describe("the clients' side's skin contract", () => {
     // Each stack's own face: its first family (the rest are the system's fallbacks).
     const named = [...tokens.matchAll(/--app-font-(?:text|mono):\s*"([^"]+)"/g)].map((m) => m[1]!);
     expect([...new Set(named)].sort()).toEqual([...contract.reservedFaces].sort());
-    // The tint is the accent at 8% (light) and 20% (dark) over its ground: measured at the darker share.
+    // The tint is the accent at 8% (light) and 20% (dark) over its ground; since 1.2 (kit 1.2) a skin's is too, each
+    // theme at its own share (1.0 and 1.1 measured both at the darker one).
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--accent\) 8%, transparent\)/);
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--accent\) 20%, transparent\)/);
-    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 20] });
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", { light: 8, dark: 20 }] });
     expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
+  });
+
+  it("keeps the contract button's corner the studio's own under a skin (1.2's contractRadius)", () => {
+    const tokens = readFileSync(join(root, "src", "styles", "tokens.css"), "utf8");
+    // The button's corner is the card's less a pixel; the studio's own card corner is 15 px.
+    expect(tokens).toMatch(/--app-contract-radius:\s*max\(0px, calc\(var\(--radius-card\) - 1px\)\);/);
+    const card = /--radius-card:\s*(\d+)px;/.exec(tokens)?.[1];
+    expect(contract.contractRadius).toBe(`${Number(card) - 1}px`);
+    expect(contract.contractRadius).toBe("14px");
   });
 
   it("fits a studio's own skin package (Fernlight, `skins/fernlight/`), and refuses one that reaches past it", () => {
@@ -217,7 +227,7 @@ describe("the clients' side's skin contract", () => {
     expect(SKIN_CONTRACT).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.1" });
+    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.2" });
   });
 });
 

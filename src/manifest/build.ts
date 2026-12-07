@@ -69,6 +69,8 @@ export const VERSION = "0.2.8";
  * own: the skin a frontend names, its slots and hosts (0.3.82), the legal
  * texts an install keeps and a contract placed under them (0.3.86, 0.3.89),
  * and the customer side's gate and its served surface (0.3.91).
+ * 0.3.93 is the first whose skin kit (1.2) reads the clients' skin contract
+ * 1.2: the contract button's own corner and a tint share per theme.
  */
 export const MIN_ADMINIUM = "0.3.93";
 
@@ -77,7 +79,7 @@ export const MIN_ADMINIUM = "0.3.93";
  * served beside its `index.html`): a studio's own skin package written for it
  * draws the announcement, the header and the footer (tier B).
  */
-export const SKIN_CONTRACT = "1.1";
+export const SKIN_CONTRACT = "1.2";
 
 /**
  * The legal texts the clients' pages show, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a

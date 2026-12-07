@@ -1,8 +1,8 @@
 {
-  "$comment": "The Client Portal's skin contract: what a studio's own skin package may draw on its clients' pages. The clients' side is a signed-in portal, not a site, so a look draws its frame only and restyles the rest through tokens. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the owner's one line above the header (the announcement: its words and a link to one of the page's open routes or a checked https: or mailto: address), the header (the studio's name, its first letter, its logo and its line; the client's sign-out, light or dark and the language are the page's own hosts, each required) and the footer (the studio's name, the © line or the owner's own lines in its place, how to reach the studio by e-mail and phone, and the legal pages' links read-only; light or dark and the language as hosts). Every screen is a rules screen (sign-in, Home, a proposal, a project, a file's review, an invoice, the statement, the brief, the handover, the enquiry form): only the header and the footer draw there, and any screen not listed is one too. The contract button, the amounts and the lines above it, the studio's preview bar and the legal band after the footer are the page's own, never a slot. 1.1 adds the studio's legal pages (its legal notice and privacy notice written in Adminium, and while it sells to consumers in the EU the withdrawal information with the model form, at legal/<page>, one rules screen named legal; and \"Cancel a contract\" at cancel, a rules screen) with their route ids legal-notice, privacy, withdrawal and cancel, and fills the footer's read-only legal links with the pages shown; terms follows nowhere (the studio's terms are its own versions, read on a proposal); the legal band after the footer, outside every slot, is guarded; the gated screen (a surface closed, or for invited clients only) is a rules screen too.",
+  "$comment": "The Client Portal's skin contract: what a studio's own skin package may draw on its clients' pages. The clients' side is a signed-in portal, not a site, so a look draws its frame only and restyles the rest through tokens. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the owner's one line above the header (the announcement: its words and a link to one of the page's open routes or a checked https: or mailto: address), the header (the studio's name, its first letter, its logo and its line; the client's sign-out, light or dark and the language are the page's own hosts, each required) and the footer (the studio's name, the © line or the owner's own lines in its place, how to reach the studio by e-mail and phone, and the legal pages' links read-only; light or dark and the language as hosts). Every screen is a rules screen (sign-in, Home, a proposal, a project, a file's review, an invoice, the statement, the brief, the handover, the enquiry form): only the header and the footer draw there, and any screen not listed is one too. The contract button, the amounts and the lines above it, the studio's preview bar and the legal band after the footer are the page's own, never a slot. 1.1 adds the studio's legal pages (its legal notice and privacy notice written in Adminium, and while it sells to consumers in the EU the withdrawal information with the model form, at legal/<page>, one rules screen named legal; and \"Cancel a contract\" at cancel, a rules screen) with their route ids legal-notice, privacy, withdrawal and cancel, and fills the footer's read-only legal links with the pages shown; terms follows nowhere (the studio's terms are its own versions, read on a proposal); the legal band after the footer, outside every slot, is guarded; the gated screen (a surface closed, or for invited clients only) is a rules screen too. 1.2 (kit 1.2) adds the contract button's corner as the studio draws it, 14 px (contractRadius: no skin's corners reach it), and the accent's tint at the studio's own share in each theme, 8 in light and 20 in dark (derived per theme); nothing else: the clients' pages hand a skin only their frame, so no slot has a page's title, a price beside its note or a reusable card with a host of the page's in it.",
   "app": "clients",
-  "contract": "1.1",
-  "kit": "1.1",
+  "contract": "1.2",
+  "kit": "1.2",
   "container": "portal",
   "reservedFaces": [
     "Manrope",
@@ -12,7 +12,10 @@
     "--accent-soft": [
       "--accent",
       "--surface",
-      20
+      {
+        "light": 8,
+        "dark": 20
+      }
     ]
   },
   "aaPairs": [
@@ -22,6 +25,7 @@
       "need": 4.5
     }
   ],
+  "contractRadius": "14px",
   "routes": [
     "find",
     "enquire",
