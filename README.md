@@ -22,7 +22,8 @@ rather than lorem ipsum.
 
 ## What it needs
 
-- **Adminium 0.3.91 or later.** Update Adminium first, then the app: 0.2.8
+- **Adminium 0.3.93 or later.** Update Adminium first, then the app: 0.2.9
+  changes no table (see "Updating to 0.2.9" below), and 0.2.8
   updates an install of 0.2.0 or later in place. It moves the invoices onto
   the add-on's invoice shape's second version, which takes payments online:
   the payments gain the columns an online payment fills, and every row
@@ -40,6 +41,25 @@ rather than lorem ipsum.
 - **Email delivery** and **file storage** set up in Adminium. The app sends its
   emails through the first and keeps deliverables and handover files in the
   second.
+
+## Updating to 0.2.9
+
+0.2.9 needs **Adminium 0.3.93**: update Adminium first, then the app; an older
+Adminium refuses the update and names what it cannot read. It changes no table
+and keeps every row.
+
+- **Any licence for a skin.** A skin that uses only the published skin contract
+  may be under any licence (an additional permission under AGPL section 7). The
+  built-in looks' token sheet is MIT.
+- **The settings say who chose the skin package.** When a skin package is worn,
+  or the server's admin chose it, Settings says so over the look, and names the
+  package by its key when it has no name.
+- **Skin contract 1.2.** The contract minor adds the accent's tint per theme and
+  pins the contract button's corner (14px), and lists the built-in looks (the
+  studio's own, Editorial and Atelier), so a skin package can name them. A skin
+  written for 1.1 fits as it is.
+- **A built-in look named by the server.** When the served configuration names
+  one of the built-in looks, the clients' pages wear it for that load.
 
 ## What it does
 

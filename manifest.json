@@ -3,7 +3,7 @@
   "manifestVersion": 1,
   "key": "clients",
   "name": "Client Portal",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "publisher": {
     "id": "adminium",
     "name": "Adminium",

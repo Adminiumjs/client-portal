@@ -39,7 +39,7 @@ import { TABLES } from "./tables.ts";
  * Adminium takes payments. It asks for Adminium 0.3.91 and Invoices &
  * Receipts 1.0.13.
  */
-export const VERSION = "0.2.8";
+export const VERSION = "0.2.9";
 
 /**
  * The Adminium release that first reads everything below: formulas, numbers
