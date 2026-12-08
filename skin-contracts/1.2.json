@@ -8,6 +8,23 @@
     "Manrope",
     "JetBrains Mono"
   ],
+  "looks": [
+    {
+      "id": "outline",
+      "name": "The studio’s own",
+      "author": "the Client Portal authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Client Portal authors"
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "author": "the Client Portal authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
