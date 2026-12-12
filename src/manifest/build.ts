@@ -71,8 +71,15 @@ export const VERSION = "0.2.9";
  * and the customer side's gate and its served surface (0.3.91).
  * 0.3.93 is the first whose skin kit (1.2) reads the clients' skin contract
  * 1.2: the contract button's own corner and a tint share per theme.
+ * 0.3.99 is the first that serves the words people changed in Adminium for
+ * this app, read by its screens over its own (the config's
+ * `translations: { v, base }` and `_words/<part>/<tag>.json`), offers the
+ * server's own languages on both sides (the config's `languages`), and serves
+ * the legal kit's words written there in a language the kit does not ship
+ * (`_words/legal`, read through the kit's `kitWordsIn`, first in the 0.3.99
+ * kit).
  */
-export const MIN_ADMINIUM = "0.3.93";
+export const MIN_ADMINIUM = "0.3.99";
 
 /**
  * The skin contract the clients' side speaks (`public/skin-contract.json`,
@@ -200,7 +207,7 @@ export function manifestText(): string {
   const missing = untranslated();
   if (missing.length > 0) {
     throw new Error(
-      `these labels have no translation in words.ts, so the manifest would show English in seven languages:\n  ${missing.join("\n  ")}`,
+      `these labels have no translation in translations/manifest, so the manifest would show English in seven languages:\n  ${missing.join("\n  ")}`,
     );
   }
   return text;

@@ -52,8 +52,8 @@ describe("the studio's clients", () => {
         ],
       },
     ]);
-    // 0.3.38 first read who the clients are; the floor has since moved on (0.3.93, the skin kit 1.2 the contract 1.2 needs).
-    expect([MIN_ADMINIUM, manifest.compatibility.minAdminiumVersion]).toEqual(["0.3.93", "0.3.93"]);
+    // 0.3.38 first read who the clients are; the floor has since moved on (0.3.99, the words people change in Adminium).
+    expect([MIN_ADMINIUM, manifest.compatibility.minAdminiumVersion]).toEqual(["0.3.99", "0.3.99"]);
   });
 
   it("are not the studio's own team, whose table is called people", () => {
