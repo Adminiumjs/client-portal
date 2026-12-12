@@ -25,7 +25,6 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { COPY_DENY_LIST, demoOnlyMarkers } from "../demo/denyList.ts";
@@ -195,11 +194,6 @@ describe("the release sweep finds nothing in what ships", () => {
     expect(planted('{"version":3,"sources":["../src/a.ts"],"sourcesContent":["// see plan 58"]}', "assets/a.js.map")).toEqual(["private citation"]);
     // …but a package's own source text (the legal kit citing the law) is the package's, not the app's.
     expect(planted('{"version":3,"sources":["../node_modules/@adminiumjs/legal-kit/dist/lines.js"],"sourcesContent":["// § 312j BGB"]}', "assets/a.js.map")).toEqual([]);
-    // …and so is a line of the kit's own words, whole, which cites the law; the same mark in any other line is caught.
-    const kitLine = NO_WITHDRAWAL["de-DE"].madeToDesign;
-    expect(kitLine).toContain("§");
-    expect(planted(`const a = ${JSON.stringify(kitLine)};`)).toEqual([]);
-    expect(planted(`const a = ${JSON.stringify(`${kitLine} `)};`)).toEqual(["private citation"]);
     // …and leaves a name, a key, a document's number and a legitimate word alone.
     expect(planted('const explanation = "freeze"; const k = "nav.plans"; const n = "PRO-1142"; const f = "Liste des tarifs"; const c = "Nabídka pro kterou"; const s = "split(M1)"; const h = "DHT (0xC4)"; const t = "MP3 (ID3)";')).toEqual([]);
   });

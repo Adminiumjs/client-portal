@@ -116,7 +116,7 @@ interface I18nValue {
   setLocale: (t: LocaleTag) => void;
   t: TFunction;
   /**
-   * The legal kit's words written in Adminium for this language (by the kit's ids), for `kitWordsIn`: empty in the
+   * The legal kit's words written in Adminium for this language (by the kit's ids), for `kitSetIn`: empty in the
    * kit's own languages, where its words are locked, and wherever nobody wrote any.
    */
   legal: Readonly<Record<string, string>>;

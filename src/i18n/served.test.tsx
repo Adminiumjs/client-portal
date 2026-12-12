@@ -10,7 +10,7 @@
  * Plural forms are the language's own, as `Intl` names them. Nothing named,
  * nothing changes and nothing is asked.
  */
-import { kitWordsIn } from "@adminiumjs/legal-kit";
+import { kitSetIn, WITHDRAWAL_BUTTONS } from "@adminiumjs/legal-kit";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -121,7 +121,7 @@ describe("the legal lines", () => {
     expect(acceptWords("sw-KE", { "buttons.acceptQuoteAndSign": "Kubali na utie sahihi" })).toBe("Kubali na utie sahihi");
     expect(earlyStart("sw-KE")).toBe(earlyStart("en-US"));
     expect(earlyStart("sw-KE", { earlyStart: "Anzeni kabla ya siku 14 kuisha." })).toBe("Anzeni kabla ya siku 14 kuisha.");
-    expect(kitWordsIn("withdrawalButtons", "sw-KE", { "withdrawalButtons.start": "Ghairi mkataba" })).toEqual({ start: "Ghairi mkataba", confirm: "Confirm the cancellation" });
+    expect(kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", "sw-KE", { "withdrawalButtons.start": "Ghairi mkataba" })).toEqual({ start: "Ghairi mkataba", confirm: "Confirm the cancellation" });
   });
 });
 

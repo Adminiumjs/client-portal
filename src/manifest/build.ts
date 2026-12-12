@@ -76,7 +76,7 @@ export const VERSION = "0.2.9";
  * `translations: { v, base }` and `_words/<part>/<tag>.json`), offers the
  * server's own languages on both sides (the config's `languages`), and serves
  * the legal kit's words written there in a language the kit does not ship
- * (`_words/legal`, read through the kit's `kitWordsIn`, first in the 0.3.99
+ * (`_words/legal`, read through the kit's resolver, first in the 0.3.99
  * kit).
  */
 export const MIN_ADMINIUM = "0.3.99";

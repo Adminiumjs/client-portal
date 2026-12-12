@@ -14,12 +14,12 @@
  * Never natively disabled: until a name is typed and the terms ticked it is
  * `aria-disabled`, greyed; while it sends it is `aria-busy`.
  *
- * The words go through the kit's resolver (`kitWordsIn`): in the kit's eight
+ * The words go through the kit's resolver (`kitSetIn`): in the kit's eight
  * languages its own, locked whatever anyone wrote; in a language the server
  * added (Adminium 0.3.99), the kit's English with the words a person wrote
  * there laid over it (`buttons.acceptQuoteAndSign`, from `_words/legal`).
  */
-import { kitWordsIn } from "@adminiumjs/legal-kit";
+import { BUTTON_WORDS, kitSetIn } from "@adminiumjs/legal-kit";
 import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { LoaderCircle, PenLine } from "lucide-react";
 import type { ReactNode } from "react";
@@ -31,7 +31,7 @@ import { useI18n } from "../../i18n/index.tsx";
  * else its English under the words written on the server (`written`, by the kit's ids).
  */
 export function acceptWords(locale: string, written: Readonly<Record<string, string>> = {}): string {
-  return kitWordsIn("buttons", locale, written).acceptQuoteAndSign;
+  return kitSetIn(BUTTON_WORDS, "buttons", locale, written).acceptQuoteAndSign;
 }
 
 export function AcceptButton({ ready, busy, onClick }: { ready: boolean; busy: boolean; onClick: () => void }): ReactNode {

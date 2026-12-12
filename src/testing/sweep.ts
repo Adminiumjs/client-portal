@@ -189,13 +189,6 @@ const KIT_WORDS: readonly string[] = (() => {
 })();
 
 /**
- * The legal kit's words as it hands them over, matched whole. They cite the law they follow (a section of the BGB,
- * "Art. 6(1)(a) GDPR"), which is no private reference; the kit's resolver (`kitWordsIn`) carries every set of them
- * into a build that reads one, so they are let through the citation rule, and only they.
- */
-const KIT_TEXT: ReadonlySet<string> = new Set(KIT_WORDS);
-
-/**
  * The law's own wording the app carries (the statutory withdrawal information and the model form, in each language,
  * `../legal/texts.ts`), as the pages and the e-mails print it: Czech says "pro" for "for" in it, and no word of it is
  * the app's to change. Matched whole, so nothing else rides along.
@@ -226,7 +219,7 @@ export function sweep(files: readonly Emitted[]): Finding[] {
     const name = file.split("/").pop()!;
     const strings = /\.m?js$/.test(file) ? stringsOf(text) : file.endsWith(".json") || file.endsWith(".map") ? jsonStrings(file.endsWith(".map") ? bytes : text) : pageStrings(file, text);
     for (const s of strings) {
-      for (const re of KIT_TEXT.has(s) ? [] : PRIVATE) {
+      for (const re of PRIVATE) {
         const m = re.exec(s);
         if (m !== null) out.push({ file, rule: "private citation", what: m[0], in: cut(s) });
       }

@@ -10,7 +10,7 @@
  * The browser's check is the legal kit's (`checkWithdrawal`); Adminium holds the stored row to the same rules and its
  * answer wins.
  */
-import { checkWithdrawal, kitWordsIn, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
+import { checkWithdrawal, kitSetIn, WITHDRAWAL_BUTTONS, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Send } from "lucide-react";
 import { useState } from "react";
 
@@ -49,7 +49,7 @@ export default function Cancel() {
   if (!euPartsOn(settings) || withdraw === undefined) return <NotFound />;
   const studio = settings?.name ?? "";
   // The kit's own in its languages; in a language the server added, its English under the words written there.
-  const buttons = kitWordsIn("withdrawalButtons", locale, legal);
+  const buttons = kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", locale, legal);
 
   const words = (problem: FieldProblem): string =>
     problem === "missing" ? t("client.cancel.missing") : problem === "too-long" ? t("client.cancel.tooLong") : problem === "digits" ? t("client.cancel.digits") : problem === "email" ? t("client.cancel.badEmail") : t("client.cancel.plain");

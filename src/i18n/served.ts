@@ -18,7 +18,7 @@
  * A staff side is served the `staff` and `shared` parts, a customer side
  * `customer` and `shared`; both read `legal`, the legal kit's words written on
  * the server in a language the kit does not ship (by the kit's ids, for
- * `kitWordsIn`). Each part in each language is asked once per page; a failed
+ * `kitSetIn`). Each part in each language is asked once per page; a failed
  * ask is no change. The side is named by the module that read the config (the
  * studio's desk or the clients' pages), so this file reads no build-time
  * switch and loads outside Vite too. Module state, like the rest of the boot-time facts
@@ -39,7 +39,7 @@ export interface ServedLanguage {
 export interface ChangedWords {
   /** This app's keys → what was written (the side's parts together). */
   screens: Readonly<Record<string, string>>;
-  /** The legal kit's word ids → what was written: for `kitWordsIn`. */
+  /** The legal kit's word ids → what was written: for `kitSetIn`. */
   legal: Readonly<Record<string, string>>;
 }
 
