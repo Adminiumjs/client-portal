@@ -22,8 +22,8 @@ rather than lorem ipsum.
 
 ## What it needs
 
-- **Adminium 0.3.99 or later.** Update Adminium first, then the app: 0.2.9
-  changes no table (see "Updating to 0.2.9" below), and 0.2.8
+- **Adminium 0.3.99 or later.** Update Adminium first, then the app: 0.2.10
+  changes no table (see "Updating to 0.2.10" below), nor does 0.2.9, and 0.2.8
   updates an install of 0.2.0 or later in place. It moves the invoices onto
   the add-on's invoice shape's second version, which takes payments online:
   the payments gain the columns an online payment fills, and every row
@@ -41,6 +41,33 @@ rather than lorem ipsum.
 - **Email delivery** and **file storage** set up in Adminium. The app sends its
   emails through the first and keeps deliverables and handover files in the
   second.
+
+## Updating to 0.2.10
+
+0.2.10 needs **Adminium 0.3.99 or later** (0.2.9 needed 0.3.93): update
+Adminium first, then the app; an older Adminium refuses the update and names
+what it cannot read. It updates an install on 0.2.9 in place. It changes no
+table and keeps every row, and every word reads as it did until somebody
+changes it.
+
+- **Change the app's words on your server.** Every word the desk and the
+  clients' pages show can be changed in Studio › Translations, for this
+  install or for every install, and the change stays across updates.
+- **Your server's languages.** A language your server adds is offered on the
+  desk and on the clients' pages. Its words read English until somebody writes
+  them.
+- **The sentence a client ticks to sign stays as shipped.** "I agree to the
+  scope, the amounts and the studio's terms" cannot be changed in the eight
+  languages the app ships, so what a client reads is what their signature
+  stands for.
+- **The legal lines in a new language.** The accept-and-sign button, the
+  request to start early and the "Cancel a contract" buttons keep the law's
+  wording in the eight languages; in a language your server adds they read the
+  words written there for them, else English.
+- **Counted words in French and Czech** follow each language's own plural
+  forms. Every number reads as it did before.
+- **E-mails stay in the eight languages.** On a page in a language your server
+  added, Email Templates and the chase ladder open in English.
 
 ## Updating to 0.2.9
 

@@ -37,9 +37,11 @@ import { TABLES } from "./tables.ts";
  * payments gain the columns an online payment fills (the rows already there
  * keep every value), and a client may pay an invoice online once the studio's
  * Adminium takes payments. It asks for Adminium 0.3.91 and Invoices &
- * Receipts 1.0.13.
+ * Receipts 1.0.13. 0.2.10 changes no table: its words can be changed on the
+ * server, and its screens offer the server's languages; it asks for Adminium
+ * 0.3.99.
  */
-export const VERSION = "0.2.9";
+export const VERSION = "0.2.10";
 
 /**
  * The Adminium release that first reads everything below: formulas, numbers
