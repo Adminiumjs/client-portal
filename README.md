@@ -22,7 +22,7 @@ rather than lorem ipsum.
 
 ## What it needs
 
-- **Adminium 0.3.93 or later.** Update Adminium first, then the app: 0.2.9
+- **Adminium 0.3.99 or later.** Update Adminium first, then the app: 0.2.9
   changes no table (see "Updating to 0.2.9" below), and 0.2.8
   updates an install of 0.2.0 or later in place. It moves the invoices onto
   the add-on's invoice shape's second version, which takes payments online:
@@ -310,6 +310,58 @@ update a 0.1.x install in place. Uninstall 0.1.x first (its tables stay
 unless you choose to drop them), then install 0.2.0. Nothing is carried over
 from the old tables.
 
+## This app's words
+
+Every word the app shows is in `translations/`, the folder Adminium reads from
+0.3.99 (format `adminium-translations/1`), in eight languages: English (US),
+German, French, Danish, Czech, Arabic (Egypt) and Chinese (Simplified and
+Traditional). On a server, the people who run it can change any of these
+words, add a language of their own, and switch one off; the app reads what
+they wrote over its own words, offers the server's languages on the desk and
+on the clients' pages, and shows English for a word nobody wrote in a
+language. Adminium is updated first: an older one never names a change, and
+the app's own words stand.
+
+- **The parts.** `translations/customer/<tag>.json` holds the clients' pages'
+  and the enquiry form's words (`client.*`, `enquire.*`), `shared/` the
+  chrome both sides draw (`nav.*`, `frame.*`, `portal.*`, `status.*` …),
+  `staff/` the desk's, and `manifest/` the dashboard's labels for this app,
+  keyed by their English. A key is in one part only. The clients' build
+  carries `customer` and `shared` and nothing of `staff`, and a test of the
+  built bundles holds it to that.
+- **Changing a word.** Edit it in every language's file and run `npm test`.
+  The build writes `manifest.json`'s labels from `translations/manifest`
+  (`npm run manifest`), and a test fails when the two differ.
+- **A new key.** Add it to every language's file of the part whose prefix it
+  takes, then run `npm run words -- --check`, which says whether the folder
+  is in order (`npm run words` writes it back).
+- **Plurals.** A word that counts is written `{count} invoice|{count} invoices`:
+  one form for each of the language's plural categories as `Intl` names them,
+  in the order zero, one, two, few, many, other. English, German and Danish
+  take two forms, French three, Czech four, Arabic six and Chinese one.
+- **Locked words.** The sentence a client ticks to accept and sign a proposal
+  (`client.proposal.agree`, `client.proposal.agreeNoTerms`) is listed in
+  `locked` in `translations/index.json`: the signature and the fingerprint of
+  what was signed are kept with that tick, so no server may change it in the
+  eight languages the app ships.
+- **The legal words.** The accept-and-sign button, the early-start request and
+  the "Cancel a contract" buttons are the legal kit's, locked in its eight
+  languages. In a language the server added they read the words written there
+  for the kit, else the English. The statutory withdrawal information and the
+  model form (`src/legal/texts.ts`) are the law's wording and stay in the
+  app's eight languages, English elsewhere.
+- **The e-mails' words** stay in `src/manifest/email-words.ts`, written into
+  `manifest.json` with the e-mail templates, and the demo card's in
+  `src/demo/strings.ts`.
+- **Invoices & Receipts' shapes** (`src/manifest/vendored/invoices-shapes.json`)
+  are the add-on's file, copied as it is: their labels are the add-on's.
+- **Checking it.** `adminium words check .` reads the folder as a server does;
+  `src/i18n/translations-folder.test.ts` runs a copy of the server's reader
+  over it.
+
+The scripts in `scripts/words/` are generic: `config.mjs` says where this
+app's words were kept before the folder and which part each old area went to.
+
 ## The demo
 
 The [website demo](https://adminium.dev/demo/client-portal) runs with no
@@ -355,7 +407,8 @@ session cookie then works for the dev server too.
 | `npm run build:surface` | Build both sides as Adminium serves them, into `dist-surface/clients/staff` and `dist-surface/clients/customer` (also `build:surface:staff` and `build:surface:customer`). |
 | `npm run preview` | Preview a build locally. |
 | `npm test` | The whole suite (Vitest). |
-| `npm run manifest` | Rewrite `manifest.json` from `src/manifest/`. |
+| `npm run manifest` | Rewrite `manifest.json` from `src/manifest/` and `translations/manifest` (`build` and `build:surface` run it first). |
+| `npm run words` | Write `translations/` back in order; `-- --check` writes nothing and says whether a file would change. |
 | `npm run sample` | Rewrite the part of `src/data/sampleRows.ts` that comes from the manifest (each column's default and the rules rows are settled by). |
 | `npm run row-types` | Rewrite `src/data/types.ts` from the manifest. |
 | `npm run lexicon` / `lexicon:check` | Copy, or check, the release word list the manifest's words are held to (from the add-ons checkout). |
@@ -424,12 +477,13 @@ src/
                row types written from the manifest, the sample resolver
   manifest/    the typed modules manifest.json is written from
   demo/        the demo's stand-in world, rules, outbox and printed copies
-  i18n/        8-locale runtime and strings per area
+  i18n/        8-locale runtime: the folder's words, the server's edits
   components/  the two frames, sheets, toasts, shared pieces
   lib/         the studio's clock, money and dates for display
   styles/      tokens and one stylesheet per area
   contract/    the three-engine contract and its harness
   testing/     shared test helpers and the vendored manifest validator
+translations/  every word the app shows, by part and language
 seeds/         clients.sample.json, the sample Adminium adds
 scripts/       manifest, sample and row-type writers, sync checks, release
 public/fonts/  self-hosted Manrope + JetBrains Mono (woff2)
