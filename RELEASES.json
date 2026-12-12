@@ -84,6 +84,12 @@
       "version": "0.2.9",
       "integrity": "sha512-Jy/fKQARF/IigPKl1Wi6YuNs5yg6kYLfThkF9ZLFQ2nsVXtXQc7K7l8k8RK/rKFZ3be92xZcMKxNqBAdliNCvw==",
       "publishedAt": "2026-12-08T11:12:53.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-clients",
+      "version": "0.2.10",
+      "integrity": "sha512-26bpClan4xKTtYEZVdeMWIaLWNMS6r1eoh3LY1RcWAGgnthCv9/5YG0ymK6ko85JzcE60PsMtji23G6dX5GOOw==",
+      "publishedAt": "2026-12-12T08:03:58.000Z"
     }
   ]
 }
