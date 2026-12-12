@@ -47,7 +47,7 @@ import { pageBoardIssues } from './page-board.ts';
 import { pageCalendarIssues } from './page-calendar.ts';
 import { pageConfigIssues } from './page-config.ts';
 import { emailTemplateSchema, mustCarryIssues, outboxIssues, outboxProducerSchema, outboxSchema } from './outbox.ts';
-import { CHAT_KEY, FORMS_KEY, chatKeyReserved, codeWhereSchema, personalColumn, plainTextMax, plainTextRef, publicAccessIssues, publicAccessSchema, publicKeysSchema, shareCodeColumns, unlistedColumn, type PublicAccess } from './public-access.ts';
+import { CHAT_KEY, FORMS_KEY, SITE_KEY, chatKeyReserved, siteKeyReserved, codeWhereSchema, personalColumn, plainTextMax, plainTextRef, publicAccessIssues, publicAccessSchema, publicKeysSchema, shareCodeColumns, unlistedColumn, type PublicAccess } from './public-access.ts';
 import { appGrantsIssues, appGrantsSchema, roleTableHold, type AppGrantTableShape, type RoleTableHold } from './app-grants.ts';
 import { personImportIssues, personImportSchema } from './person-import.ts';
 import { PEOPLE_MANAGE_GRANT, followsFromSchema, invitedByAppSchema, staffAccountsIssues, staffAccountsSchema } from './staff-accounts.ts';
@@ -72,6 +72,7 @@ import {
 } from './refs.ts';
 import { compareSemver, parseSemverRange } from './semver.ts';
 import { appIconSchema, pageEnvelopeFieldSchema, pageViewsSchema, provenanceSchema, savedAppIssues } from './saved-apps.ts';
+import { remixSchema } from './remix.ts';
 import { appsBlockSchema, requiredAppIssues } from './app-requires.ts';
 import { instanceIssues, instanceSchema } from './instance.ts';
 import { assistantIssues, type AssistantTableShape } from './assistant.ts';
@@ -3466,6 +3467,7 @@ export function appReferenceIssues(
       mailsOnCreate: (table) => (m.outbox?.producers ?? []).some((producer) => 'onCreate' in producer && producer.onCreate.table === table),
       publicKeys: m.publicKeys,
       chatReserved: chatKeyReserved(m),
+      siteReserved: siteKeyReserved(m),
       roles: m.roles ?? [],
       outbox: m.outbox,
     }),
@@ -4277,6 +4279,8 @@ export const appManifestSchema = z
     recordClasses: recordClassesSchema.optional(),
     /** Where a self-made app was saved (see `saved-apps.ts`). */
     provenance: provenanceSchema.optional(),
+    /** The site template a remix was copied from: its credit, kept in its files (see `remix.ts`). */
+    remix: remixSchema.optional(),
     /** A self-made app's icon, a lucide name (see `saved-apps.ts`). */
     icon: appIconSchema.optional(),
     /** The other apps a self-made app needs on its database (see `app-requires.ts`). */
@@ -4479,7 +4483,7 @@ function installFloorIssues(m: { compatibility: { minAdminiumVersion: string } }
   if (compareSemver(floor, newest) >= 0) return [];
   return installFloorWords(m).flatMap((found) => {
     // Below its floor `chat` is an ordinary key name, as it was when the manifest was written: no word of the chat's.
-    if (found.word === 'publicAccess.chat') return [];
+    if (found.word === 'publicAccess.chat' || found.word === 'publicAccess.site') return [];
     const needs = WORD_FLOORS[found.word] ?? ADD_ON_INSTALL_FLOOR;
     if (compareSemver(floor, needs) >= 0) return [];
     return [
@@ -4746,6 +4750,43 @@ export function chatEntriesOf(m: Manifest): ChatEntry[] {
   if (!chatKeyReserved(m)) return [];
   // A chat entry names no source (the validator refuses one), so none is handed on.
   return entriesUnder(m, CHAT_KEY).map(({ source: _source, textConsent: _boxes, ...entry }) => entry);
+}
+
+/** One table an app opens to its site: the entry under the key `site`, as the site door reads it. */
+export interface SiteEntry {
+  /** The table, which is also the entry's name in the site's document. */
+  table: string;
+  select: string[];
+  filters: NonNullable<PublicAccess['filters']>;
+  orderable: string[];
+  filterable: NonNullable<PublicAccess['filterable']>;
+  searchable: string[];
+  pagination: PublicAccess['pagination'];
+  pictures: string[];
+  requireSetting: PublicAccess['requireSetting'];
+}
+
+/**
+ * The tables an app opens to its site, each with what it shows: the entries
+ * under the reserved key `site`. Empty for a manifest that opens none, or
+ * whose floor is older than the release that reserved `site`. The site door
+ * reads these and nothing else.
+ */
+export function siteEntriesOf(m: Manifest): SiteEntry[] {
+  if (!siteKeyReserved(m)) return [];
+  return (m.publicAccess ?? [])
+    .filter((entry) => entry.key === SITE_KEY)
+    .map((entry) => ({
+      table: entry.table,
+      select: [...(entry.select ?? [])],
+      filters: structuredClone(entry.filters ?? []),
+      orderable: [...(entry.orderable ?? [])],
+      filterable: structuredClone(entry.filterable ?? []),
+      searchable: [...(entry.searchable ?? [])],
+      pagination: entry.pagination === undefined ? undefined : { ...entry.pagination },
+      pictures: [...(entry.pictures ?? [])],
+      requireSetting: entry.requireSetting,
+    }));
 }
 
 /** The entries under one reserved key, as the door that writes through them reads them. */

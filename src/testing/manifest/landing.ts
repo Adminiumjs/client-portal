@@ -19,7 +19,7 @@
  * funnels:
  *
  * ```json
- * "addOn": { "landing": { "pages": "pages", "funnels": "funnels" } }
+ * "addOn": { "landing": { "pages": "pages", "funnels": "funnels", "format": 2 } }
  * ```
  *
  * (`addOn.pages` is another word: the add-on's own staff screens.)
@@ -45,17 +45,23 @@ import { z } from 'zod';
 import { contractColumnIssues, contractColumns, type ContractColumn, type FormsAddOnShape } from './forms.ts';
 import { refSchema, type ReferenceIssue } from './refs.ts';
 
-/** The block: the add-on's own tables, by ref. Both are required. */
+/**
+ * The block: the add-on's own tables, by ref (both required), and the format
+ * its pages are written in: absent or `1`, version 1 (the landing vocabulary); `2`,
+ * the site format's landing profile, which only an engine with sites reads
+ * (an older one refuses the word, so such a package says the engine it needs).
+ */
 export const addOnLandingSchema = z
   .object({
     pages: refSchema,
     funnels: refSchema,
+    format: z.union([z.literal(1), z.literal(2)]).optional(),
   })
   .strict();
 export type AddOnLanding = z.infer<typeof addOnLandingSchema>;
 
 /** The two parts a landing block names. */
-export type LandingPart = keyof AddOnLanding;
+export type LandingPart = Exclude<keyof AddOnLanding, 'format'>;
 export const LANDING_PARTS = ['pages', 'funnels'] as const satisfies readonly LandingPart[];
 
 /** The category a package that declares landing pages is filed under. */

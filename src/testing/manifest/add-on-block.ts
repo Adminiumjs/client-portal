@@ -43,9 +43,11 @@ import { LEAD_SOURCE_CONTRACT, LEAD_SOURCE_GIVES } from './lead-source.ts';
  * second add-on wave does not have to reopen the vocabulary. `marketing` is
  * for the add-ons that reach people outside the business: forms and surveys,
  * landing pages, chat, social posts, prospecting. `skin` is a shop's own look
- * (`addOn.skin`, plan 83): data only, drawn by the app it skins.
+ * (`addOn.skin`): data only, drawn by the app it skins. `template` is a
+ * site to start from (`addOn.template`): remixed into a new app of its own,
+ * never installed as an add-on.
  */
-export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing', 'skin'] as const;
+export const ADD_ON_CATEGORIES = ['artwork', 'delivery', 'payments', 'email', 'data', 'marketing', 'skin', 'template'] as const;
 export const addOnCategorySchema = z.enum(ADD_ON_CATEGORIES);
 export type AddOnCategory = (typeof ADD_ON_CATEGORIES)[number];
 
@@ -454,11 +456,41 @@ export type AddOnSkin = z.infer<typeof addOnSkinSchema>;
 /** Everything a skin package may NOT carry besides its skin: it runs nothing and adds nothing. */
 const NOT_WITH_SKIN = ['scope', 'provides', 'consumes', 'slots', 'events', 'scopes', 'network', 'sources', 'leads', 'publicSettings', 'framedPage', 'demoTransport', 'pages', 'navGroups', 'hostApi', 'shapes', 'settingsTable', 'ledgers', 'adjuster', 'checker', 'words', 'recordTabs', 'panels', 'lookUp', 'forms', 'chat', 'landing', 'reviews', 'steps', 'assistant'] as const;
 
+/**
+ * A SITE TO START FROM: a site app as data, which a remix copies into a new
+ * app of the person's own. It is never installed as an add-on (the manifest's
+ * check refuses one wherever an add-on is installed); the add-on shape is
+ * only how it is released, listed and fetched.
+ *
+ * Each field is a folder of the package, named as an app's own folder names
+ * it, so a remix copies each as it is:
+ *  - `app`: the app's manifest, as parts (`app.json`, `tables/`, `pages/`, …);
+ *  - `site`: the site (`site.json` and its `fonts/`);
+ *  - `seeds`: its sample rows, when it has some;
+ *  - `pictures`: its pictures (`spots.json`, `CREDITS.json` and the files),
+ *    when it has some.
+ * What each may hold is the template review's to say.
+ */
+export const addOnTemplateSchema = z
+  .object({
+    app: z.literal('app'),
+    site: z.literal('site'),
+    seeds: z.literal('seeds').optional(),
+    pictures: z.literal('assets/pictures').optional(),
+  })
+  .strict();
+export type AddOnTemplate = z.infer<typeof addOnTemplateSchema>;
+
+/** Everything a template package may NOT carry besides its template: nothing of it runs, and it is no skin. */
+const NOT_WITH_TEMPLATE = [...NOT_WITH_SKIN, 'skin'] as const;
+
 export const addOnBlockSchema = z
   .object({
     attaches: z.array(attachTargetSchema).min(1),
     /** A shop's own look: see {@link addOnSkinSchema}. */
     skin: addOnSkinSchema.optional(),
+    /** A site to start from: see {@link addOnTemplateSchema}. */
+    template: addOnTemplateSchema.optional(),
     /**
      * `server`: kept once per server (a payment provider: two businesses share
      * one provider account). Absent: installed per database, on its host
@@ -616,6 +648,8 @@ export const addOnBlockSchema = z
       .looseObject({
         pages: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
         funnels: z.string().regex(/^[a-z][a-z0-9_]*$/, 'a table ref'),
+        /** The format its pages are written in: 1 (the landing vocabulary, the default) or 2 (the site format). */
+        format: z.union([z.literal(1), z.literal(2)]).optional(),
       })
       .optional(),
     /**
@@ -653,6 +687,15 @@ export const addOnBlockSchema = z
     if (b.attaches.some((a) => a.range !== undefined)) ctx.addIssue({ code: 'custom', path: ['attaches'], message: 'a skin names no range: its contract says what it fits, and a range would hold the app back' });
     if (b.connect.kind !== 'none') ctx.addIssue({ code: 'custom', path: ['connect'], message: 'a skin connects to nothing' });
     for (const key of NOT_WITH_SKIN) if (b[key] !== undefined) ctx.addIssue({ code: 'custom', path: [key], message: `a skin package carries no ${key}` });
+  })
+  // A template package is a template and nothing else: it attaches to no app (it makes one), connects to nothing, runs nothing.
+  .superRefine((b, ctx) => {
+    if (b.template === undefined) return;
+    if (b.attaches.length !== 1 || b.attaches[0]?.app !== '*' || b.attaches[0].range !== undefined || b.attaches[0].table !== undefined) {
+      ctx.addIssue({ code: 'custom', path: ['attaches'], message: 'a template attaches to no app: it makes one of its own, so attaches is [{"app": "*"}]' });
+    }
+    if (b.connect.kind !== 'none') ctx.addIssue({ code: 'custom', path: ['connect'], message: 'a template connects to nothing' });
+    for (const key of NOT_WITH_TEMPLATE) if (b[key] !== undefined) ctx.addIssue({ code: 'custom', path: [key], message: `a template package carries no ${key}` });
   })
   // A ref is a URL segment, so two pages sharing one is two screens at one
   // address — and the loser is whichever the host's lookup happens to find.

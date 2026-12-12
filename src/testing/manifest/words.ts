@@ -248,6 +248,8 @@ export const INSTALL_FLOOR_WORD_NAMES = [
   'publicAccess.chat',
   // An add-on's landing pages: the tables that hold its pages and its funnels.
   'addOn.landing',
+  // The format a landing pages add-on writes its pages in: the site format's landing profile.
+  'addOn.landing.format',
   // An add-on step's person input and its fields, a record input named by a unique column and held to some rows, a
   // choice's help line, and the rule record's own table and key as tokens.
   'step.person',
@@ -322,6 +324,8 @@ export const INSTALL_FLOOR_WORD_NAMES = [
   'app.provenance',
   // A self-made app's icon.
   'app.icon',
+  // The site template a remix was copied from.
+  'app.remix',
   // The other apps a self-made app needs on its database, and its part that is the whole deployment's.
   'apps.requires',
   'instance',
@@ -496,6 +500,10 @@ export const INSTALL_FLOOR_WORD_NAMES = [
   'outbox.dailyCap',
   // Blocks every copy of a mail carries, an operator's edited copy too.
   'emailTemplates.mustCarry',
+  // A table an app opens to its site, through an entry under the reserved key `site`.
+  'publicAccess.site',
+  // A look at one row of an entry anyone reads, counted for the Visitors tab ("Product views").
+  'publicAccess.counted',
 ] as const;
 export type ManifestWordName = (typeof INSTALL_FLOOR_WORD_NAMES)[number];
 
@@ -905,6 +913,14 @@ export const WORD_FLOORS: Readonly<Partial<Record<ManifestWordName, string>>> = 
   'column.legalVersion': LEGAL_FLOOR,
   'outbox.dailyCap': LEGAL_FLOOR,
   'emailTemplates.mustCarry': LEGAL_FLOOR,
+  // A landing pages add-on's pages in the site format: the release that reads and serves it.
+  'addOn.landing.format': '0.3.96',
+  // A table an app opens to its site: the release that reserved `site` (`SITE_KEY_FLOOR` in `public-access.ts`).
+  'publicAccess.site': '0.3.95',
+  // The credit of a remix of a site template: the same release as sites.
+  'app.remix': '0.3.95',
+  // A look at one row of an entry counted (`COUNTED_FLOOR` in `public-access.ts`).
+  'publicAccess.counted': '0.3.98',
 };
 
 /** The kinds of file a column takes from the release that cleans SVG and reads models and fonts whole (`ASSET_FILE_KINDS`). */
@@ -952,6 +968,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
     if (block['forms'] !== undefined) out.push({ word: 'addOn.forms', path: 'addOn.forms' });
     if (block['chat'] !== undefined) out.push({ word: 'addOn.chat', path: 'addOn.chat' });
     if (block['landing'] !== undefined) out.push({ word: 'addOn.landing', path: 'addOn.landing' });
+    if (isDoc(block['landing']) && block['landing']['format'] !== undefined) out.push({ word: 'addOn.landing.format', path: 'addOn.landing.format' });
     if (block['reviews'] !== undefined) out.push({ word: 'addOn.reviews', path: 'addOn.reviews' });
     if (block['scope'] !== undefined) out.push({ word: 'addOn.scope', path: 'addOn.scope' });
     if (block['sources'] !== undefined) out.push({ word: 'addOn.sources', path: 'addOn.sources' });
@@ -1283,6 +1300,7 @@ export function installFloorWords(document: unknown): ManifestWord[] {
   // The fields a dashboard's tables are described with: on a column, on a link, on a table.
   if (document['provenance'] !== undefined) out.push({ word: 'app.provenance', path: 'provenance' });
   if (document['icon'] !== undefined) out.push({ word: 'app.icon', path: 'icon' });
+  if (document['remix'] !== undefined) out.push({ word: 'app.remix', path: 'remix' });
   if (isDoc(document['apps']) && document['apps']['requires'] !== undefined) out.push({ word: 'apps.requires', path: 'apps.requires' });
   if (document['instance'] !== undefined) out.push({ word: 'instance', path: 'instance' });
   if (isDoc(document['instance'])) {
@@ -1512,6 +1530,8 @@ export function installFloorWords(document: unknown): ManifestWord[] {
     if (isDoc(entry) && entry['consent'] !== undefined) out.push({ word: 'publicAccess.consent', path: `publicAccess.${String(e)}.consent` });
     if (isDoc(entry) && entry['key'] === 'forms') out.push({ word: 'publicAccess.forms', path: `publicAccess.${String(e)}.key` });
     if (isDoc(entry) && entry['key'] === 'chat') out.push({ word: 'publicAccess.chat', path: `publicAccess.${String(e)}.key` });
+    if (isDoc(entry) && entry['key'] === 'site') out.push({ word: 'publicAccess.site', path: `publicAccess.${String(e)}.key` });
+    if (isDoc(entry) && entry['counted'] !== undefined) out.push({ word: 'publicAccess.counted', path: `publicAccess.${String(e)}.counted` });
     if (isDoc(entry) && entry['source'] !== undefined) out.push({ word: 'publicAccess.forms.source', path: `publicAccess.${String(e)}.source` });
     if (isDoc(entry) && entry['appColumn'] !== undefined) out.push({ word: 'publicAccess.appColumn', path: `publicAccess.${String(e)}.appColumn` });
     if (isDoc(entry) && entry['heldBy'] !== undefined) out.push({ word: 'publicAccess.heldBy', path: `publicAccess.${String(e)}.heldBy` });

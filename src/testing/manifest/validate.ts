@@ -66,7 +66,22 @@ export interface ValidateManifestOptions {
   knownAppKeys?: readonly string[];
   /** The host app's table refs, so an add-on's `scopes` can be bounded. */
   hostTables?: readonly string[];
+  /**
+   * Read a template package (an add-on with a `template` block): only where a
+   * template is reviewed, packed or remixed. Every other caller leaves it off,
+   * so wherever an add-on is installed, restored, seeded or copied, a template
+   * is refused: it is remixed into an app of its own, never installed. With it
+   * on, anything but a template package is refused.
+   */
+  template?: boolean;
 }
+
+/** A template package's key: `template-<slug>`, whoever publishes it. */
+export const TEMPLATE_KEY_PREFIX = 'template-';
+/** The category a template package is filed under, alone. */
+export const TEMPLATE_CATEGORY = 'template';
+/** What a template package's own manifest may hold: who it is, and the block. Its app is in the package's `app/`. */
+const TEMPLATE_PACKAGE_FIELDS: ReadonlySet<string> = new Set(['kind', 'manifestVersion', 'key', 'name', 'version', 'publisher', 'license', 'description', 'categories', 'compatibility', 'addOn']);
 
 /**
  * A warning is advice, never a refusal: a manifest with warnings validates.
@@ -311,6 +326,8 @@ export function validateManifest(
    * door it came by (an upload, never a catalogue) is the door's to check.
    */
   const localKey = manifest.key.startsWith(LOCAL_KEY_PREFIX);
+  const template = templateIssues(manifest, input, opts.template === true);
+  issues.push(...template.issues);
   if (localKey && publisher !== LOCAL_PUBLISHER_ID) {
     issues.push({
       path: 'key',
@@ -318,8 +335,8 @@ export function validateManifest(
     });
   }
   if (publisher === LOCAL_PUBLISHER_ID && manifest.kind === 'add-on') {
-    // Before the third-party option, which would otherwise let it through.
-    if (!localKey) {
+    // Before the third-party option, which would otherwise let it through. A template's key is `template-` whoever made it: it is never installed, so it never takes a catalogue add-on's key.
+    if (!localKey && !template.is) {
       issues.push({
         path: 'key',
         message: `an add-on with the publisher "${LOCAL_PUBLISHER_ID}" needs a key that starts "${LOCAL_KEY_PREFIX}"`,
@@ -379,6 +396,34 @@ export function validateManifest(
   const warnings = manifestWarnings(manifest);
   if (issues.length > 0) return { ok: false, issues, warnings };
   return { ok: true, manifest, warnings };
+}
+
+/**
+ * A template package's own rules, and the refusal of one where it is not read as a template: whether the manifest is
+ * one (by its block, its category or its key), and every issue.
+ */
+function templateIssues(manifest: Manifest, input: unknown, reading: boolean): { is: boolean; issues: ManifestIssue[] } {
+  const issues: ManifestIssue[] = [];
+  const addOn = manifest.kind === 'add-on' ? manifest : null;
+  const block = addOn !== null && addOn.addOn.template !== undefined;
+  const filed = addOn !== null && (addOn.categories as readonly string[]).includes(TEMPLATE_CATEGORY);
+  const keyed = manifest.key.startsWith(TEMPLATE_KEY_PREFIX);
+  const is = block || filed || (addOn !== null && keyed);
+  if (!reading) {
+    if (is) issues.push({ code: 'TEMPLATE_NOT_INSTALLED', path: 'addOn.template', message: 'is a template: it is remixed into an app of its own, never installed as an add-on' });
+    return { is, issues };
+  }
+  if (!block) {
+    issues.push({ code: 'NOT_A_TEMPLATE', path: addOn === null ? 'kind' : 'addOn.template', message: 'is not a template package: a template is an add-on-shaped package with a template block' });
+    return { is, issues };
+  }
+  if (addOn.categories.length !== 1 || !filed) issues.push({ code: 'TEMPLATE_CATEGORY', path: 'categories', message: `a template is filed under "${TEMPLATE_CATEGORY}" alone` });
+  if (!keyed) issues.push({ code: 'TEMPLATE_KEY', path: 'key', message: `a template's key starts "${TEMPLATE_KEY_PREFIX}"` });
+  // The document as written: a default the schema fills in is no part the author wrote.
+  for (const field of Object.keys(input as Record<string, unknown>)) {
+    if (!TEMPLATE_PACKAGE_FIELDS.has(field)) issues.push({ code: 'TEMPLATE_PART', path: field, message: `a template package carries no ${field}: its app's parts are in its app/ folder` });
+  }
+  return { is, issues };
 }
 
 /**

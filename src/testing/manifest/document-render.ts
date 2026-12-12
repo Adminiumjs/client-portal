@@ -460,6 +460,16 @@ export interface RenderInput {
    * validates it. Absent for a purely mapped render.
    */
   body?: Readonly<Record<string, unknown>>;
+  /**
+   * The words the people running this server changed for the add-on, in
+   * `subject.locale`: flat keys as the add-on's `translations/` folder writes
+   * them (its `customer` part over its `shared` part), each to be drawn in
+   * place of the add-on's own word for that key. Only words a person wrote or
+   * approved: a document reaches a customer. Absent from a server that keeps
+   * no such words, and when nobody changed any; a provider that does not read
+   * it draws its own words, as before.
+   */
+  words?: Readonly<Record<string, string>>;
 }
 
 export interface RenderedDocument {

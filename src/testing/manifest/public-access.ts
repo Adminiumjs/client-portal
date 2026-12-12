@@ -118,6 +118,56 @@ export function doorKeysOf(m: { compatibility?: { minAdminiumVersion?: string | 
   return chatKeyReserved(m) ? DOOR_KEYS : [FORMS_KEY];
 }
 
+/**
+ * The reserved key name of the entries that open a table to an app's SITE:
+ * what its pages show (a list of rows, one row, rows grouped by a column),
+ * read by anyone, never written. As with `forms` and `chat`, no browser key
+ * of this name is ever made and the public API never serves such an entry:
+ * the site door alone reads it. Unlike theirs, the rows it opens are shown
+ * to anyone, so it is held to every rule an entry anyone reads is (no
+ * personal column; no table strangers add to through any door).
+ */
+export const SITE_KEY = 'site';
+
+/**
+ * What a site entry may say: the table, `GET`, the columns it shows, the
+ * rows it reaches (`filters`), what a visitor may sort, filter and search
+ * by (one column), its pages (`pagination`, at most {@link SITE_PAGE_MOST}
+ * rows), the picture columns it serves, and the setting that must be on.
+ */
+export const SITE_ENTRY_WORDS = ['table', 'key', 'methods', 'select', 'filters', 'orderable', 'filterable', 'searchable', 'pagination', 'pictures', 'requireSetting'] as const;
+
+/** The most rows one read of a site entry holds. */
+export const SITE_PAGE_MOST = 50;
+
+/** The release that reserved `site`; a manifest with an older floor keeps `site` as an ordinary key name, as with {@link CHAT_KEY_FLOOR}. */
+export const SITE_KEY_FLOOR = '0.3.95';
+
+/**
+ * The release that counts a stranger's look at one row of an entry (`counted`: the Visitors tab's
+ * "Product views"). A manifest that says `counted` needs this release or a later one as its `minAdminiumVersion`; if
+ * the first release to carry the word changes, this line and `WORD_FLOORS` change together.
+ */
+export const COUNTED_FLOOR = '0.3.98';
+
+/** The longest name an entry's counted rows are shown under ("Products"). */
+export const COUNTED_LABEL_MAX = 40;
+
+/** Whether a manifest's `site` is the reserved key: its floor is {@link SITE_KEY_FLOOR} or later. */
+export function siteKeyReserved(m: { compatibility?: { minAdminiumVersion?: string | undefined } | undefined }): boolean {
+  const floor = m.compatibility?.minAdminiumVersion;
+  return floor !== undefined && compareSemver(floor, SITE_KEY_FLOOR) >= 0;
+}
+
+/**
+ * The reserved keys of one manifest that the public API never serves and no
+ * key is made for: its write doors ({@link doorKeysOf}) and, from its floor
+ * on, `site`.
+ */
+export function unservedKeysOf(m: { compatibility?: { minAdminiumVersion?: string | undefined } | undefined }): readonly string[] {
+  return siteKeyReserved(m) ? [...doorKeysOf(m), SITE_KEY] : doorKeysOf(m);
+}
+
 /** The longest a plain-text value may be unless its column says longer: a name. */
 export const PLAIN_TEXT_MAX = 80;
 /** The most digits a plain-text column may take in all: "table 12", "2 without onions", never a phone number. */
@@ -970,6 +1020,22 @@ export const publicAccessSchema = z
      * legal pages, the form to cancel a contract).
      */
     everySurface: z.literal(true).optional(),
+    /**
+     * A look at one of its rows is counted, shown under this name on the
+     * Visitors tab ("Products"): only a read of one row, from the app's own
+     * customer side on its own host, after the row is found, and only while
+     * Tracking counts views at the app. The row's key is what is counted
+     * (one longer than 64 characters is not). Said only on an entry anyone
+     * reads (`GET` alone, no claim, no session) of `records`.
+     */
+    counted: z
+      .string()
+      .trim()
+      .min(1)
+      .max(COUNTED_LABEL_MAX)
+      // eslint-disable-next-line no-control-regex
+      .regex(/^[^\u0000-\u001f\u007f]*$/, 'a name has no control characters')
+      .optional(),
   })
   .strict();
 export type PublicAccess = z.infer<typeof publicAccessSchema>;
@@ -1043,6 +1109,8 @@ interface PublicAccessContext {
   publicKeys: Readonly<Record<string, PublicKey>> | undefined;
   /** Whether `chat` is the reserved key ({@link chatKeyReserved}); absent: it is. */
   chatReserved?: boolean | undefined;
+  /** Whether `site` is the reserved key ({@link siteKeyReserved}); absent: it is not. */
+  siteReserved?: boolean | undefined;
   roles: readonly {
     key: string;
     screensOnly?: boolean | undefined;
@@ -1231,6 +1299,64 @@ function chatEntryIssues(entry: PublicAccess, i: number, entries: readonly Publi
       path: at('table'),
       message: `strangers add rows to "${entry.table}" through chat, and entry ${String(reader)} lets anyone read its rows: everyone could read the questions people left`,
     });
+  }
+  return out;
+}
+
+/**
+ * Where `counted` may be said: an entry of rows (`records`) that anyone reads
+ * and nothing else does (`GET` alone; no claim, no row a session reaches, no
+ * session asked), under a key the public API serves. A look at a person's own
+ * order is that person's activity, never a product view.
+ */
+function countedIssues(entry: PublicAccess, i: number, key: string, doorKeys: readonly string[]): ReferenceIssue[] {
+  const at = ['publicAccess', i, 'counted'];
+  const out: ReferenceIssue[] = [];
+  if (entry.kind === 'availability') out.push({ path: at, message: 'an availability entry answers no row, so no look at one is counted: "counted" is said on an entry of records' });
+  if (entry.methods.length !== 1 || entry.methods[0] !== 'GET') out.push({ path: at, message: 'a counted entry only reads: its methods are ["GET"]' });
+  if (entry.claim !== undefined || entry.claimedBy !== undefined || entry.visibleWith !== undefined || entry.level !== undefined) {
+    out.push({ path: at, message: 'a counted entry is one anyone reads: a row a person proved or a session reaches is that person\'s, and a look at it is not counted' });
+  }
+  if (doorKeys.includes(key) || key === SITE_KEY) out.push({ path: at, message: `"${key}" entries are read through their own door, never one row at a time: "counted" is said on an entry of a browser key` });
+  return out;
+}
+
+/**
+ * A site entry's own rules: it reads (GET) and nothing else, names the
+ * columns it shows, searches by one column at most, and holds at most
+ * {@link SITE_PAGE_MOST} rows a read; one per table, since a site names an
+ * entry by its table. That anyone may read it is checked as for any entry
+ * (no personal column), and a table strangers add to through a form or a
+ * chat is refused by their own rules.
+ */
+function siteEntryIssues(entry: PublicAccess, i: number, entries: readonly PublicAccess[]): ReferenceIssue[] {
+  const out: ReferenceIssue[] = [];
+  const at = (...rest: (string | number)[]) => ['publicAccess', i, ...rest];
+  const allowed: readonly string[] = SITE_ENTRY_WORDS;
+  for (const word of Object.keys(entry)) {
+    if (!allowed.includes(word)) out.push({ path: at(word), message: `a site entry only lets a site show rows: "${word}" is not said on it` });
+  }
+  if (entry.methods.length !== 1 || entry.methods[0] !== 'GET') out.push({ path: at('methods'), message: 'a site entry shows rows and does nothing else: its methods are ["GET"]' });
+  if ((entry.select ?? []).length === 0) out.push({ path: at('select'), message: 'a site entry names the columns a site shows (select), so a column added later is never shown by itself' });
+  if ((entry.searchable ?? []).length > 1) out.push({ path: at('searchable'), message: 'a site searches by one column at most' });
+  if (entry.pagination !== undefined && entry.pagination.maxLimit > SITE_PAGE_MOST) out.push({ path: at('pagination', 'maxLimit'), message: `a site shows at most ${String(SITE_PAGE_MOST)} rows a read` });
+  if (entries.findIndex((other) => other.key === SITE_KEY && other.table === entry.table) !== i) {
+    out.push({ path: at('table'), message: `"${entry.table}" is opened to the site by another entry already: one site entry per table` });
+  }
+  // A table anyone may add to, under any key: the site would show every row strangers added, with whatever they typed.
+  const adder = entries.findIndex(
+    (other) =>
+      other !== entry &&
+      other.table === entry.table &&
+      other.methods.includes('POST') &&
+      other.claim === undefined &&
+      other.claimedBy === undefined &&
+      other.identity === undefined &&
+      other.visibleWith === undefined &&
+      other.level === undefined,
+  );
+  if (adder !== -1) {
+    out.push({ path: at('table'), message: `anyone may add a row to "${entry.table}" (entry ${String(adder)}), so a site may not show its rows: everyone could read whatever people typed into it` });
   }
   return out;
 }
@@ -1468,6 +1594,9 @@ export function publicAccessIssues(entries: readonly PublicAccess[], ctx: Public
   if (doorKeys.includes(CHAT_KEY) && ctx.publicKeys?.[CHAT_KEY] !== undefined) {
     out.push({ path: ['publicKeys', CHAT_KEY], message: '"chat" is the name of the entries a chat\'s left questions write through, and no browser key: name the key otherwise' });
   }
+  if (ctx.siteReserved === true && ctx.publicKeys?.[SITE_KEY] !== undefined) {
+    out.push({ path: ['publicKeys', SITE_KEY], message: '"site" is the name of the entries an app\'s site shows rows through, and no browser key: name the key otherwise' });
+  }
   for (const [name, key] of Object.entries(ctx.publicKeys ?? {})) {
     const at = ['publicKeys', name];
     // The app's own key, named only for its peak: nothing more to check.
@@ -1585,14 +1714,16 @@ export function publicAccessIssues(entries: readonly PublicAccess[], ctx: Public
     }
     const column = (ref: string) => index.column(entry.table, ref);
     const key = entry.key ?? CUSTOMER_KEY;
-    if (key !== CUSTOMER_KEY && !doorKeys.includes(key) && ctx.publicKeys?.[key] === undefined) {
+    if (key !== CUSTOMER_KEY && !doorKeys.includes(key) && !(key === SITE_KEY && ctx.siteReserved === true) && ctx.publicKeys?.[key] === undefined) {
       // Under an older floor `chat` is a key like any other: say so, for whoever meant a chat's left questions.
       const chat = key === CHAT_KEY ? ` (a chat's left questions are opened under "chat" from Adminium ${CHAT_KEY_FLOOR}: set compatibility.minAdminiumVersion to it or later)` : '';
       out.push({ path: at('key'), message: `"${key}" is not one of the app's publicKeys${chat}` });
     }
     if (key === FORMS_KEY) out.push(...formsEntryIssues(entry, i, entries, ctx.appKey, index));
     else if (key === CHAT_KEY && doorKeys.includes(CHAT_KEY)) out.push(...chatEntryIssues(entry, i, entries, ctx.appKey));
+    else if (key === SITE_KEY && ctx.siteReserved === true) out.push(...siteEntryIssues(entry, i, entries));
     else if (entry.source !== undefined) out.push({ path: at('source'), message: 'a source is said only on a forms entry (key "forms"): the column a form\'s fixed "Source" value goes into' });
+    if (entry.counted !== undefined) out.push(...countedIssues(entry, i, key, doorKeys));
 
     for (const list of ['select', 'writable'] as const) {
       for (const ref of entry[list] ?? []) {
