@@ -16,7 +16,8 @@ import { describe, expect, it } from "vitest";
 
 import { DEMO_MESSAGES } from "../demo/strings.ts";
 import { emailWords } from "../manifest/emails.ts";
-import { WORDS } from "../manifest/words.ts";
+import { l } from "../manifest/labels.ts";
+import manifestEnglish from "../../translations/manifest/en-US.json" with { type: "json" };
 import { LOCALE_TAGS } from "./locales.ts";
 import { MESSAGES } from "./messages/index.ts";
 import { SAME_AS_ENGLISH } from "../testing/sameAsEnglish.ts";
@@ -43,8 +44,8 @@ function everything(): Said[] {
   for (const locale of others) {
     for (const [key, text] of Object.entries(MESSAGES[locale])) out.push({ where: "strings", locale, key, text, english: english[key] ?? "" });
   }
-  for (const [en, translated] of Object.entries(WORDS)) {
-    for (const [locale, text] of Object.entries(translated)) out.push({ where: "manifest", locale, key: en, text, english: en });
+  for (const en of Object.keys(manifestEnglish)) {
+    for (const [locale, text] of Object.entries(l(en))) if (locale !== "en-US") out.push({ where: "manifest", locale, key: en, text, english: en });
   }
   const flat = (value: unknown, path: string): [string, string][] =>
     typeof value === "string" ? [[path, value]] : Array.isArray(value) ? value.flatMap((v, i) => flat(v, `${path}[${String(i)}]`)) : Object.entries(value as object).flatMap(([k, v]) => flat(v, path === "" ? k : `${path}.${k}`));

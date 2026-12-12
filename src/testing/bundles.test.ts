@@ -6,9 +6,10 @@
  *   - the demo's sample, its card's words and its printed copies are in the
  *     demo build alone (`src/demo/denyList.ts` names them, from the files that
  *     hold them), and the wording on the deny-list is in no build at all;
- *   - a client's page carries the clients' strings and the chrome, and no desk
- *     area's (`CUSTOMER_AREAS`): read from the area files themselves, and the
- *     clients' modules from the customer build's own source maps;
+ *   - a client's page carries the clients' strings and the chrome (the
+ *     `customer` and `shared` parts of `translations/`), and no `staff` key:
+ *     read from the folder itself, and the clients' modules from the customer
+ *     build's own source maps;
  *   - the demo card's own fields (its label keys, its shortcuts) are in the
  *     demo build alone;
  *   - the release sweep over every file each build emits, and the manifest
@@ -24,12 +25,13 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import { NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { COPY_DENY_LIST, demoOnlyMarkers } from "../demo/denyList.ts";
 import { DEMO_MESSAGES } from "../demo/strings.ts";
 import { DEMO_DIR, DEMO_PERSONAS, DEMO_SCREENS } from "../demo-card.ts";
-import { AREAS, CUSTOMER_AREAS } from "../i18n/messages/index.ts";
+import { CUSTOMER, SHARED, STAFF } from "../i18n/messages/index.ts";
 import { emitted, stringsOf, sweep } from "./sweep.ts";
 
 const REPO = resolve(__dirname, "..", "..");
@@ -102,23 +104,23 @@ describe("the demo's sample and words stay in the demo build", () => {
 });
 
 describe("a customer bundle carries only the clients' strings", () => {
-  const keysOf = (areas: Record<string, object>) => Object.values(areas).flatMap((area) => Object.keys((area as Record<string, Record<string, string>>)["en-US"]!));
+  const keysOf = (parts: readonly (typeof SHARED)[]) => parts.flatMap((part) => Object.keys(part["en-US"]));
   const quoted = (keys: string[]) => keys.map((key) => `"${key}"`);
-  const customerKeys = keysOf(CUSTOMER_AREAS);
-  const deskKeys = keysOf(Object.fromEntries(Object.entries(AREAS).filter(([name]) => !(name in CUSTOMER_AREAS))));
+  const customerKeys = keysOf([SHARED, CUSTOMER]);
+  const deskKeys = keysOf([STAFF]);
 
-  it("the customer build carries every key of its areas, and the staff build every desk key", () => {
+  it("the customer build carries every key of its parts, and the staff build every desk key", () => {
     // The controls: keys the bundles spelled differently would make the next test pass by silence.
     expect(customerKeys.length).toBeGreaterThan(100);
     expect(quoted(customerKeys).filter((key) => !customer.includes(key))).toEqual([]);
     expect(present(staff, quoted(deskKeys)).length).toBe(deskKeys.length);
   });
 
-  it("the customer build carries no key of any desk area", () => {
+  it("the customer build carries no key of the desk's part", () => {
     expect(present(customer, quoted(deskKeys))).toEqual([]);
   });
 
-  it("no module in the customer build names a key outside the clients' areas", () => {
+  it("no module in the customer build names a key outside the clients' parts", () => {
     const own = new Set(customerKeys);
     const named: string[] = [];
     for (const file of sourcesOf(outs[2]!)) {
@@ -193,6 +195,11 @@ describe("the release sweep finds nothing in what ships", () => {
     expect(planted('{"version":3,"sources":["../src/a.ts"],"sourcesContent":["// see plan 58"]}', "assets/a.js.map")).toEqual(["private citation"]);
     // …but a package's own source text (the legal kit citing the law) is the package's, not the app's.
     expect(planted('{"version":3,"sources":["../node_modules/@adminiumjs/legal-kit/dist/lines.js"],"sourcesContent":["// § 312j BGB"]}', "assets/a.js.map")).toEqual([]);
+    // …and so is a line of the kit's own words, whole, which cites the law; the same mark in any other line is caught.
+    const kitLine = NO_WITHDRAWAL["de-DE"].madeToDesign;
+    expect(kitLine).toContain("§");
+    expect(planted(`const a = ${JSON.stringify(kitLine)};`)).toEqual([]);
+    expect(planted(`const a = ${JSON.stringify(`${kitLine} `)};`)).toEqual(["private citation"]);
     // …and leaves a name, a key, a document's number and a legitimate word alone.
     expect(planted('const explanation = "freeze"; const k = "nav.plans"; const n = "PRO-1142"; const f = "Liste des tarifs"; const c = "Nabídka pro kterou"; const s = "split(M1)"; const h = "DHT (0xC4)"; const t = "MP3 (ID3)";')).toEqual([]);
   });

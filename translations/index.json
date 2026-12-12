@@ -1,0 +1,28 @@
+{
+  "format": "adminium-translations/1",
+  "english": "en-US",
+  "languages": [
+    "en-US",
+    "de-DE",
+    "fr-FR",
+    "da-DK",
+    "cs-CZ",
+    "ar-EG",
+    "zh-CN",
+    "zh-TW"
+  ],
+  "partial": [],
+  "parts": [
+    "staff",
+    "customer",
+    "shared",
+    "manifest"
+  ],
+  "plural": "pipe",
+  "locked": [
+    "client.proposal.agree",
+    "client.proposal.agreeNoTerms"
+  ],
+  "sensitive": [],
+  "accessibleNames": []
+}

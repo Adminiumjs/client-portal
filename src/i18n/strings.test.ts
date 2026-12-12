@@ -1,11 +1,13 @@
 /**
- * Every area's strings, checked the way a slip would show on a screen or in
- * the release sweep:
+ * Every screen word in `translations/`, checked the way a slip would show on a
+ * screen or in the release sweep:
  *
- *   - each area names its keys by itself (`home.*` in home.ts), so two areas
- *     never collide; the shared chrome owns its own prefixes;
+ *   - each part holds its own keys: `shared` the chrome's prefixes, `customer`
+ *     the clients' pages' and the enquiry form's (`client.*`, `enquire.*`),
+ *     `staff` the desk's areas (`home.*`, `invoices.*` …); no key is in two;
  *   - every language names the same placeholders as English;
- *   - a plural has one variant per plural form of its language, or none;
+ *   - a plural has one variant per plural category of its language (as `Intl`
+ *     names them), or none;
  *   - nothing says what the release sweep refuses — the banned English runs
  *     (as substrings), the word "pro", and each language's own spelling of the
  *     same ideas;
@@ -13,24 +15,28 @@
  *     expires", another client's document "belongs to someone else", a fixed
  *     time, a fixed terms version) and nothing leaks a private reference.
  *
- * The lanes' areas are held to all of it the moment they add a key.
+ * A new key is held to all of it the moment it is added.
  */
 import { describe, expect, it } from "vitest";
 
 import { HOMOGRAPH_TOKENS, IDEA_IN_LANGUAGE, OTHER_LANGUAGES, PRO_PHRASES, SUBSTRING_BANNED, type OtherLanguage } from "../testing/lexicon.ts";
 import { BRACKETED_ID } from "../testing/sweep.ts";
-import { AREAS } from "./messages/index.ts";
+import { pluralOrder } from "./index.tsx";
+import { CUSTOMER, SHARED, STAFF } from "./messages/index.ts";
 
-/** Plural forms per language, in the order the runtime reads `|` variants. */
-const FORMS: Record<string, number> = { "en-US": 2, "de-DE": 2, "fr-FR": 2, "da-DK": 2, "cs-CZ": 3, "ar-EG": 6, "zh-CN": 1, "zh-TW": 1 };
+/** The screens' parts, by name. */
+const PARTS = { shared: SHARED, customer: CUSTOMER, staff: STAFF } as const;
 const placeholders = (text: string): string[] => [...new Set(text.match(/\{\w+\}/g) ?? [])].sort();
 
 /** The chrome's own prefixes: the words every screen shares. */
 const CHROME_PREFIXES = ["nav", "screen", "frame", "portal", "save", "status", "sheetName", "notFound", "notAvailable", "common", "startup", "lines"];
 
-/** Every string, with where it lives. */
-const ALL = Object.entries(AREAS).flatMap(([area, bundle]) =>
-  Object.entries(bundle as Record<string, Record<string, string>>).flatMap(([tag, strings]) => Object.entries(strings).map(([key, text]) => ({ area, tag, key, text }))),
+/** The clients' own prefixes: their pages and the enquiry form. */
+const CUSTOMER_PREFIXES = ["client", "enquire"];
+
+/** Every string, with the part it is in. */
+const ALL = Object.entries(PARTS).flatMap(([part, bundle]) =>
+  Object.entries(bundle as Record<string, Record<string, string>>).flatMap(([tag, strings]) => Object.entries(strings).map(([key, text]) => ({ part, tag, key, text }))),
 );
 
 /** Copy this product never ships, in any language's English source. */
@@ -48,16 +54,17 @@ const NEVER = [
 /** A private reference: planning ids and section marks never reach a screen. */
 const PRIVATE = [/§/, /\bplan 5\d\b/i, /\b(?:DP|OF|N|F|K|D|U|W|E)-?\d{1,3}\b/, /O-fix/i, /\bOCP\b/, /57-T\d+/, BRACKETED_ID];
 
-describe("every area's keys", () => {
-  it("are namespaced by the area, and no key is in two areas", () => {
+describe("every part's keys", () => {
+  it("are the part's own, and no key is in two parts", () => {
     const wrong: string[] = [];
     const seen = new Map<string, string>();
-    for (const [area, bundle] of Object.entries(AREAS)) {
+    for (const [part, bundle] of Object.entries(PARTS)) {
       for (const key of Object.keys((bundle as Record<string, Record<string, string>>)["en-US"]!)) {
         const prefix = key.split(".")[0]!;
-        if (area === "chrome" ? !CHROME_PREFIXES.includes(prefix) : prefix !== area) wrong.push(`${area}: ${key}`);
-        if (seen.has(key)) wrong.push(`${key} in ${seen.get(key)!} and ${area}`);
-        seen.set(key, area);
+        const own = part === "shared" ? CHROME_PREFIXES.includes(prefix) : part === "customer" ? CUSTOMER_PREFIXES.includes(prefix) : !CHROME_PREFIXES.includes(prefix) && !CUSTOMER_PREFIXES.includes(prefix);
+        if (!own) wrong.push(`${part}: ${key}`);
+        if (seen.has(key)) wrong.push(`${key} in ${seen.get(key)!} and ${part}`);
+        seen.set(key, part);
       }
     }
     expect(wrong).toEqual([]);
@@ -65,8 +72,8 @@ describe("every area's keys", () => {
 
   it("name the same placeholders as English, in every language", () => {
     const wrong: string[] = [];
-    for (const { area, tag, key, text } of ALL) {
-      const english = (AREAS as Record<string, Record<string, Record<string, string>>>)[area]!["en-US"]![key];
+    for (const { part, tag, key, text } of ALL) {
+      const english = (PARTS as Record<string, Record<string, Record<string, string>>>)[part]!["en-US"]![key];
       if (english === undefined) {
         wrong.push(`${tag} ${key}: no English`);
         continue;
@@ -76,10 +83,10 @@ describe("every area's keys", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("give a plural one variant per plural form, or a single form", () => {
+  it("give a plural one variant per plural category of its language, or a single form", () => {
     const wrong = ALL.filter(({ tag, text }) => {
       const variants = text.split("|").length;
-      return variants !== 1 && variants !== FORMS[tag];
+      return variants !== 1 && variants !== pluralOrder(tag).length;
     }).map(({ tag, key }) => `${tag} ${key}`);
     expect(wrong).toEqual([]);
   });

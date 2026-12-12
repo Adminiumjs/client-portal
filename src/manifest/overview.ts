@@ -34,7 +34,7 @@
  * today as `today-30`, a moment as `now`); the list says so above its rows,
  * and each narrowing can be taken off.
  *
- * A card's title is written in every language the app speaks (`words.ts`);
+ * A card's title is written in every language the app speaks (`translations/manifest`);
  * the page shows the reader's. A card has no subtitle: a subtitle is one
  * string, and an English line under a German title would be the only English
  * on the page. Status names come from the tables' own labels, in the reader's

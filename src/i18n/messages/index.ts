@@ -1,130 +1,80 @@
 /**
- * The message registry.
+ * The message registry: the words this app ships, from `translations/`.
  *
- * The app's strings are split across area modules under `../strings/`, one per
- * part of the app (the shared chrome, then one per screen area), so each area
- * is authored — and reviewed — on its own. This module is the only place that
- * knows they are separate: it flattens them into one bundle per locale, which
- * is what the runtime looks keys up in.
+ * The screens' words are in the folder Adminium reads (`translations/<part>/<tag>.json`):
+ * `staff` (the studio's desk), `customer` (the clients' pages and the enquiry
+ * form) and `shared` (the chrome both sides draw), each key in one part only.
+ * This module is the only place that knows they are separate: it puts the
+ * parts of a language together, which is what the runtime looks keys up in,
+ * under the words people changed in Adminium.
  *
- * Every area is already listed here, the empty ones included, so adding words
- * to an area never touches this file. Keys must be unique across areas — a
- * later area silently wins a collision — so each area namespaces its keys by
- * its own name (`home.*`, `invoices.*`, `client.*`); `strings.test.ts` fails
- * on a key that appears in two areas.
+ * The clients' build carries only the `customer` and `shared` parts
+ * (`runtime.ts`); every other build — the desk, which also previews the
+ * clients' side, and the demo — carries all three. The surface build test
+ * fails if a clients'-side module names a key outside them, or if the customer
+ * bundle carries a `staff` key.
+ *
+ * A word is changed in the folder, never here (see "This app's words" in the
+ * README); a new key goes into every language's file of its part.
  */
-import type { Translated } from "../untranslated.ts";
-import { LOCALE_TAGS, type LocaleTag } from "../locales.ts";
-import { chrome } from "../strings/chrome.ts";
-import { home } from "../strings/home.ts";
-import { enquiries } from "../strings/enquiries.ts";
-import { proposals } from "../strings/proposals.ts";
-import { composer } from "../strings/composer.ts";
-import { projects } from "../strings/projects.ts";
-import { review } from "../strings/review.ts";
-import { handover } from "../strings/handover.ts";
-import { clients } from "../strings/clients.ts";
-import { invoices } from "../strings/invoices.ts";
-import { chasing } from "../strings/chasing.ts";
-import { terms } from "../strings/terms.ts";
-import { settings } from "../strings/settings.ts";
-import { sheets } from "../strings/sheets.ts";
-import { client } from "../strings/client.ts";
-import { time } from "../strings/time.ts";
-import { expenses } from "../strings/expenses.ts";
-import { suppliers } from "../strings/suppliers.ts";
-import { scoping } from "../strings/scoping.ts";
-import { schedule } from "../strings/schedule.ts";
-import { capacity } from "../strings/capacity.ts";
-import { money } from "../strings/money.ts";
-import { archive } from "../strings/archive.ts";
-import { emails } from "../strings/emails.ts";
-import { enquire } from "../strings/enquire.ts";
+import { LOCALE_TAGS, type ShippedTag } from "../locales.ts";
+import folderIndex from "../../../translations/index.json" with { type: "json" };
+import customerAr from "../../../translations/customer/ar-EG.json" with { type: "json" };
+import customerCs from "../../../translations/customer/cs-CZ.json" with { type: "json" };
+import customerDa from "../../../translations/customer/da-DK.json" with { type: "json" };
+import customerDe from "../../../translations/customer/de-DE.json" with { type: "json" };
+import customerEn from "../../../translations/customer/en-US.json" with { type: "json" };
+import customerFr from "../../../translations/customer/fr-FR.json" with { type: "json" };
+import customerZhCn from "../../../translations/customer/zh-CN.json" with { type: "json" };
+import customerZhTw from "../../../translations/customer/zh-TW.json" with { type: "json" };
+import sharedAr from "../../../translations/shared/ar-EG.json" with { type: "json" };
+import sharedCs from "../../../translations/shared/cs-CZ.json" with { type: "json" };
+import sharedDa from "../../../translations/shared/da-DK.json" with { type: "json" };
+import sharedDe from "../../../translations/shared/de-DE.json" with { type: "json" };
+import sharedEn from "../../../translations/shared/en-US.json" with { type: "json" };
+import sharedFr from "../../../translations/shared/fr-FR.json" with { type: "json" };
+import sharedZhCn from "../../../translations/shared/zh-CN.json" with { type: "json" };
+import sharedZhTw from "../../../translations/shared/zh-TW.json" with { type: "json" };
+import staffAr from "../../../translations/staff/ar-EG.json" with { type: "json" };
+import staffCs from "../../../translations/staff/cs-CZ.json" with { type: "json" };
+import staffDa from "../../../translations/staff/da-DK.json" with { type: "json" };
+import staffDe from "../../../translations/staff/de-DE.json" with { type: "json" };
+import staffEn from "../../../translations/staff/en-US.json" with { type: "json" };
+import staffFr from "../../../translations/staff/fr-FR.json" with { type: "json" };
+import staffZhCn from "../../../translations/staff/zh-CN.json" with { type: "json" };
+import staffZhTw from "../../../translations/staff/zh-TW.json" with { type: "json" };
+
+type Words = Readonly<Record<string, string>>;
+export type Bundle = Record<ShippedTag, Record<string, string>>;
+
+/** One screen part, in the eight languages the app ships. */
+export type PartWords = Record<ShippedTag, Words>;
 
 /**
- * Parity guard. `en-US` defines the keys; the other seven must each carry a
- * string for every one of them. Each area file types itself this way, so a
- * translation missing an English key is a COMPILE error in that file rather
- * than a silent per-key fallback to English at runtime.
+ * The screens' parts, each in the eight languages: what the builds and the tests read. Three constants rather than
+ * one object, so the clients' build, which names two, carries nothing of the third.
  */
-export type Area<EN extends Record<string, string>> = { "en-US": EN } & Record<Exclude<LocaleTag, "en-US">, Translated<EN>>;
+export const SHARED: PartWords = { "en-US": sharedEn, "de-DE": sharedDe, "fr-FR": sharedFr, "da-DK": sharedDa, "cs-CZ": sharedCs, "ar-EG": sharedAr, "zh-CN": sharedZhCn, "zh-TW": sharedZhTw };
+export const CUSTOMER: PartWords = { "en-US": customerEn, "de-DE": customerDe, "fr-FR": customerFr, "da-DK": customerDa, "cs-CZ": customerCs, "ar-EG": customerAr, "zh-CN": customerZhCn, "zh-TW": customerZhTw };
+export const STAFF: PartWords = { "en-US": staffEn, "de-DE": staffDe, "fr-FR": staffFr, "da-DK": staffDa, "cs-CZ": staffCs, "ar-EG": staffAr, "zh-CN": staffZhCn, "zh-TW": staffZhTw };
 
-/** Every area, by name — what the strings tests walk. */
-export const AREAS = {
-  chrome,
-  home,
-  enquiries,
-  proposals,
-  composer,
-  projects,
-  review,
-  handover,
-  clients,
-  invoices,
-  chasing,
-  terms,
-  settings,
-  sheets,
-  client,
-  time,
-  expenses,
-  suppliers,
-  scoping,
-  schedule,
-  capacity,
-  money,
-  archive,
-  emails,
-  enquire,
-} as const;
-
-/**
- * The areas the clients' side reads: the shared chrome and its own. The
- * customer build carries only these (`runtime.ts`); every other build — the
- * desk, which also previews the clients' side, and the demo — carries them all.
- * The surface build test fails if a clients'-side module names a key outside
- * them, or if the customer bundle carries a key of any other area.
- */
-export const CUSTOMER_AREAS = { chrome, client, enquire } as const;
-
-/** One lookup table per locale, flattened from some of the areas. */
-export function bundleOf(areas: readonly object[]): Record<LocaleTag, Record<string, string>> {
-  return Object.fromEntries(
-    LOCALE_TAGS.map((t) => [t, Object.assign({}, ...areas.map((a) => (a as Record<LocaleTag, Record<string, string>>)[t] ?? {}))]),
-  ) as Record<LocaleTag, Record<string, string>>;
+/** One lookup table per language, the named parts put together (no key is in two). */
+export function bundleOf(parts: readonly PartWords[]): Bundle {
+  return Object.fromEntries(LOCALE_TAGS.map((tag) => [tag, Object.assign({}, ...parts.map((part) => part[tag])) as Record<string, string>])) as Bundle;
 }
 
 /**
- * Every area's strings, for the build (the nav labels Adminium shows) and the
+ * Every part's words, for the build (the nav labels Adminium shows) and the
  * tests. The page itself looks keys up in `RUNTIME_MESSAGES` (`runtime.ts`).
- * Marked pure so a bundle that never reads it drops it, and the areas with it.
+ * Marked pure so a bundle that never reads it drops it, and the parts with it.
  */
-export const MESSAGES = /*#__PURE__*/ bundleOf(Object.values(AREAS));
+export const MESSAGES: Bundle = /*#__PURE__*/ bundleOf([SHARED, CUSTOMER, STAFF]);
+
+/**
+ * The keys nobody may change in the languages the app ships (`translations/index.json`, `locked`): the sentence a
+ * client ticks to accept and sign. A server refuses an edit to them there; the page ignores one too.
+ */
+export const LOCKED: ReadonlySet<string> = new Set(folderIndex.locked);
 
 /** Keys are typed off English — the source of truth — so a typo is a compile error. */
-export type MessageKey =
-  | keyof (typeof chrome)["en-US"]
-  | keyof (typeof home)["en-US"]
-  | keyof (typeof enquiries)["en-US"]
-  | keyof (typeof proposals)["en-US"]
-  | keyof (typeof composer)["en-US"]
-  | keyof (typeof projects)["en-US"]
-  | keyof (typeof review)["en-US"]
-  | keyof (typeof handover)["en-US"]
-  | keyof (typeof clients)["en-US"]
-  | keyof (typeof invoices)["en-US"]
-  | keyof (typeof chasing)["en-US"]
-  | keyof (typeof terms)["en-US"]
-  | keyof (typeof settings)["en-US"]
-  | keyof (typeof sheets)["en-US"]
-  | keyof (typeof client)["en-US"]
-  | keyof (typeof time)["en-US"]
-  | keyof (typeof expenses)["en-US"]
-  | keyof (typeof suppliers)["en-US"]
-  | keyof (typeof scoping)["en-US"]
-  | keyof (typeof schedule)["en-US"]
-  | keyof (typeof capacity)["en-US"]
-  | keyof (typeof money)["en-US"]
-  | keyof (typeof archive)["en-US"]
-  | keyof (typeof emails)["en-US"]
-  | keyof (typeof enquire)["en-US"];
+export type MessageKey = keyof typeof sharedEn | keyof typeof customerEn | keyof typeof staffEn;
