@@ -29,6 +29,7 @@
  */
 
 import { setAppName } from "./i18n/ambient.ts";
+import { setServedWords } from "./i18n/served.ts";
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
 
 /**
@@ -252,6 +253,8 @@ export async function loadStaffConfig(opts: StaffConfigOptions = {}): Promise<St
     if (doc === null || typeof doc !== "object") return null;
     const d = doc as Record<string, unknown>;
     setAppName(d.appName as string | null | undefined);
+    // Where the words people changed are read, and the server's own languages (Adminium 0.3.99).
+    setServedWords(d, "staff");
     const user = record(d.user);
     return {
       connectionId: text(d.connectionId),
@@ -314,6 +317,7 @@ export async function resolveStaffConnectionId(
     // rather than returned, because it has nothing to do with this function's
     // question and every caller would otherwise have to thread it through.
     setAppName((doc as { appName?: unknown }).appName as string | null | undefined);
+    setServedWords(doc, "staff");
     const id = (doc as { connectionId?: unknown }).connectionId;
     return typeof id === "string" && id !== "" ? id : null;
   } catch {

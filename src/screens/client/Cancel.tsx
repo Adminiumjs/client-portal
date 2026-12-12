@@ -10,7 +10,7 @@
  * The browser's check is the legal kit's (`checkWithdrawal`); Adminium holds the stored row to the same rules and its
  * answer wins.
  */
-import { checkWithdrawal, WITHDRAWAL_BUTTONS, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
+import { checkWithdrawal, kitWordsIn, type FieldProblem, type WithdrawField } from "@adminiumjs/legal-kit";
 import { ArrowLeft, Send } from "lucide-react";
 import { useState } from "react";
 
@@ -20,7 +20,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { heldPortalPort, usePortal } from "../../state/portal.ts";
 import { go, useUi } from "../../state/ui.ts";
 import NotFound from "./NotFound.tsx";
-import { euPartsOn, kitLocale } from "./legal.ts";
+import { euPartsOn } from "./legal.ts";
 
 interface Values {
   name: string;
@@ -35,7 +35,7 @@ const ORDER: WithdrawField[] = ["name", "order_ref", "which", "email"];
 const BLANK: Values = { name: "", order_ref: "", scope: "all", which: "", email: "" };
 
 export default function Cancel() {
-  const { t, locale } = useI18n();
+  const { t, locale, legal } = useI18n();
   const settings = usePortal((s) => s.studio?.settings ?? null);
   const from = useUi((s) => s.legalFrom);
   const signedIn = usePortal((s) => s.me !== null);
@@ -48,7 +48,8 @@ export default function Cancel() {
   const withdraw = port?.withdraw;
   if (!euPartsOn(settings) || withdraw === undefined) return <NotFound />;
   const studio = settings?.name ?? "";
-  const buttons = WITHDRAWAL_BUTTONS[kitLocale()];
+  // The kit's own in its languages; in a language the server added, its English under the words written there.
+  const buttons = kitWordsIn("withdrawalButtons", locale, legal);
 
   const words = (problem: FieldProblem): string =>
     problem === "missing" ? t("client.cancel.missing") : problem === "too-long" ? t("client.cancel.tooLong") : problem === "digits" ? t("client.cancel.digits") : problem === "email" ? t("client.cancel.badEmail") : t("client.cancel.plain");

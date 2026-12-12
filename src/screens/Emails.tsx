@@ -17,7 +17,8 @@ import type { LucideIcon } from "lucide-react";
 import { ArrowUpRight, Bell, BellRing, CircleCheck, CircleX, ClipboardList, ExternalLink, Eye, FileCheck, HandCoins, Inbox, KeyRound, ListChecks, Mail, MailCheck, MessageSquare, PackageCheck, PanelsTopLeft, Pause, PenLine, PencilLine, Receipt, ReceiptText, Send, Smartphone, Tag, Timer, Type } from "lucide-react";
 
 import { Alert, Button } from "../components/ui.tsx";
-import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag, type MessageKey } from "../i18n/index.tsx";
+import { LOCALES, LOCALE_TAGS, useI18n, type LocaleTag, type MessageKey, type ShippedTag } from "../i18n/index.tsx";
+import { isShippedTag } from "../i18n/locales.ts";
 import { addOnText, deskWrites, loadSystemActions, useAddOnSettings, useDesk, useHoldsSystemAction, useSettings } from "../state/desk.ts";
 import { previewClient } from "../state/preview.ts";
 import { go, open, toast, useUi } from "../state/ui.ts";
@@ -119,10 +120,12 @@ export default function Emails() {
   useSampleRows(today);
   const [kind, setKind] = useState<EmailKind>("sign-in-link");
   const [chosenMode, setMode] = useState<Mode>("rich");
-  const [tag, setTag] = useState<LocaleTag>(locale);
+  // The e-mails ship in the eight languages: a language the server added opens them in English.
+  const pageTag: ShippedTag = isShippedTag(locale) ? locale : "en-US";
+  const [tag, setTag] = useState<ShippedTag>(pageTag);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<TestProblem | null>(null);
-  useEffect(() => setTag(locale), [locale]);
+  useEffect(() => setTag(pageTag), [pageTag]);
   // A test send and Email Templates are for someone who manages Adminium's settings: ask Adminium who that is.
   const manages = useHoldsSystemAction("settings.manage");
   const asks = typeof deskWrites().systemActions === "function";
@@ -220,7 +223,7 @@ export default function Emails() {
       <div className="em-toolbar">
         <label className="em-lang">
           <span className="em-lang-label">{t("emails.language")}</span>
-          <select className="ol-fld em-lang-select" value={tag} onChange={(e) => setTag(e.target.value as LocaleTag)}>
+          <select className="ol-fld em-lang-select" value={tag} onChange={(e) => setTag(e.target.value as ShippedTag)}>
             {LOCALE_TAGS.map((l) => (
               <option key={l} value={l} lang={l}>
                 {LOCALES[l].native}

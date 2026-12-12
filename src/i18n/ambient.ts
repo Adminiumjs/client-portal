@@ -27,7 +27,8 @@ type NumberFn = (value: number, opts?: Intl.NumberFormatOptions) => string;
  * second locale is selectable the provider has mounted and replaced this.
  */
 const fallbackT: TFunction = (key, params, count) => {
-  let raw = RUNTIME_MESSAGES[DEFAULT_LOCALE][key] ?? key;
+  // A key names no English word only when it was built at run time from data: it says nothing rather than show itself.
+  let raw = RUNTIME_MESSAGES[DEFAULT_LOCALE][key] ?? "";
   if (count !== undefined && raw.includes("|")) {
     const variants = raw.split("|");
     raw = count === 1 ? variants[0] : variants[variants.length - 1];
@@ -169,10 +170,10 @@ export const number: NumberFn = (value, opts) => activeNumber(value, opts);
 /**
  * Lookup for keys assembled at runtime from data (`'data.company.' + id`),
  * where the compiler cannot check the key. Returns `fallback` — the raw English
- * from the seed — when the bundle has nothing for it, so unknown seed data
+ * from the seed — when no language has a word for it, so unknown seed data
  * still renders instead of leaking a dotted key onto the screen.
  */
 export function tOr(key: string, fallback: string): string {
   const hit = activeT(key as MessageKey, undefined, undefined);
-  return hit === key ? fallback : hit;
+  return hit === "" || hit === key ? fallback : hit;
 }

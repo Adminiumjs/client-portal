@@ -8,7 +8,7 @@ import { HOST_OFF } from "@adminiumjs/skin-kit/react";
 import { Check, Languages, LogOut, Moon, Sun } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-import { LOCALES, LOCALE_TAGS, useI18n } from "../i18n/index.tsx";
+import { nativeName, offeredTags, useI18n } from "../i18n/index.tsx";
 import { signOut } from "../state/clientActions.ts";
 import { usePortal } from "../state/portal.ts";
 import { endPreview, toggleTheme, useUi } from "../state/ui.ts";
@@ -42,20 +42,20 @@ function LanguageMenu() {
       </button>
       {openMenu && (
         <div className="lang-menu" role="menu" id={menuId} aria-label={t("portal.language")}>
-          {LOCALE_TAGS.map((tag) => (
+          {offeredTags().map((tag) => (
             <button
               key={tag}
               type="button"
               role="menuitemradio"
               aria-checked={tag === locale}
-              lang={LOCALES[tag].tag}
+              lang={tag}
               className="lang-item ol-chip"
               onClick={() => {
                 setLocale(tag);
                 setOpen(false);
               }}
             >
-              <span>{LOCALES[tag].native}</span>
+              <span>{nativeName(tag)}</span>
               {tag === locale && <Check size={13} aria-hidden="true" />}
             </button>
           ))}

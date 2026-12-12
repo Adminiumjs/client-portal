@@ -12,7 +12,7 @@
  * shown as sent; the headline and this app's own sentences are translated.
  */
 import { RUNTIME_MESSAGES } from "./i18n/messages/runtime.ts";
-import { dirFor, type LocaleTag } from "./i18n/locales.ts";
+import { dirFor, isShippedTag, type LocaleTag } from "./i18n/locales.ts";
 
 /** This app's name as a failure screen says it: the product's, never a studio's. */
 const PRODUCT = "Client Portal";
@@ -45,7 +45,8 @@ function titleKey(code: string | null): string {
 }
 
 function lookup(locale: LocaleTag, key: string): string {
-  return RUNTIME_MESSAGES[locale]?.[key] ?? RUNTIME_MESSAGES["en-US"][key] ?? key;
+  // The language's word, else the English; a key that names no word says nothing rather than show itself.
+  return (isShippedTag(locale) ? RUNTIME_MESSAGES[locale][key] : undefined) ?? RUNTIME_MESSAGES["en-US"][key] ?? "";
 }
 
 /** The words, language and direction of the failure screen. */

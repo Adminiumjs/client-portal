@@ -26,8 +26,7 @@ import { loadClientProposal, usePortal, usePortalRow, usePortalRows } from "../.
 import { openSheet } from "../../state/sheets.ts";
 import { open, toast } from "../../state/ui.ts";
 import { AcceptButton } from "./law.tsx";
-import { EARLY_START } from "../../legal/texts.ts";
-import { isLocaleTag } from "../../i18n/locales.ts";
+import { earlyStart } from "../../legal/texts.ts";
 import NotFound from "./NotFound.tsx";
 import { AlsoWith, useDay, useSelected } from "./shared/bits.tsx";
 import { byPosition, canDecide, canSign, dayOf, isStale, needsSignature, proposalState } from "./shared/model.ts";
@@ -68,7 +67,7 @@ function SignFields({ name, setName, agreed, setAgreed, placeholder, label, term
 }
 
 export default function Proposal() {
-  const { t, number, locale } = useI18n();
+  const { t, number, locale, legal } = useI18n();
   const date = useDay();
   const signedIn = useSignedIn();
   const id = useSelected("proposal");
@@ -233,7 +232,7 @@ export default function Proposal() {
               {consumer && (
                 <label className="cl-tick" data-legal="early-start">
                   <input type="checkbox" checked={early} onChange={(e) => setEarly(e.target.checked)} />
-                  <span>{EARLY_START[isLocaleTag(locale) ? locale : "en-US"]}</span>
+                  <span>{earlyStart(locale, legal)}</span>
                 </label>
               )}
               <div className="cl-row-wrap">

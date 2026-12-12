@@ -21,13 +21,20 @@
  *     `EARLY_START_REQUEST`, section 356(4) and 357a(2) BGB), asked at the
  *     proposal's accept step and kept on the proposal (`early_start`).
  */
-import { EARLY_START_REQUEST } from "@adminiumjs/legal-kit";
+import { kitWordsIn } from "@adminiumjs/legal-kit";
 
 import { LOCALE_TAGS } from "../i18n/locales.ts";
 import type { Tag } from "../manifest/labels.ts";
 
-/** The early-start request in each language: the legal kit's own words. */
-export const EARLY_START: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, EARLY_START_REQUEST[tag]])) as Record<Tag, string>;
+/**
+ * The early-start request in a language, the legal kit's own words through its resolver: in the kit's eight
+ * languages its own, locked; in a language the server added (Adminium 0.3.99), the kit's English with the words a
+ * person wrote there laid over it (`earlyStart`, from `_words/legal`).
+ */
+export const earlyStart = (tag: string, written: Readonly<Record<string, string>> = {}): string => kitWordsIn("earlyStart", tag, written);
+
+/** The early-start request in each language the app ships, for its e-mails (written at build) and its tests. */
+export const EARLY_START: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, earlyStart(tag)])) as Record<Tag, string>;
 
 /** The statutory withdrawal information for a service, headed sections of paragraphs. `{trader}` is the studio's name, address and e-mail. */
 export interface WithdrawalInfo {

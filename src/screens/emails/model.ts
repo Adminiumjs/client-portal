@@ -16,7 +16,7 @@
  *                 left to fill — checked before anything is sent
  */
 import type { EmailDocument } from "../../data/ports.ts";
-import type { LocaleTag } from "../../i18n/locales.ts";
+import { isShippedTag, type LocaleTag } from "../../i18n/locales.ts";
 import { RUNTIME_MESSAGES } from "../../i18n/messages/runtime.ts";
 import { emailTemplates } from "../../manifest/emails.ts";
 import { KINDS, type Kind } from "../../manifest/outbox.ts";
@@ -95,7 +95,7 @@ function shippedTemplates(): Map<string, ShippedTemplate> {
 
 /** A page string in the email's language, not the page's. */
 function word(tag: LocaleTag, key: string): string {
-  return RUNTIME_MESSAGES[tag]?.[key] ?? RUNTIME_MESSAGES["en-US"]?.[key] ?? key;
+  return (isShippedTag(tag) ? RUNTIME_MESSAGES[tag][key] : undefined) ?? RUNTIME_MESSAGES["en-US"][key] ?? "";
 }
 
 /**

@@ -26,7 +26,7 @@ import { Alert, Button, Pill, UnfinishedLine, type PillTone } from "../component
 import type { Id, Invoice, InvoiceLadder, Message } from "../data/types.ts";
 import { daysBetween } from "../data/venueTime.ts";
 import { paramFormatter, useI18n, type LocaleTag } from "../i18n/index.tsx";
-import { dirFor, LOCALE_TAGS } from "../i18n/locales.ts";
+import { dirFor, isShippedTag, type ShippedTag } from "../i18n/locales.ts";
 import { now, studioZone, today } from "../lib/clock.ts";
 import { dayLabel } from "../lib/dates.ts";
 import { emailWords } from "../manifest/emails.ts";
@@ -254,8 +254,8 @@ function InvoiceLadderPanel({ inv, manager, messages, at, zone, day, clients, pr
   const first = firstName(client?.contact_name);
   const [error, setError] = useState<string | null>(null);
 
-  // The email's own words, in the client's language (else the page's).
-  const tag: LocaleTag = (LOCALE_TAGS as readonly string[]).includes(client?.language ?? "") ? (client!.language as LocaleTag) : locale;
+  // The email's own words, in the client's language (else the page's, else English: the e-mails ship in the eight).
+  const tag: ShippedTag = isShippedTag(client?.language) ? client.language : isShippedTag(locale) ? locale : "en-US";
   const words = emailWords()[tag];
   const values: Record<string, string> = {
     "invoice.number": inv.number ?? "",

@@ -13,22 +13,29 @@
  *
  * Never natively disabled: until a name is typed and the terms ticked it is
  * `aria-disabled`, greyed; while it sends it is `aria-busy`.
+ *
+ * The words go through the kit's resolver (`kitWordsIn`): in the kit's eight
+ * languages its own, locked whatever anyone wrote; in a language the server
+ * added (Adminium 0.3.99), the kit's English with the words a person wrote
+ * there laid over it (`buttons.acceptQuoteAndSign`, from `_words/legal`).
  */
-import { buttonWords } from "@adminiumjs/legal-kit";
+import { kitWordsIn } from "@adminiumjs/legal-kit";
 import { ContractButton } from "@adminiumjs/skin-kit/react";
 import { LoaderCircle, PenLine } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useI18n } from "../../i18n/index.tsx";
-import { isLocaleTag } from "../../i18n/locales.ts";
 
-/** The kit's words for accepting a proposal and signing it, in the page's language (English where the kit has none). */
-export function acceptWords(locale: string): string {
-  return buttonWords("acceptQuoteAndSign", isLocaleTag(locale) ? locale : "en-US");
+/**
+ * The kit's words for accepting a proposal and signing it, in the page's language: the kit's own in its languages,
+ * else its English under the words written on the server (`written`, by the kit's ids).
+ */
+export function acceptWords(locale: string, written: Readonly<Record<string, string>> = {}): string {
+  return kitWordsIn("buttons", locale, written).acceptQuoteAndSign;
 }
 
 export function AcceptButton({ ready, busy, onClick }: { ready: boolean; busy: boolean; onClick: () => void }): ReactNode {
-  const { locale } = useI18n();
+  const { locale, legal } = useI18n();
   return (
     <ContractButton
       type="button"
@@ -38,7 +45,7 @@ export function AcceptButton({ ready, busy, onClick }: { ready: boolean; busy: b
       busy={busy}
       icon={busy ? <LoaderCircle size={18} aria-hidden="true" className="btn-spin" /> : <PenLine size={18} aria-hidden="true" />}
     >
-      {acceptWords(locale)}
+      {acceptWords(locale, legal)}
     </ContractButton>
   );
 }

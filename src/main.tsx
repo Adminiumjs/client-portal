@@ -48,7 +48,7 @@ import "./styles/emails.css";
 import "./styles/enquire.css";
 import "./styles/looks.css";
 
-import { I18nProvider, initialLocale, setHostLocale } from "./i18n/index.tsx";
+import { I18nProvider, initialLocale, preloadChangedWords, setHostLocale } from "./i18n/index.tsx";
 import { appName, setTenantCurrency, setTimezoneClaim } from "./i18n/ambient.ts";
 import { DEMO, HOSTED, SURFACE_SIDE } from "./surface.ts";
 import { DEMO_ZONE, demoClock, setClockSource, setZone } from "./lib/clock.ts";
@@ -175,6 +175,9 @@ async function bootClients(): Promise<void> {
       // Switched off by the studio, not broken: the clients' own "not available" page, in their language.
       portal.usePortal.setState({ loadError: codeOf(error) });
       useUi.setState({ persona: "client", view: "notavailable", theme: systemTheme() });
+      // The words people changed in Adminium for the language the page opens in, before the first frame (none asked
+      // when the config names no folder).
+      await preloadChangedWords();
       const { default: App } = await import("./app/App.tsx");
       render(App);
       return;
@@ -212,6 +215,9 @@ async function bootClients(): Promise<void> {
     if (useUi.getState().view === "find") useUi.setState({ view: "home" });
   }
   portal.attachPortalRefresh();
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked
+  // when the config names no folder).
+  await preloadChangedWords();
   const { default: App } = await import("./app/App.tsx");
   render(App);
 }
@@ -299,6 +305,9 @@ async function bootDesk(): Promise<void> {
   );
 
   await wireHost("staff");
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked
+  // when the config names no folder).
+  await preloadChangedWords();
   const { default: App } = await import("./app/App.tsx");
   render(App);
 }
@@ -373,6 +382,9 @@ async function bootDemo(): Promise<void> {
   const { startDemoBridge, demoHandles } = await import("./demoBridge.ts");
   startDemoBridge();
   (window as unknown as { __portal?: unknown }).__portal = demoHandles();
+  // The words people changed in Adminium for the language the page opens in, before the first frame (none asked
+  // when the config names no folder).
+  await preloadChangedWords();
   const { default: App } = await import("./app/App.tsx");
   render(App);
 }
