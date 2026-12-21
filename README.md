@@ -22,8 +22,8 @@ rather than lorem ipsum.
 
 ## What it needs
 
-- **Adminium 0.3.99 or later.** Update Adminium first, then the app: 0.2.10
-  changes no table (see "Updating to 0.2.10" below), nor does 0.2.9, and 0.2.8
+- **Adminium 0.3.99 or later.** Update Adminium first, then the app: 0.2.11
+  changes no table (see "Updating to 0.2.11" below), nor do 0.2.10 and 0.2.9, and 0.2.8
   updates an install of 0.2.0 or later in place. It moves the invoices onto
   the add-on's invoice shape's second version, which takes payments online:
   the payments gain the columns an online payment fills, and every row
@@ -41,6 +41,14 @@ rather than lorem ipsum.
 - **Email delivery** and **file storage** set up in Adminium. The app sends its
   emails through the first and keeps deliverables and handover files in the
   second.
+
+## Updating to 0.2.11
+
+0.2.11 needs **Adminium 0.3.99 or later**, as 0.2.10 did. It updates an
+install on 0.2.10 in place, changes no table and keeps every row.
+
+- Licensed under MIT from this version (earlier versions stay AGPL-3.0);
+  built on Adminium's MIT packages 0.4.4.
 
 ## Updating to 0.2.10
 

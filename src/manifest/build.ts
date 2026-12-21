@@ -39,9 +39,10 @@ import { TABLES } from "./tables.ts";
  * Adminium takes payments. It asks for Adminium 0.3.91 and Invoices &
  * Receipts 1.0.13. 0.2.10 changes no table: its words can be changed on the
  * server, and its screens offer the server's languages; it asks for Adminium
- * 0.3.99.
+ * 0.3.99. 0.2.11 changes no table: it is the first version licensed under MIT,
+ * built on Adminium's MIT packages 0.4.4; it asks for Adminium 0.3.99.
  */
-export const VERSION = "0.2.10";
+export const VERSION = "0.2.11";
 
 /**
  * The Adminium release that first reads everything below: formulas, numbers
