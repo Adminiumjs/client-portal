@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * A studio's Adminium that outlives a restart, for the update contract's real
  * path: the released app installed under the Adminium a studio ran then, that

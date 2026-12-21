@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 //
 // r2.mjs — write one released file into the downloads bucket, then prove the
 // public address serves exactly those bytes.

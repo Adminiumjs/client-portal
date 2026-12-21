@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 //
 // publish-app.mjs — put this app's built surfaces in the downloads bucket and
 // record what was released.
@@ -289,7 +289,7 @@ try {
         name,
         version,
         description: manifest.description?.fallback ?? `Built surfaces for the ${key} app.`,
-        license: manifest.license ?? 'AGPL-3.0-only',
+        license: manifest.license ?? 'MIT',
         repository: { type: 'git', url: `git+https://github.com/${repoSlug}.git` },
         files: ['manifest.json', ...sides, ...seeds, ...words, ...source],
       },

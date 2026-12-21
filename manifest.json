@@ -9,7 +9,7 @@
     "name": "Adminium",
     "url": "https://adminium.dev"
   },
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "description": {
     "key": "mft.clients.desc",
     "fallback": "A studio's desk and a portal for its clients: proposals they accept and sign, projects they review, invoices and receipts they see — backed by your own database."

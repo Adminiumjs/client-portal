@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * THE REVIEW LEDGER, ONE FILE PER LANGUAGE: `translations/status/<tag>.json`.
  *

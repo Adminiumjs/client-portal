@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # The Client Portal's own checks — beside `ci.yml`, which is the fleet's
 # synced workflow (build, the suite, the manifest) and is never hand-edited.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * Preloaded into the contract's Adminium (`node --import`): the server's clock
  * starts at `CONTRACT_NOW` (epoch ms) and runs on from there.

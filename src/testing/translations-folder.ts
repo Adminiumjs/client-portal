@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * A package's `translations/` folder: the words an app, an add-on or a kit
  * ships, in one shape every package writes and every reader reads.

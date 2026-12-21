@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: MIT
 /**
  * MOVES AN APP'S WORDS INTO ITS `translations/` FOLDER, AND KEEPS IT IN ORDER.
  *

@@ -4,7 +4,7 @@
   "version": "0.2.10",
   "type": "module",
   "description": "Client Portal — an open-source client-portal and invoicing example app for Adminium.",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "npm run manifest && tsc -b && vite build",

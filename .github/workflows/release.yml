@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # VENDORED. The canonical copy is `workplan/tools/app-release/release.yml` in the
 # Adminium monorepo; `app-release.sh sync` copies it into every app repo. Edit it

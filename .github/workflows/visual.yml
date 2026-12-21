@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 #
 # The Client Portal's clients' side in a real browser: every screen and overlay of the
 # demo build screenshotted against the committed Linux baselines, and swept by
