@@ -182,7 +182,7 @@ export const identityShape = {
   name: z.string().min(1).max(80),
   version: semver,
   publisher: publisherSchema,
-  // SPDX id — the FRONTEND's license (informational; core is MIT).
+  // SPDX id — the FRONTEND's license (informational; core is AGPL-3.0).
   license: z.string().min(1).max(80),
   description: i18nMessageSchema,
 };
