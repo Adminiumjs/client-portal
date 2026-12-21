@@ -47,6 +47,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The Adminium release this repo floors on: ci.yml compares the vendored validator with it.
+env:
+  ADMINIUM_REF: v0.3.99
+
 jobs:
   contract:
     name: three-engine contract & drift

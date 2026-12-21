@@ -86,11 +86,24 @@ jobs:
             echo "value=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # HELD TO THE RELEASE THE APP FLOORS ON, NOT TO MAIN. A repo whose
+      # `contract.yml` names `ADMINIUM_REF` compares its vendored validator with
+      # that release: an engine validator change after the floor must not turn
+      # this repo red; the copy moves with the floor, in the commit that raises
+      # it. A repo with no contract workflow reads main, as before.
+      - name: Which Adminium release does this repo floor on?
+        if: steps.needs_product.outputs.value == 'true'
+        id: adminium_ref
+        run: |
+          ref=$(sed -n 's/^ *ADMINIUM_REF: *//p' .github/workflows/contract.yml 2>/dev/null | head -1)
+          echo "value=${ref:-main}" >> "$GITHUB_OUTPUT"
+
       - name: Check out the Adminium product
         if: steps.needs_product.outputs.value == 'true'
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
+          ref: ${{ steps.adminium_ref.outputs.value }}
           path: .adminium-product
 
       # `@adminium/manifest` cannot be installed from npm at the version these
